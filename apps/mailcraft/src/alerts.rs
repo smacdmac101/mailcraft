@@ -121,7 +121,7 @@ mod freedesktop {
     const SERVICE: &str = "org.freedesktop.Notifications";
     const PATH: &str = "/org/freedesktop/Notifications";
     /// The desktop entry the service finds the program's name and icon in.
-    const DESKTOP_ENTRY: &str = "io.github.smacdmac101.mailcraft.personal";
+    const DESKTOP_ENTRY: &str = "io.github.billsecond.mailcraft";
     const CALL_TIMEOUT: Duration = Duration::from_secs(3);
     /// How many alerts may wait to go out; more are dropped (a flood is one alert anyway).
     const WAITING: usize = 16;
