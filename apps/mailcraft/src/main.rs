@@ -188,7 +188,7 @@ impl HostUpdates {
     /// For a copy that updates itself and is one of the project's packages, in a run that keeps
     /// its settings.
     fn of_this_copy() -> Option<HostUpdates> {
-        if build_sha() == "dev" || !prefs_enabled() {
+        if PERSONAL_BUILD || build_sha() == "dev" || !prefs_enabled() {
             return None;
         }
         let install = install::this_copy();
@@ -795,7 +795,7 @@ fn run_window(options: eframe::NativeOptions, creator: eframe::AppCreator<'_>, c
             seen.store(true, std::sync::atomic::Ordering::Relaxed);
             creator(cc)
         });
-        let mut app = WithTokens(eframe::create_native("MailCraft", options, creator, &event_loop));
+        let mut app = WithTokens(eframe::create_native("MailCraft Personal", options, creator, &event_loop));
         event_loop.run_app(&mut app)?;
         if started.load(std::sync::atomic::Ordering::Relaxed) {
             Ok(())
@@ -806,7 +806,7 @@ fn run_window(options: eframe::NativeOptions, creator: eframe::AppCreator<'_>, c
     #[cfg(not(any(target_os = "linux", target_os = "freebsd")))]
     {
         let _ = close_to_tray;
-        eframe::run_native("MailCraft", options, creator)
+        eframe::run_native("MailCraft Personal", options, creator)
     }
 }
 
@@ -1656,9 +1656,11 @@ fn services(
         google_testers_only: true,
         // Whether a new version is out: GitHub is asked about this build's repository and told
         // nothing else, once a day when the owner wants that, or when they press Check for Updates.
-        update_check: Some(Box::new(move |pre_releases| {
-            background(&update_ctx, "update check", move || mailcraft_net::update::latest(pre_releases).map_err(|e| e.to_string()))
-        })),
+        update_check: (!PERSONAL_BUILD).then(|| {
+            Box::new(move |pre_releases| {
+                background(&update_ctx, "update check", move || mailcraft_net::update::latest(pre_releases).map_err(|e| e.to_string()))
+            }) as Box<dyn Fn(_) -> _>
+        }),
         // A build that isn't one of the project's packages (they name their commit) never asks.
         development_build: build_sha() == "dev",
         // A copy that updates itself downloads a newer release, checked by its signature.
@@ -1701,7 +1703,8 @@ fn update_download(
 }
 
 /// The application id of every window (by which Wayland desktops find the icon).
-const APP_ID: &str = "io.github.billsecond.mailcraft";
+const PERSONAL_BUILD: bool = true;
+const APP_ID: &str = "io.github.smacdmac101.mailcraft.personal";
 
 /// Window, Dock and taskbar icon.
 fn app_icon() -> Option<egui::IconData> {
@@ -1796,6 +1799,9 @@ fn main() -> eframe::Result {
     // (Windows), and does nothing else (`self_update`).
     let all: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();
     if all.first().is_some_and(|a| a == self_update::FINISH_UPDATE) {
+        if PERSONAL_BUILD {
+            std::process::exit(2);
+        }
         // (This copy runs from the data folder, not from where the installer put MailCraft.)
         let folders = mailcraft_control_key::settings_dir().filter(|_| prefs_enabled()).map(self_update::Folders::new);
         let code = match (self_update::Job::parse(&all), folders) {
@@ -1853,7 +1859,8 @@ fn main() -> eframe::Result {
     // What an update that stopped partway left beside a copy this program replaces, also where it
     // no longer updates itself (a Mac app, #497), and a Mac copy's leftovers in the data folder.
     // Not while another start is installing (the update lock).
-    if build_sha() != "dev"
+    if !PERSONAL_BUILD
+        && build_sha() != "dev"
         && prefs_enabled()
         && let found @ (install::Install::MacApp | install::Install::AppImage) = install::found()
         && let Some(dir) = mailcraft_control_key::settings_dir()
@@ -1869,7 +1876,7 @@ fn main() -> eframe::Result {
     // The icons of MailCraft in the owner's own data folder, brought up to this version's: an
     // update replaces the program, not the icons a copy put in place by hand came with (#732).
     #[cfg(any(target_os = "linux", target_os = "freebsd", target_os = "openbsd", target_os = "netbsd", target_os = "dragonfly"))]
-    if build_sha() != "dev" && prefs_enabled() {
+    if !PERSONAL_BUILD && build_sha() != "dev" && prefs_enabled() {
         desktop_icons::refresh();
     }
     // The settings folder holds the mailbox, the control key and the logs: for the owner alone.
@@ -1911,7 +1918,7 @@ fn main() -> eframe::Result {
     }
     let mut options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_title("MailCraft")
+            .with_title("MailCraft Personal")
             .with_app_id(APP_ID)
             .with_inner_size([1440.0, 920.0])
             .with_min_inner_size([760.0, 480.0])

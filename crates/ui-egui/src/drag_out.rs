@@ -20,7 +20,7 @@ const MOST: usize = 20;
 const EXIT_MARGIN: f32 = 24.0;
 
 /// The start of every drag-out folder's name, in the system's temporary folder.
-const PREFIX: &str = "mailcraft-drag-";
+const PREFIX: &str = "mailcraft-personal-drag-";
 
 /// A drag-out folder this old is a leftover of a run that ended without taking it away (a crash):
 /// a running copy keeps its folder only while one drag lasts.
@@ -46,8 +46,8 @@ pub fn sweep() {
     let Ok(entries) = std::fs::read_dir(std::env::temp_dir()) else { return };
     for entry in entries.flatten() {
         let name = entry.file_name();
-        // `mailcraft-drag` alone is the folder of the first builds, which every copy shared.
-        if !name.to_string_lossy().starts_with(PREFIX) && name != "mailcraft-drag" {
+        // Only this edition's folders belong to this sweep.
+        if !name.to_string_lossy().starts_with(PREFIX) {
             continue;
         }
         let stale = entry.metadata().and_then(|m| m.modified()).ok().and_then(|t| t.elapsed().ok()).is_some_and(|age| age > STALE);

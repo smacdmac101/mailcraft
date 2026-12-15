@@ -126,7 +126,7 @@ fn registered_path() -> Option<std::path::PathBuf> {
     use winreg::RegKey;
     use winreg::enums::{HKEY_LOCAL_MACHINE, KEY_READ};
     let key = RegKey::predef(HKEY_LOCAL_MACHINE)
-        .open_subkey_with_flags(r"Software\Microsoft\Windows\CurrentVersion\App Paths\mailcraft.exe", KEY_READ)
+        .open_subkey_with_flags(r"Software\Microsoft\Windows\CurrentVersion\App Paths\mailcraft-personal.exe", KEY_READ)
         .ok()?;
     let path: String = key.get_value("").ok()?;
     let path = path.trim().trim_matches('"');

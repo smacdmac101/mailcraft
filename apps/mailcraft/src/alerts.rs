@@ -10,7 +10,7 @@
 //!   `ActionInvoked` for the alert's default action, where the service has actions. The body is
 //!   escaped where the service reads markup in it, so that what a message says is shown as text
 //!   and nothing in it is fetched. No service: Options says so.
-//! - **Windows**: toasts (`Windows.UI.Notifications`), for the AppUserModelID `MailCraft.MailCraft`
+//! - **Windows**: toasts (`Windows.UI.Notifications`), for the AppUserModelID `MailCraftPersonal.MailCraftPersonal`
 //!   that the `.msi` gives its Start menu shortcut: Windows shows a program's toasts only when it
 //!   knows the program by such a shortcut, so a copy the `.msi` didn't install says so in Options.
 //!   The text goes into the toast's XML as text nodes, never as markup. A click while MailCraft
@@ -314,7 +314,7 @@ mod toasts {
 
     /// What the `.msi`'s Start menu shortcut tells Windows the program is (its
     /// `System.AppUserModel.ID`, `packaging/windows/mailcraft.wxs`).
-    pub const APP_ID: &str = "MailCraft.MailCraft";
+    pub const APP_ID: &str = "MailCraftPersonal.MailCraftPersonal";
     /// How many toasts are kept, so that a click on one is still heard.
     const KEPT: usize = 50;
 
