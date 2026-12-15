@@ -7280,7 +7280,7 @@ impl MailApp {
         self.by_hand = false;
         self.refusal();
         self.google_not_revoked_box();
-        let title = format!("{} - MailCraft", self.title_stem());
+        let title = format!("{} - MailCraft Personal", self.title_stem());
         if title != self.sent_title {
             ctx.send_viewport_cmd(egui::ViewportCommand::Title(title.clone()));
             self.sent_title = title;

@@ -97,9 +97,10 @@ foreach ($check in @(@('mailcraft.exe', 2), @('mailcraft-cli.exe', 3))) {
 $Stage = Join-Path $TargetDir "windows-package\$Arch"
 Remove-Item -Recurse -Force $Stage -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $Stage | Out-Null
-Copy-Item (Join-Path $Bin 'mailcraft.exe'), (Join-Path $Bin 'mailcraft-cli.exe') $Stage
+Copy-Item (Join-Path $Bin 'mailcraft.exe') (Join-Path $Stage 'mailcraft-personal.exe')
+Copy-Item (Join-Path $Bin 'mailcraft-cli.exe') (Join-Path $Stage 'mailcraft-personal-cli.exe')
 
-& (Join-Path $PSScriptRoot 'sign.ps1') (Join-Path $Stage 'mailcraft.exe') (Join-Path $Stage 'mailcraft-cli.exe')
+& (Join-Path $PSScriptRoot 'sign.ps1') (Join-Path $Stage 'mailcraft-personal.exe') (Join-Path $Stage 'mailcraft-personal-cli.exe')
 
 # ---- MSI ---------------------------------------------------------------------------------------
 # The installer's welcome page shows the license: build its RTF from LICENSE-MIT and LICENSE-APACHE
@@ -135,7 +136,7 @@ $rtf = '{\rtf1\ansi\ansicpg1252\deff0{\fonttbl{\f0\fswiss\fcharset0 Tahoma;}}\vi
 Copy-Item (Join-Path $Root 'NOTICE') $Stage
 Copy-Item (Join-Path $Root 'assets\dictionaries\en_US\README_en_US.txt') (Join-Path $Stage 'LICENSE-en_US-dictionary.txt')
 
-$Msi = Join-Path $Dist "mailcraft-$Version-windows-$Arch.msi"
+$Msi = Join-Path $Dist "mailcraft-personal-$Version-windows-$Arch.msi"
 Invoke-Native 'wix build' {
   wix build (Join-Path $PSScriptRoot 'mailcraft.wxs') -arch $Arch `
     -ext WixToolset.UI.wixext -ext WixToolset.Util.wixext `
@@ -148,7 +149,7 @@ Remove-Item -Force -ErrorAction SilentlyContinue ([IO.Path]::ChangeExtension($Ms
 & (Join-Path $PSScriptRoot 'sign.ps1') $Msi
 
 # ---- portable zip ------------------------------------------------------------------------------
-$Portable = Join-Path $TargetDir "windows-package\mailcraft-$Version-windows-$Arch-portable"
+$Portable = Join-Path $TargetDir "windows-package\mailcraft-personal-$Version-windows-$Arch-portable"
 Remove-Item -Recurse -Force $Portable -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $Portable | Out-Null
 Copy-Item (Join-Path $Stage '*.exe') $Portable
@@ -163,7 +164,7 @@ if ($env:CRAFT_FONTS_DIR) {
     Copy-Item $ofl.FullName (Join-Path $Portable "OFL-$($ofl.Directory.Name).txt")
   }
 }
-$Zip = Join-Path $Dist "mailcraft-$Version-windows-$Arch-portable.zip"
+$Zip = Join-Path $Dist "mailcraft-personal-$Version-windows-$Arch-portable.zip"
 Remove-Item -Force $Zip -ErrorAction SilentlyContinue
 Compress-Archive -Path $Portable -DestinationPath $Zip
 
@@ -173,7 +174,7 @@ $HostArch = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.
 if ($NoRun) {
   Write-Output 'skipping mailcraft-cli --version (-NoRun): a job without the signing secrets runs it'
 } elseif ($Arch -ne 'arm64' -or $HostArch -eq 'arm64') {
-  Invoke-Native 'mailcraft-cli --version' { & (Join-Path $Stage 'mailcraft-cli.exe') --version }
+  Invoke-Native 'mailcraft-cli --version' { & (Join-Path $Stage 'mailcraft-personal-cli.exe') --version }
 } else {
   Write-Output "skipping mailcraft-cli --version: an $Arch build doesn't run on this $HostArch machine"
 }

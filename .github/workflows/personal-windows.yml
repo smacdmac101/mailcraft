@@ -74,18 +74,28 @@ jobs:
       - name: Smoke test MSI on disposable runner
         shell: pwsh
         run: |
+          $official = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\mailcraft.exe"
+          $registered = "HKLM:\SOFTWARE\RegisteredApplications"
+          if (Test-Path $official) { throw "Unexpected existing official installation on disposable runner" }
+          New-Item -Path $official -Force | Out-Null
+          Set-Item -Path $official -Value "C:\Official-Sentinel\mailcraft.exe"
+          New-ItemProperty -Path $registered -Name "MailCraft" -Value "Software\MailCraft\Capabilities" -PropertyType String -Force | Out-Null
           $msi = (Get-Item dist/release/*.msi).FullName
           $p = Start-Process msiexec.exe -ArgumentList @('/i', "`"$msi`"", '/qn', '/norestart') -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "MSI install failed ($($p.ExitCode))" }
-          $dir = Join-Path $env:ProgramFiles 'MailCraft'
-          foreach ($f in 'mailcraft.exe', 'mailcraft-cli.exe') {
+          $dir = Join-Path $env:ProgramFiles 'MailCraft Personal'
+          foreach ($f in 'mailcraft-personal.exe', 'mailcraft-personal-cli.exe') {
             if (-not (Test-Path (Join-Path $dir $f))) { throw "$f missing" }
           }
-          & (Join-Path $dir 'mailcraft-cli.exe') --version
+          if ((Get-ItemProperty $registered)."MailCraft Personal" -ne "Software\MailCraftPersonal\Capabilities") { throw "Personal registration missing" }
+          & (Join-Path $dir 'mailcraft-personal-cli.exe') --version
           if ($LASTEXITCODE -ne 0) { throw 'Installed CLI failed' }
           $p = Start-Process msiexec.exe -ArgumentList @('/x', "`"$msi`"", '/qn', '/norestart') -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "MSI uninstall failed ($($p.ExitCode))" }
-          if (Test-Path (Join-Path $dir 'mailcraft.exe')) { throw 'Uninstall left application behind' }
+          if (Test-Path (Join-Path $dir 'mailcraft-personal.exe')) { throw 'Uninstall left application behind' }
+          if ((Get-Item $official).GetValue("") -ne "C:\Official-Sentinel\mailcraft.exe") { throw "Official App Paths registration changed" }
+          if ((Get-ItemProperty $registered).MailCraft -ne "Software\MailCraft\Capabilities") { throw "Official registered application changed" }
+          if ((Get-ItemProperty $registered -ErrorAction Stop)."MailCraft Personal") { throw "Personal registration remained after uninstall" }
       - name: Generate SHA256 checksums
         shell: pwsh
         run: |

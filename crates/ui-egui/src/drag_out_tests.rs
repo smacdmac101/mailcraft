@@ -74,10 +74,10 @@ fn the_folder_is_this_runs_own_and_its_files_are_known_as_ours() {
     let (mut a, ctx) = (app(), egui::Context::default());
     let id = a.session.mailbox.messages.values().find(|m| !m.draft && !m.subject.trim().is_empty()).map(|m| m.id).expect("sample mail");
     // Another running copy's folder, written a moment ago: a sweep leaves it alone.
-    let other = std::env::temp_dir().join(format!("mailcraft-drag-{}", u32::MAX));
+    let other = std::env::temp_dir().join(format!("mailcraft-personal-drag-{}", u32::MAX));
     std::fs::create_dir_all(&other).expect("other folder");
     let out = dragged_out(&mut a, &ctx, vec![id]).expect("written");
-    assert!(out.folder.ends_with(format!("mailcraft-drag-{}", std::process::id())), "{}", out.folder.display());
+    assert!(out.folder.ends_with(format!("mailcraft-personal-drag-{}", std::process::id())), "{}", out.folder.display());
     assert!(super::drag_out::is_ours(&out.files[0]));
     assert!(!super::drag_out::is_ours(&other.join("0").join("a.eml")));
     assert!(other.exists(), "another copy's drag is not swept away");
@@ -182,7 +182,7 @@ fn nothing_is_written_when_no_message_is_dragged() {
 #[test]
 fn a_folder_that_cannot_be_taken_away_is_a_failure_said_and_one_gone_already_is_none() {
     use std::os::unix::fs::PermissionsExt;
-    let folder = std::env::temp_dir().join(format!("mailcraft-drag-test-held-{}", std::process::id()));
+    let folder = std::env::temp_dir().join(format!("mailcraft-personal-drag-test-held-{}", std::process::id()));
     let file = folder.join("0").join("a.eml");
     std::fs::create_dir_all(file.parent().unwrap()).unwrap();
     std::fs::write(&file, b"Subject: a\r\n\r\n").unwrap();

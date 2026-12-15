@@ -1456,6 +1456,8 @@ fn about(app: &mut MailApp, ui: &mut Ui, t: &Tokens) {
     if app.services.update_check.is_some() {
         section(ui, tl!("Updates"), t);
         crate::updates::about(app, ui, t);
+    } else {
+        ui.hyperlink("https://github.com/smacdmac101/mailcraft/actions/workflows/personal-windows.yml");
     }
     section(ui, tl!("Contributors"), t);
     contributors(ui);

@@ -4,7 +4,7 @@
 //! with the system's program for their kind.
 //!
 //! ```text
-//! <cache>/MailCraft/Attachments/      this user's cache folder (Windows %LOCALAPPDATA%,
+//! <cache>/MailCraft Personal/Attachments/      this user's cache folder (Windows %LOCALAPPDATA%,
 //!                                     macOS ~/Library/Caches, elsewhere $XDG_CACHE_HOME or ~/.cache);
 //!                                     only this user may read it
 //!     <process>-<time>/               one per run of MailCraft, removed when it quits
@@ -56,7 +56,7 @@ pub fn base() -> Option<PathBuf> {
             .filter(|p| p.is_absolute())
             .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".cache")))
     }?;
-    cache.is_absolute().then(|| cache.join("MailCraft").join("Attachments"))
+    cache.is_absolute().then(|| cache.join("MailCraft Personal").join("Attachments"))
 }
 
 /// What the owner is told when the attachment `name` couldn't be opened, by why
@@ -260,7 +260,7 @@ mod tests {
     fn scratch(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!("mailcraft-opened-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
-        dir.join("MailCraft").join("Attachments")
+        dir.join("MailCraft Personal").join("Attachments")
     }
 
     #[test]
