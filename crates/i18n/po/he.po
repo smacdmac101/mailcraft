@@ -195,6 +195,11 @@ msgstr "ההודעה '{subject}' נשארת בתיקיית 'מושהות': הש�
 msgid "'{subject}' stays where it was moved: it is Digitally signed or Encrypted, and its copy in the mailbox it came from was removed while the copy it was first moved out of keeps the bytes it came as. Move it back to put it there again."
 msgstr "ההודעה '{subject}' נשארת במקום שאליו הועברה: היא חתומה דיגיטלית או מוצפנת, והעותק שלה בתיבת הדואר שממנה הגיעה הוסר, בעוד שהעותק שממנו הועברה לראשונה שומר על הבתים המקוריים שבהם הגיעה. יש להעביר אותה בחזרה כדי להחזיר אותה לשם."
 
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "(No subject)"
+msgstr ""
+
 #. android, interface
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarSpeech.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarWeek.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TodayScreen.kt crates/ui-egui/src/calendar_view.rs
 #, fuzzy
@@ -564,6 +569,11 @@ msgstr "6 חודשים"
 #, fuzzy
 msgid "60 Minutes"
 msgstr "60 דקות"
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "64 hexadecimal characters"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/credits.rs
@@ -1066,10 +1076,25 @@ msgid "A text signature file is at most 10,000 characters."
 msgstr "קובץ חתימה טקסטואלי מוגבל לעד 10,000 תווים."
 
 #. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "A text signature is at most 10,000 characters."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/account_setup.rs
 #, fuzzy
 msgid "A time zone of its own"
 msgstr "אזור זמן משלו"
+
+#. what a command says
+#: crates/model/src/mailbox.rs
+msgid "A tracked Outbox submission cannot be copied while it is queued or held"
+msgstr ""
+
+#. what a command says
+#: crates/model/src/mailbox.rs
+msgid "A tracked Outbox submission must stay with its sending account and cannot move while sending"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/dialogs.rs
@@ -1995,9 +2020,8 @@ msgstr "שרת Exchange או IMAP?"
 
 #. interface
 #: crates/ui-egui/src/signature_files.rs
-#, fuzzy
-msgid "An HTML signature file is at most 64 KB."
-msgstr "קובץ חתימה מסוג HTML מוגבל לעד 64 KB."
+msgid "An HTML signature file is at most {n} KB."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/security.rs
@@ -2654,12 +2678,6 @@ msgstr "בקשה כעת מהשרת של החשבון לקבל את לוח השנ
 #, fuzzy
 msgid "Ask the list to stop sending you its mail. MailCraft asks first and says how."
 msgstr "בקשה מרשימת התפוצה להפסיק לשלוח דואר. MailCraft ישאל תחילה ויסביר כיצד."
-
-#. ribbon
-#: crates/ui-egui/src/ribbon.rs
-#, fuzzy
-msgid "Ask to be told when the message is read"
-msgstr "בקשת אישור קריאה"
 
 #. ribbon
 #: crates/ui-egui/src/ribbon.rs
@@ -3592,7 +3610,7 @@ msgid "Can't sign"
 msgstr "לא ניתן לחתום"
 
 #. android, interface
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountDialogs.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountScreens.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MovePerson.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PersonEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TaskEditorScreen.kt crates/ui-egui/src/account_setup.rs crates/ui-egui/src/account_setup/help.rs crates/ui-egui/src/chrome.rs crates/ui-egui/src/close_to_tray.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/encryption.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/gnome_accounts.rs crates/ui-egui/src/import_pst.rs crates/ui-egui/src/import_tree.rs crates/ui-egui/src/mailbox_encryption.rs crates/ui-egui/src/meeting_dialogs.rs crates/ui-egui/src/printing.rs crates/ui-egui/src/report_problem.rs crates/ui-egui/src/security.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountDialogs.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountScreens.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MovePerson.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PersonEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TaskEditorScreen.kt crates/ui-egui/src/account_setup.rs crates/ui-egui/src/account_setup/help.rs crates/ui-egui/src/chrome.rs crates/ui-egui/src/close_to_tray.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/encryption.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/gnome_accounts.rs crates/ui-egui/src/import_pst.rs crates/ui-egui/src/import_tree.rs crates/ui-egui/src/mailbox_encryption.rs crates/ui-egui/src/meeting_dialogs.rs crates/ui-egui/src/printing.rs crates/ui-egui/src/report_problem.rs crates/ui-egui/src/security.rs crates/ui-egui/src/signatures/import.rs
 #, fuzzy
 msgid "Cancel"
 msgstr "ביטול"
@@ -4132,11 +4150,6 @@ msgid "Check the recipients before this message goes:"
 msgstr "יש לבדוק את הנמענים לפני שהודעה זו נשלחת:"
 
 #. interface
-#: crates/ui-egui/src/reading/receipts.rs
-msgid "Check this mailbox for receipts from each recipient"
-msgstr ""
-
-#. interface
 #: crates/ui-egui/src/security.rs
 #, fuzzy
 msgid "Checked with its certification authority"
@@ -4208,6 +4221,16 @@ msgstr "בחירת חתימת ברירת מחדל"
 msgid "Choose Google sign-in, or select Use an app password instead."
 msgstr "יש לבחור בכניסה באמצעות Google, או לבחור במקום זאת בשימוש בסיסמת אפליקציה."
 
+#. interface
+#: crates/ui-egui/src/signature_files.rs
+msgid "Choose HTML saved as UTF-8, UTF-16 with a byte order mark, or marked Windows-1252."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/signatures.rs
+msgid "Choose New to start typing, or paste a signature here."
+msgstr ""
+
 #. command label
 #: crates/ui-egui/src/lib.rs
 #, fuzzy
@@ -4252,6 +4275,11 @@ msgstr "יש לבחור קובץ חתימה מסוג טקסט, HTML, PNG, JPEG �
 
 #. interface
 #: crates/ui-egui/src/signature_files.rs
+msgid "Choose an .htm or .html signature file."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/signature_files.rs
 #, fuzzy
 msgid "Choose an absolute local path for the signature file."
 msgstr "יש לבחור נתיב מקומי מוחלט עבור קובץ החתימה."
@@ -4261,6 +4289,11 @@ msgstr "יש לבחור נתיב מקומי מוחלט עבור קובץ החת�
 #, fuzzy
 msgid "Choose an account first."
 msgstr "תחילה יש לבחור חשבון."
+
+#. interface
+#: crates/ui-egui/src/signatures.rs
+msgid "Choose another signature name."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/signatures.rs
@@ -4507,6 +4540,11 @@ msgstr "סגירה ושמירה כטיוטה"
 #, fuzzy
 msgid "Close menu"
 msgstr "סגירת תפריט"
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Close report"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -4913,10 +4951,25 @@ msgid "Copy a message for my administrator"
 msgstr "העתקת הודעה למנהל המערכת שלי"
 
 #. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Copy a signature first."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/dialogs.rs crates/ui-egui/src/view_source.rs
 #, fuzzy
 msgid "Copy all of it"
 msgstr "העתקת הכול"
+
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Copy an .htm or .html file once. Use File to keep a link instead."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Copy an HTML signature or its source first."
+msgstr ""
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountScreens.kt
@@ -5249,6 +5302,16 @@ msgid "Couldn't update: {why}. What it held stays."
 msgstr "לא ניתן היה לעדכן: {why}. התוכן הקיים נשמר."
 
 #. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Couldn’t pair this computer. Check the key and your connection, then try again."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Couldn’t refresh tracking history. Check your connection and try again."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/forms.rs
 #, fuzzy
 msgid "Country"
@@ -5277,6 +5340,11 @@ msgstr "יצירת כלל"
 #, fuzzy
 msgid "Create Rule…"
 msgstr "יצירת כלל…"
+
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Create a signature from this preview?"
+msgstr ""
 
 #. command label
 #: crates/engine/src/cmd/signature.rs
@@ -5979,16 +6047,6 @@ msgid "Display name"
 msgstr "שם תצוגה"
 
 #. interface
-#: crates/ui-egui/src/reading/receipts.rs
-msgid "Display reported"
-msgstr ""
-
-#. interface
-#: crates/ui-egui/src/reading/receipts.rs
-msgid "Display reported by {received} of {total}"
-msgstr ""
-
-#. interface
 #: crates/ui-egui/src/address_book.rs crates/ui-egui/src/check_names.rs
 #, fuzzy
 msgid "Distribution list"
@@ -6489,6 +6547,16 @@ msgid "Each condition and exception needs something to look for."
 msgstr "כל תנאי וכל חריגה צריכים משהו לחפש."
 
 #. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Each recipient gets an individual message. Sent keeps one copy for the first To address. Queue times can differ from delivery times."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/compose.rs
+msgid "Each recipient sees only their own address. Sent keeps one copy for the first To address. An image load does not prove the message was read."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/auto_replies.rs
 #, fuzzy
 msgid "Each sender gets one automatic reply, with the message below:"
@@ -6537,6 +6605,11 @@ msgstr "עריכת איש קשר"
 #, fuzzy
 msgid "Edit Event"
 msgstr "עריכת אירוע"
+
+#. interface
+#: crates/ui-egui/src/signatures.rs
+msgid "Edit HTML source"
+msgstr ""
 
 #. command label
 #: crates/engine/src/cmd/compose.rs
@@ -6837,6 +6910,11 @@ msgstr "הזנת סיסמה…"
 #, fuzzy
 msgid "Enter a date and a time."
 msgstr "יש להזין תאריך ושעה."
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Enter exactly 64 characters using 0–9 and A–F."
+msgstr ""
 
 #. ribbon
 #: crates/ui-egui/src/ribbon.rs
@@ -7486,6 +7564,11 @@ msgstr "שם פרטי"
 msgid "First commit"
 msgstr "הקומיט הראשון"
 
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "First load  {time}"
+msgstr ""
+
 #. android, interface
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PersonEditor.kt crates/ui-egui/src/forms.rs crates/ui-egui/src/merge_contacts.rs
 #, fuzzy
@@ -7927,7 +8010,7 @@ msgid "Friday"
 msgstr "יום שישי"
 
 #. android, interface, name
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MessageHeader.kt crates/engine/src/session.rs crates/ui-egui/src/advanced_search.rs crates/ui-egui/src/compose.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/mail_view/columns.rs crates/ui-egui/src/meeting_dialogs/share.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MessageHeader.kt crates/engine/src/session.rs crates/ui-egui/src/advanced_search.rs crates/ui-egui/src/compose.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/mail_view/columns.rs crates/ui-egui/src/meeting_dialogs/share.rs crates/ui-egui/src/open_tracking.rs
 #, fuzzy
 msgid "From"
 msgstr "מאת"
@@ -9110,6 +9193,11 @@ msgstr "ייבוא קובץ לוח שנה"
 #, fuzzy
 msgid "Import Contacts"
 msgstr "ייבוא אנשי קשר"
+
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Import HTML…"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/files.rs
@@ -10352,6 +10440,11 @@ msgid "Later keeps this account on IMAP for now. You can switch whenever you lik
 msgstr "״מאוחר יותר״ משאיר חשבון זה ב־IMAP לעת עתה. ניתן לעבור בכל עת: יש לחפש בפקודות ״מעבר ל־Microsoft Graph״."
 
 #. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Latest load  {time}"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/reading/react.rs
 #, fuzzy
 msgid "Laugh"
@@ -10766,7 +10859,7 @@ msgid "Made in another program or on the web, with parts MailCraft can't show"
 msgstr "נוצר בתוכנה אחרת או באינטרנט, וכולל חלקים ש־MailCraft אינו יכול להציג"
 
 #. android, command label, interface, name, ribbon location
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MainActivity.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/Navigation.kt crates/engine/src/cmd/compose.rs crates/engine/src/cmd/graph_send.rs crates/engine/src/cmd/mail.rs crates/engine/src/cmd/mail_receipts.rs crates/engine/src/cmd/send_later.rs crates/engine/src/cmd/view.rs crates/engine/src/session.rs crates/ui-egui/src/backstage.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/start_view.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MainActivity.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/Navigation.kt crates/engine/src/cmd/compose.rs crates/engine/src/cmd/graph_send.rs crates/engine/src/cmd/mail.rs crates/engine/src/cmd/send_later.rs crates/engine/src/cmd/view.rs crates/engine/src/session.rs crates/ui-egui/src/backstage.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/start_view.rs
 #, fuzzy
 msgid "Mail"
 msgstr "דואר"
@@ -11373,12 +11466,6 @@ msgstr "תיבת דואר"
 msgid "Mailbox Encryption"
 msgstr "הצפנת תיבת הדואר"
 
-#. interface
-#: crates/ui-egui/src/signatures.rs
-#, fuzzy
-msgid "Make a signature with New."
-msgstr "כדי ליצור חתימה, יש לבחור ב״חדש״."
-
 #. command label
 #: crates/ui-egui/src/lib.rs
 #, fuzzy
@@ -11942,6 +12029,11 @@ msgstr "הרשאת הדואר של Microsoft אינה זמינה באופן זמ
 #, fuzzy
 msgid "Microsoft mail authorization unavailable; check your sign-in"
 msgstr "הרשאת הדואר של Microsoft אינה זמינה; יש לבדוק את הכניסה לחשבון"
+
+#. what a command says
+#: crates/engine/src/cmd/graph_send.rs
+msgid "Microsoft may have accepted one or more tracked copies. Send Again is blocked to prevent duplicates. Check with recipients before composing another message."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/account_setup.rs
@@ -13276,6 +13368,11 @@ msgid "No folders match"
 msgstr "לא נמצאו תיקיות מתאימות"
 
 #. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "No image loaded"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/scheduling.rs
 #, fuzzy
 msgid "No information"
@@ -13364,11 +13461,6 @@ msgstr "אין תוכנה שיכולה לחייג למספר זה."
 #, fuzzy
 msgid "No program can write to this address."
 msgstr "אין תוכנה שיכולה לשלוח הודעה לכתובת זו."
-
-#. interface
-#: crates/ui-egui/src/reading/receipts.rs
-msgid "No receipt found"
-msgstr ""
 
 #. interface
 #: crates/ui-egui/src/recent_attachments.rs
@@ -13501,6 +13593,11 @@ msgstr "עדיין לא צוינו בודקים."
 #, fuzzy
 msgid "No time zone is called that"
 msgstr "אין אזור זמן בשם זה"
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "No tracked messages for this account yet."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/merge_contacts.rs
@@ -14462,6 +14559,11 @@ msgstr "מכאן נשלחת רק בקשת ביטול הרשמה בדוא״ל: ב
 msgid "Only confirm if you know these servers."
 msgstr "יש לאשר רק אם שרתים אלה מוכרים."
 
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Only embedded pictures are included. Logos linked to local files or the original message may be missing. Recipients decide whether to load web pictures."
+msgstr ""
+
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PicturesSettings.kt
 #, fuzzy
@@ -14535,11 +14637,6 @@ msgid "Only one part of this message was signed, and what's shown here holds mor
 msgstr "רק חלק אחד מהודעה זו נחתם, והתצוגה כאן כוללת יותר מאותו חלק: כל תוכן שמחוץ לחלק החתום עלול להיות בלתי מהימן."
 
 #. interface
-#: crates/ui-egui/src/reading/receipts.rs
-msgid "Only receipts received or imported since this feature was added can appear here."
-msgstr ""
-
-#. interface
 #: crates/ui-egui/src/auto_replies.rs
 #, fuzzy
 msgid "Only send during this time range:"
@@ -14570,6 +14667,11 @@ msgstr[1] "רק {n} העמודים הראשונים מודפסים: השאר מ�
 #, fuzzy
 msgid "Only the meeting's organizer can change its time."
 msgstr "רק מארגן הפגישה יכול לשנות את מועדה."
+
+#. what a command says
+#: crates/engine/src/cmd/compose.rs
+msgid "Only the owner can change open tracking."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/microsoft_removed.rs
@@ -14946,6 +15048,26 @@ msgstr "פתיחת לוח השנה הזה"
 #, fuzzy
 msgid "Open this message with your keys"
 msgstr "פתיחת הודעה זו באמצעות המפתחות"
+
+#. interface
+#: crates/ui-egui/src/mail_view.rs crates/ui-egui/src/open_tracking.rs
+msgid "Open tracking"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/compose.rs
+msgid "Open tracking is on"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Open tracking is unavailable on this computer."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Open tracking requires a Microsoft 365 work or school account."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/opening.rs
@@ -15362,6 +15484,36 @@ msgid "Pages:"
 msgstr "עמודים:"
 
 #. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Pair another PC"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Pair this computer"
+msgstr ""
+
+#. what a command says
+#: crates/engine/src/cmd/compose.rs
+msgid "Pair this computer in Open tracking first."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Pair this computer with the same private key on each device to share tracking history."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Pairing key"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Pairing…"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/printing.rs
 #, fuzzy
 msgid "Paper"
@@ -15433,11 +15585,16 @@ msgstr "סיסמה עבור {server}"
 msgid "Password:"
 msgstr "סיסמה:"
 
-#. command label, name, ribbon
-#: crates/engine/src/cmd/calendar/selection.rs crates/engine/src/cmd/format.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/menubar.rs crates/ui-egui/src/ribbon.rs
+#. command label, interface, name, ribbon
+#: crates/engine/src/cmd/calendar/selection.rs crates/engine/src/cmd/format.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/menubar.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/signatures/import.rs
 #, fuzzy
 msgid "Paste"
 msgstr "הדבקה"
+
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Paste HTML"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/signatures.rs
@@ -15462,6 +15619,11 @@ msgstr "הדבקה או כתיבה של קוד ה־HTML של החתימה"
 #, fuzzy
 msgid "Paste takes no parameters: it puts what was copied or cut where a time is picked"
 msgstr "הדבקה אינה מקבלת פרמטרים: היא מציבה את מה שהועתק או נגזר במקום שבו נבחרה שעה"
+
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Paste with formatting and links"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/forms.rs
@@ -15802,6 +15964,11 @@ msgid "Preview attachments with local PhotoCraft"
 msgstr "הצגת תצוגה מקדימה של קבצים מצורפים באמצעות PhotoCraft המקומית"
 
 #. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Preview copied HTML or HTML source as the whole signature"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/attachment_preview.rs
 #, fuzzy
 msgid "Preview files only when you trust the sender."
@@ -15922,6 +16089,11 @@ msgstr "הדפסה…"
 #, fuzzy
 msgid "Privacy"
 msgstr "פרטיות"
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Privacy proxies and scanners can load an image automatically. Image blocking can hide an open. A load does not confirm someone read the message."
+msgstr ""
 
 #. command label, interface, ribbon
 #: crates/engine/src/cmd/calendar.rs crates/ui-egui/src/calendar_view.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/ribbon.rs
@@ -16085,6 +16257,11 @@ msgstr "העברה ללוח השנה של החשבון, כך שיהיו זמינ
 msgid "Puts the days you choose of your calendar into the message, where the cursor is."
 msgstr "הכנסת הימים הנבחרים מלוח השנה לתוך ההודעה, במיקום הסמן."
 
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Queued messages"
+msgstr ""
+
 #. ribbon location
 #: crates/engine/src/cmd/edit.rs
 #, fuzzy
@@ -16134,8 +16311,8 @@ msgid "Read Invitation"
 msgstr "קריאת הזמנה"
 
 #. command label
-#: crates/engine/src/cmd/mail_receipts.rs
-msgid "Read Receipts"
+#: crates/engine/src/cmd/compose.rs
+msgid "Read Receipts Disabled"
 msgstr ""
 
 #. interface
@@ -16149,16 +16326,6 @@ msgstr "נקרא מחדש עבור כל הודעה חדשה. אם הקובץ א�
 #, fuzzy
 msgid "Read on top"
 msgstr "נקראו למעלה"
-
-#. interface
-#: crates/ui-egui/src/dialogs.rs
-msgid "Read receipts"
-msgstr ""
-
-#. interface
-#: crates/ui-egui/src/reading/receipts.rs
-msgid "Read receipts requested"
-msgstr ""
 
 #. interface
 #: crates/ui-egui/src/advanced_search.rs
@@ -16265,11 +16432,6 @@ msgstr "מוכן לקישור"
 #, fuzzy
 msgid "Real name"
 msgstr "שם אמיתי"
-
-#. interface
-#: crates/ui-egui/src/reading/receipts.rs
-msgid "Receipts are optional and can be forged. A missing receipt leaves the reading status unknown."
-msgstr ""
 
 #. name
 #: crates/ui-egui/src/forms.rs
@@ -16420,7 +16582,7 @@ msgid "Redo {what}"
 msgstr "ביצוע מחדש: {what}"
 
 #. interface
-#: crates/ui-egui/src/dialogs.rs crates/ui-egui/src/nav.rs crates/ui-egui/src/security.rs
+#: crates/ui-egui/src/nav.rs crates/ui-egui/src/open_tracking.rs crates/ui-egui/src/security.rs
 #, fuzzy
 msgid "Refresh"
 msgstr "רענון"
@@ -16974,6 +17136,11 @@ msgid "Replace with"
 msgstr "החלפה ב־"
 
 #. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Replace “{name}” and its unsaved edits with this signature?"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/account_setup.rs crates/ui-egui/src/signatures.rs
 #, fuzzy
 msgid "Replies and forwards"
@@ -17064,12 +17231,6 @@ msgstr "בקשת תגובות"
 #, fuzzy
 msgid "Request a Delivery Receipt"
 msgstr "בקשת אישור מסירה"
-
-#. command label, ribbon
-#: crates/engine/src/cmd/compose.rs crates/ui-egui/src/ribbon.rs
-#, fuzzy
-msgid "Request a Read Receipt"
-msgstr "בקשת אישור קריאה"
 
 #. interface
 #: crates/ui-egui/src/senders.rs
@@ -17235,6 +17396,11 @@ msgstr "היפוך סדר המיון"
 msgid "Reverse the order"
 msgstr "היפוך הסדר"
 
+#. interface
+#: crates/ui-egui/src/signatures.rs
+msgid "Revert to saved"
+msgstr ""
+
 #. ribbon location
 #: crates/engine/src/cmd/writing_tools.rs
 #, fuzzy
@@ -17246,6 +17412,11 @@ msgstr "סקירה"
 #, fuzzy
 msgid "Review certificate…"
 msgstr "בדיקת תעודה…"
+
+#. interface
+#: crates/ui-egui/src/mail_view.rs
+msgid "Review image loads by recipient or pair this computer"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/account_setup/oauth_settings.rs
@@ -18286,6 +18457,11 @@ msgstr "שליחת תשובות אוטומטיות"
 #, fuzzy
 msgid "Send from shared mailboxes?"
 msgstr "לשלוח מתיבות דואר משותפות?"
+
+#. ribbon
+#: crates/ui-egui/src/ribbon.rs
+msgid "Send individually through Microsoft 365 and sync encrypted recipient details. Only the first To copy is saved."
+msgstr ""
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt
@@ -19366,6 +19542,11 @@ msgid "Show/Hide ¶"
 msgstr "הצגה/הסתרה של ¶"
 
 #. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Showing saved history. Refresh to check for new image loads."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/forms.rs
 #, fuzzy
 msgid "Shown as First Last when empty"
@@ -19946,6 +20127,11 @@ msgid "Some characters in this message couldn't be read: the sender's program di
 msgstr "לא ניתן היה לקרוא חלק מהתווים בהודעה זו: התוכנה של השולח לא ציינה כראוי את קידוד הכתיבה שלהם."
 
 #. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Some messages are waiting to sync."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/drag_out.rs
 #, fuzzy
 msgid "Some messages couldn't be dragged out: any beyond the first 20, and those that couldn't be written."
@@ -19998,6 +20184,11 @@ msgstr "לא ניתן היה להוריד חלק מהתמונות בהודעה �
 #, fuzzy
 msgid "Some of your settings (such as remembered senders and recent files) can't be read: their key isn't in this computer's credential store. MailCraft keeps them, and they come back when the key does."
 msgstr "לא ניתן לקרוא חלק מההגדרות (כגון שולחים שנזכרו וקבצים אחרונים): המפתח שלהן אינו במאגר פרטי ההתחברות של מחשב זה. MailCraft שומר אותן, והן יחזרו כשהמפתח יחזור."
+
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Some pictures were left out. Add them with Insert Picture."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/lib.rs
@@ -20574,6 +20765,11 @@ msgstr "סנכרון עם Outlook: פעיל חלקית"
 #, fuzzy
 msgid "Synchronization"
 msgstr "סנכרון"
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Syncing tracking history…"
+msgstr ""
 
 #. name
 #: crates/model/src/rich.rs
@@ -23326,6 +23522,11 @@ msgid "The signature changed while the signature file picker was open."
 msgstr "החתימה השתנתה בזמן שבוחר קובץ החתימה היה פתוח."
 
 #. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "The signature changed. Start the import again."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/lib.rs
 #, fuzzy
 msgid "The signature couldn't be saved: {why}. Close again to leave it unsaved."
@@ -23339,15 +23540,8 @@ msgstr "לא ניתן היה לקרוא את קובץ החתימה."
 
 #. interface
 #: crates/ui-egui/src/signature_files.rs
-#, fuzzy
-msgid "The signature file is too large."
-msgstr "קובץ החתימה גדול מדי."
-
-#. interface
-#: crates/ui-egui/src/signature_files.rs
-#, fuzzy
-msgid "The signature file must be a regular file of at most 256 KB."
-msgstr "קובץ החתימה חייב להיות קובץ רגיל בגודל של עד 256 KB."
+msgid "The signature file must be a regular file of at most {n} KB."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/signature_files.rs
@@ -24928,11 +25122,6 @@ msgid "This reply is too long for the mail server: shorten it and try again"
 msgstr "תשובה זו ארוכה מדי עבור שרת הדואר: יש לקצר אותה ולנסות שוב"
 
 #. interface
-#: crates/ui-egui/src/reading/receipts.rs
-msgid "This report is incomplete. Some recipients or receipts may be missing."
-msgstr ""
-
-#. interface
 #: crates/ui-egui/src/report_problem.rs
 #, fuzzy
 msgid "This report is too long to send: shorten what you wrote, or untick Include diagnostics."
@@ -25384,11 +25573,26 @@ msgstr "סך כל ההודעות"
 msgid "Total size"
 msgstr "גודל כולל"
 
+#. command label, ribbon
+#: crates/engine/src/cmd/compose.rs crates/ui-egui/src/ribbon.rs
+msgid "Track opens"
+msgstr ""
+
 #. command label, interface, name, ribbon, ribbon location
 #: crates/engine/src/cmd/calendar/share.rs crates/engine/src/cmd/compose.rs crates/ui-egui/src/meeting_dialogs.rs crates/ui-egui/src/ribbon.rs
 #, fuzzy
 msgid "Tracking"
 msgstr "מעקב"
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Tracking history is up to date."
+msgstr ""
+
+#. what a command says
+#: crates/engine/src/cmd/compose.rs
+msgid "Tracking requires your own Microsoft 365 work or school account."
+msgstr ""
 
 #. ribbon
 #: crates/ui-egui/src/ribbon.rs
@@ -25613,7 +25817,7 @@ msgid "Unfolded"
 msgstr "פרוש"
 
 #. interface
-#: crates/ui-egui/src/reading/receipts.rs
+#: crates/ui-egui/src/open_tracking.rs
 msgid "Unknown"
 msgstr ""
 
@@ -25949,6 +26153,11 @@ msgstr "שימוש בספק זהויות משלי"
 msgid "Use my own working hours"
 msgstr "שימוש בשעות העבודה שלי"
 
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Use signature"
+msgstr ""
+
 #. name
 #: crates/ui-egui/src/motion.rs crates/ui-egui/src/theme.rs
 #, fuzzy
@@ -26098,11 +26307,6 @@ msgstr "הצגת כל ההצעות…"
 #, fuzzy
 msgid "View Source"
 msgstr "הצגת המקור"
-
-#. interface
-#: crates/ui-egui/src/mail_view.rs crates/ui-egui/src/reading/receipts.rs
-msgid "View read receipts"
-msgstr ""
 
 #. interface, name
 #: crates/ui-egui/src/backstage.rs crates/ui-egui/src/theme/accent.rs
@@ -27849,6 +28053,11 @@ msgid "an Exchange server account's server, address and user name can't be chang
 msgstr "לא ניתן לשנות את השרת, הכתובת ושם המשתמש של חשבון שרת Exchange לאחר שהדואר שלו כבר כאן: יש להסיר אותו ולהוסיף את החשבון האחר"
 
 #. what a command says
+#: crates/engine/src/cmd/signature.rs
+msgid "an HTML signature is at most 768 KB"
+msgstr ""
+
+#. what a command says
 #: crates/model/src/signature.rs
 #, fuzzy
 msgid "an HTML signature shows pictures from their web address only: remove this signature's pictures first"
@@ -28741,11 +28950,6 @@ msgid "more flags than one listing keeps"
 msgstr "יותר דגלים מכפי שרשימה אחת יכולה להכיל"
 
 #. what a command says
-#: crates/engine/src/cmd/mail_receipts.rs
-msgid "more than one sent message has this Message-ID"
-msgstr ""
-
-#. what a command says
 #: crates/engine/src/import_pst.rs
 #, fuzzy
 msgid "more than {max} folders"
@@ -29142,6 +29346,11 @@ msgid "no task with id {id}"
 msgstr "אין משימה עם המזהה {id}"
 
 #. what a command says
+#: crates/engine/src/cmd/signature.rs
+msgid "no visible signature was found in the HTML"
+msgstr ""
+
+#. what a command says
 #: crates/engine/src/cmd/folder.rs
 #, fuzzy
 msgid "no {folder} folder"
@@ -29523,11 +29732,6 @@ msgstr "יש לבחור תחילה הודעה"
 #, fuzzy
 msgid "select a message in a list arranged in groups first"
 msgstr "יש לבחור תחילה הודעה ברשימה המסודרת בקבוצות"
-
-#. what a command says
-#: crates/engine/src/cmd/mail_receipts.rs
-msgid "select a sent message that requested a read receipt"
-msgstr ""
 
 #. what a command says, why a command can't run
 #: crates/engine/src/cmd/tasks.rs crates/engine/src/cmd/tasks/status.rs
@@ -33341,6 +33545,13 @@ msgstr[0] "{n} שעה לפני"
 msgstr[1] "{n} שעות לפני"
 
 #. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "{n} image load"
+msgid_plural "{n} image loads"
+msgstr[0] ""
+msgstr[1] ""
+
+#. interface
 #: crates/ui-egui/src/reading/unsubscribe.rs
 #, fuzzy
 msgid "{n} in one click: its server is sent the address it gave, nothing else."
@@ -33915,6 +34126,13 @@ msgstr[0] "{n} בעיה"
 msgstr[1] "{n} בעיות"
 
 #. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "{n} recipient"
+msgid_plural "{n} recipients"
+msgstr[0] ""
+msgstr[1] ""
+
+#. interface
 #: crates/ui-egui/src/alerts.rs
 #, fuzzy
 msgid "{n} reminder is due"
@@ -34459,6 +34677,30 @@ msgstr "−בינארי"
 #, fuzzy
 msgid "−Lines"
 msgstr "−שורות"
+
+#, fuzzy
+#~ msgid "An HTML signature file is at most 64 KB."
+#~ msgstr "קובץ חתימה מסוג HTML מוגבל לעד 64 KB."
+
+#, fuzzy
+#~ msgid "Ask to be told when the message is read"
+#~ msgstr "בקשת אישור קריאה"
+
+#, fuzzy
+#~ msgid "Make a signature with New."
+#~ msgstr "כדי ליצור חתימה, יש לבחור ב״חדש״."
+
+#, fuzzy
+#~ msgid "Request a Read Receipt"
+#~ msgstr "בקשת אישור קריאה"
+
+#, fuzzy
+#~ msgid "The signature file is too large."
+#~ msgstr "קובץ החתימה גדול מדי."
+
+#, fuzzy
+#~ msgid "The signature file must be a regular file of at most 256 KB."
+#~ msgstr "קובץ החתימה חייב להיות קובץ רגיל בגודל של עד 256 KB."
 
 #, fuzzy
 #~ msgid "An encrypted mailbox was kept here, and its encrypted content is still beside it. But its file is gone, or another one that isn't encrypted is in its place. A cloud drive may not have brought it here yet, or someone may have replaced it."

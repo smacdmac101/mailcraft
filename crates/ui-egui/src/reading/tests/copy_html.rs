@@ -81,6 +81,20 @@ fn text_without_a_look_has_no_html_and_the_plain_text_says_it_all() {
 }
 
 #[test]
+fn a_signature_keeps_the_selected_columns_and_rows_but_no_neighbouring_text() {
+    in_frame(false, |ctx| {
+        let laid = laid(ctx, "<table><tr><td>Name</td><td>Avery</td></tr><tr><td>Team</td><td>Studio</td></tr></table>");
+        let (lo, hi) = (Point { seg: 0, at: 1 }, Point { seg: 3, at: 3 });
+        assert_eq!(copied(&laid, lo, hi), "ame\tAvery\nTeam\tStu");
+        let html = copied_html(&laid, lo, hi).expect("the columns are part of the look");
+        assert!(html.contains("<tr><td>ame</td><td>Avery</td></tr><tr><td>Team</td><td>Stu</td></tr>"), "{html}");
+        assert!(html.ends_with("</table>") && !html.contains("Name") && !html.contains("Studio"), "{html}");
+        // Copying the words alone must not bring an empty column along with them.
+        assert_eq!(copied_html(&laid, Point { seg: 1, at: 0 }, Point { seg: 1, at: 5 }), None);
+    });
+}
+
+#[test]
 fn nothing_a_message_writes_can_run_in_what_is_copied() {
     let (html, text) = copy_all(
         "<p><b>a &lt;script&gt;alert(1)&lt;/script&gt; &amp; \"quoted\"</b> <a href=\"javascript:alert(1)\">click</a> \
@@ -144,6 +158,30 @@ fn a_picture_that_is_shown_is_copied_with_its_bytes_its_width_and_its_descriptio
         _ => None,
     });
     assert_eq!(read.as_deref(), Some(png.as_slice()), "{blocks:?}");
+}
+
+#[test]
+fn a_linked_logo_stays_beside_the_signature_when_the_copy_goes_into_an_html_message() {
+    let png = small_png();
+    let data = crate::files::base64_lite::encode(&png);
+    let source = format!(
+        r#"<table role="presentation"><tr><td><a href="https://lumen.example/"><img src="data:image/png;base64,{data}" width="80" height="80" alt="Logo"></a></td>
+        <td><div><b>Avery Quinn</b></div><div><a href="mailto:avery@lumen.example">Email</a></div></td></tr></table>"#
+    );
+    let (html, plain) = copy_all(&source);
+    let html = html.expect("the pictured signature");
+    assert!(plain.contains("Avery Quinn") && !plain.contains("data:"), "{plain:?}");
+    assert!(html.contains(r#"<td><a href="https://lumen.example/"><img src="data:image/png;base64,"#), "{html}");
+    assert!(html.contains("</a></td><td>") && html.contains(r#"href="mailto:avery@lumen.example""#), "{html}");
+    assert!(html.ends_with("</a></td></tr></table>"), "{html}");
+    let (sent, parts) = mailcraft_engine::mime::rich::html_signature_parts(&html, &|n| format!("logo-{n}@lumen.example"));
+    assert!(sent.contains("<table") && sent.contains(r#"src="cid:logo-1@lumen.example""#), "{sent}");
+    assert!(sent.contains("https://lumen.example/") && sent.contains("mailto:avery@lumen.example"), "{sent}");
+    assert_eq!(parts.len(), 1);
+    assert_eq!(parts[0].data.as_slice(), png.as_slice());
+    let (blocked, _) = copy_all(&source.replace("https://lumen.example/", "javascript:alert(1)"));
+    let blocked = blocked.unwrap();
+    assert!(blocked.contains("<img") && !blocked.contains("javascript:"), "{blocked}");
 }
 
 /// What a copy of all of `html` is as a lone picture, beside the plain text it has.

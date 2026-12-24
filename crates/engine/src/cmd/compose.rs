@@ -92,9 +92,13 @@ pub fn specs() -> Vec<CommandSpec> {
             .pure()
             .params(r#"{"value": string} — the addresses replies to the message being written go to (its `Reply-To` line), separated by `;` or `,`, at most 20; "" sends replies to the sender again. Each must be an e-mail address"#)
             .when_writing(needs_compose),
-        CommandSpec::new("compose.readReceipt", "Request a Read Receipt", "Options › Tracking", read_receipt)
+        CommandSpec::new("compose.trackOpens", "Track opens", "Options › Tracking", track_opens)
             .pure()
-            .params(r#"{"value"?: bool} (default: the other way round) — whether the message being written asks for a read receipt: `Disposition-Notification-To` naming its sender, or Exchange's flag for one. Kept with its draft. MailCraft only ever asks for receipts: it never answers a request in mail that comes in"#)
+            .params(r#"{"value"?: boolean} — send individually with one Microsoft 365 Sent item, and sync encrypted labels and addresses for this message"#)
+            .when_writing(needs_compose),
+        CommandSpec::new("compose.readReceipt", "Read Receipts Disabled", "Options › Tracking", read_receipt)
+            .pure()
+            .params(r#"{"value": false} — clears a legacy request. MailCraft Personal never asks for or automatically sends read receipts. Enabling or toggling this option is disabled"#)
             .when_writing(needs_compose),
         CommandSpec::new("compose.deliveryReceipt", "Request a Delivery Receipt", "Options › Tracking", delivery_receipt)
             .pure()
@@ -1181,6 +1185,7 @@ fn eml_attachment(s: &Session, id: Id) -> Result<Attachment, CmdError> {
     let unmarked = Message {
         read: false,
         answered: false,
+        read_receipt: false,
         flag: FlagStatus::None,
         categories: Vec::new(),
         headers: m.all_headers().into_iter().filter(|(name, _)| goes_along(name)).collect(),
@@ -1342,21 +1347,40 @@ fn reply_to(s: &mut Session, v: &Value) -> CmdResult {
     Ok(json!({"replyTo": line}))
 }
 
-/// Request a Read Receipt: on or off for the message being written, or the other way round.
+fn track_opens(s: &mut Session, v: &Value) -> CmdResult {
+    if s.agent.is_some() {
+        return Err(fail("Only the owner can change open tracking."));
+    }
+    p::only(v, &["value"])?;
+    let c = s.compose.as_ref().ok_or_else(|| fail("no message is being written"))?;
+    let on = match v.get("value") {
+        None => !c.track_opens,
+        Some(Value::Bool(on)) => *on,
+        _ => return Err(bad("`value` is true or false")),
+    };
+    if on {
+        if !s.mailbox.account(c.account).is_some_and(crate::tracking::supported) {
+            return Err(fail("Tracking requires your own Microsoft 365 work or school account."));
+        }
+        if !s.open_tracker.as_ref().is_some_and(|t| t.paired()) {
+            return Err(fail("Pair this computer in Open tracking first."));
+        }
+    }
+    compose_mut(s)?.track_opens = on;
+    Ok(json!({"trackOpens": on}))
+}
+
+/// Keep the legacy command available only to clear old requests.
 fn read_receipt(s: &mut Session, v: &Value) -> CmdResult {
     p::only(v, &["value"])?;
-    let wanted = match v.get("value") {
-        None | Some(Value::Null) => None,
-        Some(Value::Bool(b)) => Some(*b),
-        Some(_) => return Err(bad("`value` is true or false")),
-    };
     let c = compose_mut(s)?;
-    let on = wanted.unwrap_or(!c.read_receipt);
-    if c.read_receipt != on {
-        c.read_receipt = on;
+    if v.get("value") != Some(&Value::Bool(false)) {
+        return Err(bad("Read receipts are disabled in MailCraft Personal. Only `value: false` is allowed."));
+    }
+    if std::mem::take(&mut c.read_receipt) {
         c.dirty = true;
     }
-    Ok(json!({"readReceipt": on}))
+    Ok(json!({"readReceipt": false}))
 }
 
 /// Request a Delivery Receipt: on or off for the message being written, or the other way round.
@@ -1374,13 +1398,6 @@ fn delivery_receipt(s: &mut Session, v: &Value) -> CmdResult {
         c.dirty = true;
     }
     Ok(json!({"deliveryReceipt": on}))
-}
-
-/// Whether a draft or a sent message asked for a read receipt: as kept here, or as its header
-/// says (a draft that came down from an IMAP server's Drafts). Only for the owner's own message
-/// opened to write again; a request in mail that comes in is never read, nor answered.
-fn asked_receipt(m: &Message) -> bool {
-    m.read_receipt || m.has_header("Disposition-Notification-To")
 }
 
 /// Recover a bounded, cleaned HTML signature and only the raster parts it actually draws.
@@ -1606,7 +1623,7 @@ fn reopened(s: &Session, m: &Message) -> Result<Compose, CmdError> {
         importance: m.importance,
         // A reminder kept with a draft is "if nobody replies" for the days it was given as, or the time.
         follow_up: m.follow_up.filter(|f| f.if_no_reply).map(|f| if f.days > 0 { FollowUpPlan::Days(f.days) } else { FollowUpPlan::At(f.at) }),
-        read_receipt: asked_receipt(m),
+        read_receipt: false,
         // A delivery receipt is not a header: only what was kept with the message here.
         delivery_receipt: m.delivery_receipt,
         sign: m.sign,
@@ -2246,7 +2263,7 @@ fn build_as(s: &Session, c: &Compose, sending: bool, message_id: Option<&str>) -
         attachments,
         read: true,
         importance: c.importance,
-        read_receipt: c.read_receipt,
+        read_receipt: false,
         delivery_receipt: c.delivery_receipt,
         sign: c.sign,
         encrypt: c.encrypt,
@@ -2606,6 +2623,9 @@ pub(super) fn send_now(s: &mut Session) -> CmdResult {
     // The original is marked replied or forwarded once this has gone (#154): from the Outbox when
     // the server has taken it, at once for a local account, which files it as sent.
     m.answers = answers_of(s, &c).or_else(|| c.draft.and_then(|d| s.mailbox.message(d)).and_then(|d| d.answers.clone()));
+    if c.track_opens {
+        crate::tracking::prepare(s, &account, &mut m)?;
+    }
     let id = s.mailbox.add_message(m.clone())?;
     // A draft begun elsewhere and sent here is queued here: it carries MailCraft's marker, as one
     // saved here does, so that it is the owner's to send and never taken for mail the server

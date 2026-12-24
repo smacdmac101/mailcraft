@@ -198,6 +198,11 @@ msgstr "「{subject}」は再通知フォルダーに残ります。サーバー
 msgid "'{subject}' stays where it was moved: it is Digitally signed or Encrypted, and its copy in the mailbox it came from was removed while the copy it was first moved out of keeps the bytes it came as. Move it back to put it there again."
 msgstr "「{subject}」は移動先に残ります。このメールはデジタル署名済みまたは暗号化済みで、元のメールボックスにあったコピーは削除され、最初に移動した元のコピーは受信時のバイト列のままです。元に戻すと、そこへ再び置けます。"
 
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "(No subject)"
+msgstr ""
+
 #. android, interface
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarSpeech.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarWeek.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TodayScreen.kt crates/ui-egui/src/calendar_view.rs
 #, fuzzy
@@ -565,6 +570,11 @@ msgstr "6 か月"
 #, fuzzy
 msgid "60 Minutes"
 msgstr "60 分"
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "64 hexadecimal characters"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/credits.rs
@@ -1066,10 +1076,25 @@ msgid "A text signature file is at most 10,000 characters."
 msgstr "テキストの署名ファイルは 10,000 文字までです。"
 
 #. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "A text signature is at most 10,000 characters."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/account_setup.rs
 #, fuzzy
 msgid "A time zone of its own"
 msgstr "独自のタイム ゾーン"
+
+#. what a command says
+#: crates/model/src/mailbox.rs
+msgid "A tracked Outbox submission cannot be copied while it is queued or held"
+msgstr ""
+
+#. what a command says
+#: crates/model/src/mailbox.rs
+msgid "A tracked Outbox submission must stay with its sending account and cannot move while sending"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/dialogs.rs
@@ -1992,9 +2017,8 @@ msgstr "Exchange サーバーですか、それとも IMAP ですか?"
 
 #. interface
 #: crates/ui-egui/src/signature_files.rs
-#, fuzzy
-msgid "An HTML signature file is at most 64 KB."
-msgstr "HTML の署名ファイルは 64 KB までです。"
+msgid "An HTML signature file is at most {n} KB."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/security.rs
@@ -2649,12 +2673,6 @@ msgstr "アカウントのサーバーに、この会議の予定表の内容を
 #, fuzzy
 msgid "Ask the list to stop sending you its mail. MailCraft asks first and says how."
 msgstr "リストにメールの送信を停止するよう依頼します。MailCraft は先に確認し、方法を表示します。"
-
-#. ribbon
-#: crates/ui-egui/src/ribbon.rs
-#, fuzzy
-msgid "Ask to be told when the message is read"
-msgstr "メッセージが開封されたときに通知を要求する"
 
 #. ribbon
 #: crates/ui-egui/src/ribbon.rs
@@ -3586,7 +3604,7 @@ msgid "Can't sign"
 msgstr "署名できません"
 
 #. android, interface
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountDialogs.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountScreens.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MovePerson.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PersonEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TaskEditorScreen.kt crates/ui-egui/src/account_setup.rs crates/ui-egui/src/account_setup/help.rs crates/ui-egui/src/chrome.rs crates/ui-egui/src/close_to_tray.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/encryption.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/gnome_accounts.rs crates/ui-egui/src/import_pst.rs crates/ui-egui/src/import_tree.rs crates/ui-egui/src/mailbox_encryption.rs crates/ui-egui/src/meeting_dialogs.rs crates/ui-egui/src/printing.rs crates/ui-egui/src/report_problem.rs crates/ui-egui/src/security.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountDialogs.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountScreens.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MovePerson.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PersonEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TaskEditorScreen.kt crates/ui-egui/src/account_setup.rs crates/ui-egui/src/account_setup/help.rs crates/ui-egui/src/chrome.rs crates/ui-egui/src/close_to_tray.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/encryption.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/gnome_accounts.rs crates/ui-egui/src/import_pst.rs crates/ui-egui/src/import_tree.rs crates/ui-egui/src/mailbox_encryption.rs crates/ui-egui/src/meeting_dialogs.rs crates/ui-egui/src/printing.rs crates/ui-egui/src/report_problem.rs crates/ui-egui/src/security.rs crates/ui-egui/src/signatures/import.rs
 #, fuzzy
 msgid "Cancel"
 msgstr "キャンセル"
@@ -4126,11 +4144,6 @@ msgid "Check the recipients before this message goes:"
 msgstr "このメッセージを送信する前に、受信者を確認してください:"
 
 #. interface
-#: crates/ui-egui/src/reading/receipts.rs
-msgid "Check this mailbox for receipts from each recipient"
-msgstr ""
-
-#. interface
 #: crates/ui-egui/src/security.rs
 #, fuzzy
 msgid "Checked with its certification authority"
@@ -4202,6 +4215,16 @@ msgstr "既定の署名を選択"
 msgid "Choose Google sign-in, or select Use an app password instead."
 msgstr "Google でサインインを選ぶか、[アプリ パスワードを使用する] を選択してください。"
 
+#. interface
+#: crates/ui-egui/src/signature_files.rs
+msgid "Choose HTML saved as UTF-8, UTF-16 with a byte order mark, or marked Windows-1252."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/signatures.rs
+msgid "Choose New to start typing, or paste a signature here."
+msgstr ""
+
 #. command label
 #: crates/ui-egui/src/lib.rs
 #, fuzzy
@@ -4246,6 +4269,11 @@ msgstr "テキスト、HTML、PNG、JPEG、GIF のいずれかの署名ファイ
 
 #. interface
 #: crates/ui-egui/src/signature_files.rs
+msgid "Choose an .htm or .html signature file."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/signature_files.rs
 #, fuzzy
 msgid "Choose an absolute local path for the signature file."
 msgstr "署名ファイルには、このコンピューター上の絶対パスを指定してください。"
@@ -4255,6 +4283,11 @@ msgstr "署名ファイルには、このコンピューター上の絶対パス
 #, fuzzy
 msgid "Choose an account first."
 msgstr "まずアカウントを選択してください。"
+
+#. interface
+#: crates/ui-egui/src/signatures.rs
+msgid "Choose another signature name."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/signatures.rs
@@ -4501,6 +4534,11 @@ msgstr "閉じて下書きとして保存"
 #, fuzzy
 msgid "Close menu"
 msgstr "メニューを閉じる"
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Close report"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -4907,10 +4945,25 @@ msgid "Copy a message for my administrator"
 msgstr "管理者向けメッセージのコピー"
 
 #. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Copy a signature first."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/dialogs.rs crates/ui-egui/src/view_source.rs
 #, fuzzy
 msgid "Copy all of it"
 msgstr "すべてコピー"
+
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Copy an .htm or .html file once. Use File to keep a link instead."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Copy an HTML signature or its source first."
+msgstr ""
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountScreens.kt
@@ -5243,6 +5296,16 @@ msgid "Couldn't update: {why}. What it held stays."
 msgstr "更新できませんでした: {why}。保持していた内容はそのまま残ります。"
 
 #. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Couldn’t pair this computer. Check the key and your connection, then try again."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Couldn’t refresh tracking history. Check your connection and try again."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/forms.rs
 #, fuzzy
 msgid "Country"
@@ -5271,6 +5334,11 @@ msgstr "ルールの作成"
 #, fuzzy
 msgid "Create Rule…"
 msgstr "ルールの作成…"
+
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Create a signature from this preview?"
+msgstr ""
 
 #. command label
 #: crates/engine/src/cmd/signature.rs
@@ -5972,16 +6040,6 @@ msgid "Display name"
 msgstr "表示名"
 
 #. interface
-#: crates/ui-egui/src/reading/receipts.rs
-msgid "Display reported"
-msgstr ""
-
-#. interface
-#: crates/ui-egui/src/reading/receipts.rs
-msgid "Display reported by {received} of {total}"
-msgstr ""
-
-#. interface
 #: crates/ui-egui/src/address_book.rs crates/ui-egui/src/check_names.rs
 #, fuzzy
 msgid "Distribution list"
@@ -6481,6 +6539,16 @@ msgid "Each condition and exception needs something to look for."
 msgstr "各条件と例外には、検索する内容が必要です。"
 
 #. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Each recipient gets an individual message. Sent keeps one copy for the first To address. Queue times can differ from delivery times."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/compose.rs
+msgid "Each recipient sees only their own address. Sent keeps one copy for the first To address. An image load does not prove the message was read."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/auto_replies.rs
 #, fuzzy
 msgid "Each sender gets one automatic reply, with the message below:"
@@ -6529,6 +6597,11 @@ msgstr "連絡先の編集"
 #, fuzzy
 msgid "Edit Event"
 msgstr "イベントの編集"
+
+#. interface
+#: crates/ui-egui/src/signatures.rs
+msgid "Edit HTML source"
+msgstr ""
 
 #. command label
 #: crates/engine/src/cmd/compose.rs
@@ -6827,6 +6900,11 @@ msgstr "パスワードの入力…"
 #, fuzzy
 msgid "Enter a date and a time."
 msgstr "日付と時刻を入力してください。"
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Enter exactly 64 characters using 0–9 and A–F."
+msgstr ""
 
 #. ribbon
 #: crates/ui-egui/src/ribbon.rs
@@ -7470,6 +7548,11 @@ msgstr "名"
 msgid "First commit"
 msgstr "最初のコミット"
 
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "First load  {time}"
+msgstr ""
+
 #. android, interface
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PersonEditor.kt crates/ui-egui/src/forms.rs crates/ui-egui/src/merge_contacts.rs
 #, fuzzy
@@ -7909,7 +7992,7 @@ msgid "Friday"
 msgstr "金曜日"
 
 #. android, interface, name
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MessageHeader.kt crates/engine/src/session.rs crates/ui-egui/src/advanced_search.rs crates/ui-egui/src/compose.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/mail_view/columns.rs crates/ui-egui/src/meeting_dialogs/share.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MessageHeader.kt crates/engine/src/session.rs crates/ui-egui/src/advanced_search.rs crates/ui-egui/src/compose.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/mail_view/columns.rs crates/ui-egui/src/meeting_dialogs/share.rs crates/ui-egui/src/open_tracking.rs
 #, fuzzy
 msgid "From"
 msgstr "差出人"
@@ -9090,6 +9173,11 @@ msgstr "予定表ファイルのインポート"
 #, fuzzy
 msgid "Import Contacts"
 msgstr "連絡先のインポート"
+
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Import HTML…"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/files.rs
@@ -10330,6 +10418,11 @@ msgid "Later keeps this account on IMAP for now. You can switch whenever you lik
 msgstr "「後で」を選択すると、このアカウントは当面 IMAP のままになります。いつでも切り替えられます。コマンドで「Switch to Microsoft Graph」を検索してください。"
 
 #. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Latest load  {time}"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/reading/react.rs
 #, fuzzy
 msgid "Laugh"
@@ -10744,7 +10837,7 @@ msgid "Made in another program or on the web, with parts MailCraft can't show"
 msgstr "別のプログラムまたは Web で作成されたもので、MailCraft で表示できない部分があります"
 
 #. android, command label, interface, name, ribbon location
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MainActivity.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/Navigation.kt crates/engine/src/cmd/compose.rs crates/engine/src/cmd/graph_send.rs crates/engine/src/cmd/mail.rs crates/engine/src/cmd/mail_receipts.rs crates/engine/src/cmd/send_later.rs crates/engine/src/cmd/view.rs crates/engine/src/session.rs crates/ui-egui/src/backstage.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/start_view.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MainActivity.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/Navigation.kt crates/engine/src/cmd/compose.rs crates/engine/src/cmd/graph_send.rs crates/engine/src/cmd/mail.rs crates/engine/src/cmd/send_later.rs crates/engine/src/cmd/view.rs crates/engine/src/session.rs crates/ui-egui/src/backstage.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/start_view.rs
 #, fuzzy
 msgid "Mail"
 msgstr "メール"
@@ -11350,12 +11443,6 @@ msgstr "メールボックス"
 msgid "Mailbox Encryption"
 msgstr "メールボックスの暗号化"
 
-#. interface
-#: crates/ui-egui/src/signatures.rs
-#, fuzzy
-msgid "Make a signature with New."
-msgstr "[新規作成] で署名を作成してください。"
-
 #. command label
 #: crates/ui-egui/src/lib.rs
 #, fuzzy
@@ -11918,6 +12005,11 @@ msgstr "Microsoft のメール認可は一時的に利用できません"
 #, fuzzy
 msgid "Microsoft mail authorization unavailable; check your sign-in"
 msgstr "Microsoft のメール認可を利用できません。サインインを確認してください"
+
+#. what a command says
+#: crates/engine/src/cmd/graph_send.rs
+msgid "Microsoft may have accepted one or more tracked copies. Send Again is blocked to prevent duplicates. Check with recipients before composing another message."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/account_setup.rs
@@ -13251,6 +13343,11 @@ msgid "No folders match"
 msgstr "一致するフォルダーはありません"
 
 #. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "No image loaded"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/scheduling.rs
 #, fuzzy
 msgid "No information"
@@ -13339,11 +13436,6 @@ msgstr "この番号に電話できるプログラムがありません。"
 #, fuzzy
 msgid "No program can write to this address."
 msgstr "このアドレスにメールを書けるプログラムがありません。"
-
-#. interface
-#: crates/ui-egui/src/reading/receipts.rs
-msgid "No receipt found"
-msgstr ""
 
 #. interface
 #: crates/ui-egui/src/recent_attachments.rs
@@ -13476,6 +13568,11 @@ msgstr "クレジットされたテスターはまだいません。"
 #, fuzzy
 msgid "No time zone is called that"
 msgstr "その名前のタイム ゾーンはありません"
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "No tracked messages for this account yet."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/merge_contacts.rs
@@ -14437,6 +14534,11 @@ msgstr "ここから送信できるのは、メールによる配信停止のみ
 msgid "Only confirm if you know these servers."
 msgstr "これらのサーバーに心当たりがある場合のみ確認してください。"
 
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Only embedded pictures are included. Logos linked to local files or the original message may be missing. Recipients decide whether to load web pictures."
+msgstr ""
+
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PicturesSettings.kt
 #, fuzzy
@@ -14510,11 +14612,6 @@ msgid "Only one part of this message was signed, and what's shown here holds mor
 msgstr "このメッセージの一部のみが署名されており、ここに表示されている内容には、その部分以外も含まれています。署名されていない部分には何が書かれていてもおかしくありません。"
 
 #. interface
-#: crates/ui-egui/src/reading/receipts.rs
-msgid "Only receipts received or imported since this feature was added can appear here."
-msgstr ""
-
-#. interface
 #: crates/ui-egui/src/auto_replies.rs
 #, fuzzy
 msgid "Only send during this time range:"
@@ -14544,6 +14641,11 @@ msgstr[0] "最初の{n}ページだけが印刷されます。残りは省かれ
 #, fuzzy
 msgid "Only the meeting's organizer can change its time."
 msgstr "会議の時間を変更できるのは、開催者のみです。"
+
+#. what a command says
+#: crates/engine/src/cmd/compose.rs
+msgid "Only the owner can change open tracking."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/microsoft_removed.rs
@@ -14920,6 +15022,26 @@ msgstr "この予定表を開く"
 #, fuzzy
 msgid "Open this message with your keys"
 msgstr "鍵を使ってこのメッセージを開く"
+
+#. interface
+#: crates/ui-egui/src/mail_view.rs crates/ui-egui/src/open_tracking.rs
+msgid "Open tracking"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/compose.rs
+msgid "Open tracking is on"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Open tracking is unavailable on this computer."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Open tracking requires a Microsoft 365 work or school account."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/opening.rs
@@ -15336,6 +15458,36 @@ msgid "Pages:"
 msgstr "ページ:"
 
 #. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Pair another PC"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Pair this computer"
+msgstr ""
+
+#. what a command says
+#: crates/engine/src/cmd/compose.rs
+msgid "Pair this computer in Open tracking first."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Pair this computer with the same private key on each device to share tracking history."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Pairing key"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Pairing…"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/printing.rs
 #, fuzzy
 msgid "Paper"
@@ -15407,11 +15559,16 @@ msgstr "{server} のパスワード"
 msgid "Password:"
 msgstr "パスワード:"
 
-#. command label, name, ribbon
-#: crates/engine/src/cmd/calendar/selection.rs crates/engine/src/cmd/format.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/menubar.rs crates/ui-egui/src/ribbon.rs
+#. command label, interface, name, ribbon
+#: crates/engine/src/cmd/calendar/selection.rs crates/engine/src/cmd/format.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/menubar.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/signatures/import.rs
 #, fuzzy
 msgid "Paste"
 msgstr "貼り付け"
+
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Paste HTML"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/signatures.rs
@@ -15436,6 +15593,11 @@ msgstr "署名の HTML を貼り付けるか入力"
 #, fuzzy
 msgid "Paste takes no parameters: it puts what was copied or cut where a time is picked"
 msgstr "貼り付けにパラメーターは不要です: コピーまたは切り取ったものを、日時を選んだ場所に置きます"
+
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Paste with formatting and links"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/forms.rs
@@ -15776,6 +15938,11 @@ msgid "Preview attachments with local PhotoCraft"
 msgstr "ローカルの PhotoCraft で添付ファイルをプレビューする"
 
 #. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Preview copied HTML or HTML source as the whole signature"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/attachment_preview.rs
 #, fuzzy
 msgid "Preview files only when you trust the sender."
@@ -15895,6 +16062,11 @@ msgstr "印刷…"
 #, fuzzy
 msgid "Privacy"
 msgstr "プライバシー"
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Privacy proxies and scanners can load an image automatically. Image blocking can hide an open. A load does not confirm someone read the message."
+msgstr ""
 
 #. command label, interface, ribbon
 #: crates/engine/src/cmd/calendar.rs crates/ui-egui/src/calendar_view.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/ribbon.rs
@@ -16058,6 +16230,11 @@ msgstr "アカウントの予定表に入れます。Outlook や他のデバイ�
 msgid "Puts the days you choose of your calendar into the message, where the cursor is."
 msgstr "予定表のうち選んだ日を、カーソルの位置のメッセージに挿入します。"
 
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Queued messages"
+msgstr ""
+
 #. ribbon location
 #: crates/engine/src/cmd/edit.rs
 #, fuzzy
@@ -16107,8 +16284,8 @@ msgid "Read Invitation"
 msgstr "招待を読む"
 
 #. command label
-#: crates/engine/src/cmd/mail_receipts.rs
-msgid "Read Receipts"
+#: crates/engine/src/cmd/compose.rs
+msgid "Read Receipts Disabled"
 msgstr ""
 
 #. interface
@@ -16122,16 +16299,6 @@ msgstr "新しいメッセージのたびに読み込み直します。読み込
 #, fuzzy
 msgid "Read on top"
 msgstr "既読を上に"
-
-#. interface
-#: crates/ui-egui/src/dialogs.rs
-msgid "Read receipts"
-msgstr ""
-
-#. interface
-#: crates/ui-egui/src/reading/receipts.rs
-msgid "Read receipts requested"
-msgstr ""
 
 #. interface
 #: crates/ui-egui/src/advanced_search.rs
@@ -16238,11 +16405,6 @@ msgstr "リンクの準備ができました"
 #, fuzzy
 msgid "Real name"
 msgstr "氏名"
-
-#. interface
-#: crates/ui-egui/src/reading/receipts.rs
-msgid "Receipts are optional and can be forged. A missing receipt leaves the reading status unknown."
-msgstr ""
 
 #. name
 #: crates/ui-egui/src/forms.rs
@@ -16393,7 +16555,7 @@ msgid "Redo {what}"
 msgstr "{what}のやり直し"
 
 #. interface
-#: crates/ui-egui/src/dialogs.rs crates/ui-egui/src/nav.rs crates/ui-egui/src/security.rs
+#: crates/ui-egui/src/nav.rs crates/ui-egui/src/open_tracking.rs crates/ui-egui/src/security.rs
 #, fuzzy
 msgid "Refresh"
 msgstr "再読み込み"
@@ -16947,6 +17109,11 @@ msgid "Replace with"
 msgstr "置換後の文字列"
 
 #. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Replace “{name}” and its unsaved edits with this signature?"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/account_setup.rs crates/ui-egui/src/signatures.rs
 #, fuzzy
 msgid "Replies and forwards"
@@ -17037,12 +17204,6 @@ msgstr "応答の要求"
 #, fuzzy
 msgid "Request a Delivery Receipt"
 msgstr "配信確認の要求"
-
-#. command label, ribbon
-#: crates/engine/src/cmd/compose.rs crates/ui-egui/src/ribbon.rs
-#, fuzzy
-msgid "Request a Read Receipt"
-msgstr "開封確認の要求"
 
 #. interface
 #: crates/ui-egui/src/senders.rs
@@ -17208,6 +17369,11 @@ msgstr "並べ替えを逆順に"
 msgid "Reverse the order"
 msgstr "順序を逆にする"
 
+#. interface
+#: crates/ui-egui/src/signatures.rs
+msgid "Revert to saved"
+msgstr ""
+
 #. ribbon location
 #: crates/engine/src/cmd/writing_tools.rs
 #, fuzzy
@@ -17219,6 +17385,11 @@ msgstr "校閲"
 #, fuzzy
 msgid "Review certificate…"
 msgstr "証明書の確認…"
+
+#. interface
+#: crates/ui-egui/src/mail_view.rs
+msgid "Review image loads by recipient or pair this computer"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/account_setup/oauth_settings.rs
@@ -18256,6 +18427,11 @@ msgstr "自動応答を送信する"
 #, fuzzy
 msgid "Send from shared mailboxes?"
 msgstr "共有メールボックスから送信しますか?"
+
+#. ribbon
+#: crates/ui-egui/src/ribbon.rs
+msgid "Send individually through Microsoft 365 and sync encrypted recipient details. Only the first To copy is saved."
+msgstr ""
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt
@@ -19334,6 +19510,11 @@ msgid "Show/Hide ¶"
 msgstr "表示/非表示 ¶"
 
 #. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Showing saved history. Refresh to check for new image loads."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/forms.rs
 #, fuzzy
 msgid "Shown as First Last when empty"
@@ -19914,6 +20095,11 @@ msgid "Some characters in this message couldn't be read: the sender's program di
 msgstr "このメッセージの一部の文字を読み取れませんでした: 差出人のプログラムが文字の書き方を正しく示していませんでした。"
 
 #. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Some messages are waiting to sync."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/drag_out.rs
 #, fuzzy
 msgid "Some messages couldn't be dragged out: any beyond the first 20, and those that couldn't be written."
@@ -19966,6 +20152,11 @@ msgstr "このメッセージの画像の一部は、暗号化された接続で
 #, fuzzy
 msgid "Some of your settings (such as remembered senders and recent files) can't be read: their key isn't in this computer's credential store. MailCraft keeps them, and they come back when the key does."
 msgstr "設定の一部 (記憶した差出人や最近使ったファイルなど) を読み取れません。その鍵がこのコンピューターの資格情報ストアにないためです。MailCraft は設定を保持しており、鍵が戻れば設定も元に戻ります。"
+
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Some pictures were left out. Add them with Insert Picture."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/lib.rs
@@ -20542,6 +20733,11 @@ msgstr "Outlook と同期: 一部オン"
 #, fuzzy
 msgid "Synchronization"
 msgstr "同期"
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Syncing tracking history…"
+msgstr ""
 
 #. name
 #: crates/model/src/rich.rs
@@ -23281,6 +23477,11 @@ msgid "The signature changed while the signature file picker was open."
 msgstr "署名ファイルの選択画面を開いている間に、署名が変更されました。"
 
 #. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "The signature changed. Start the import again."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/lib.rs
 #, fuzzy
 msgid "The signature couldn't be saved: {why}. Close again to leave it unsaved."
@@ -23294,15 +23495,8 @@ msgstr "署名ファイルを読み込めませんでした。"
 
 #. interface
 #: crates/ui-egui/src/signature_files.rs
-#, fuzzy
-msgid "The signature file is too large."
-msgstr "署名ファイルが大きすぎます。"
-
-#. interface
-#: crates/ui-egui/src/signature_files.rs
-#, fuzzy
-msgid "The signature file must be a regular file of at most 256 KB."
-msgstr "署名ファイルは 256 KB 以下の通常のファイルにしてください。"
+msgid "The signature file must be a regular file of at most {n} KB."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/signature_files.rs
@@ -24871,11 +25065,6 @@ msgid "This reply is too long for the mail server: shorten it and try again"
 msgstr "この返信はメール サーバーには長すぎます。短くしてもう一度お試しください"
 
 #. interface
-#: crates/ui-egui/src/reading/receipts.rs
-msgid "This report is incomplete. Some recipients or receipts may be missing."
-msgstr ""
-
-#. interface
 #: crates/ui-egui/src/report_problem.rs
 #, fuzzy
 msgid "This report is too long to send: shorten what you wrote, or untick Include diagnostics."
@@ -25327,11 +25516,26 @@ msgstr "メッセージの合計"
 msgid "Total size"
 msgstr "合計サイズ"
 
+#. command label, ribbon
+#: crates/engine/src/cmd/compose.rs crates/ui-egui/src/ribbon.rs
+msgid "Track opens"
+msgstr ""
+
 #. command label, interface, name, ribbon, ribbon location
 #: crates/engine/src/cmd/calendar/share.rs crates/engine/src/cmd/compose.rs crates/ui-egui/src/meeting_dialogs.rs crates/ui-egui/src/ribbon.rs
 #, fuzzy
 msgid "Tracking"
 msgstr "追跡"
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Tracking history is up to date."
+msgstr ""
+
+#. what a command says
+#: crates/engine/src/cmd/compose.rs
+msgid "Tracking requires your own Microsoft 365 work or school account."
+msgstr ""
 
 #. ribbon
 #: crates/ui-egui/src/ribbon.rs
@@ -25556,7 +25760,7 @@ msgid "Unfolded"
 msgstr "展開されています"
 
 #. interface
-#: crates/ui-egui/src/reading/receipts.rs
+#: crates/ui-egui/src/open_tracking.rs
 msgid "Unknown"
 msgstr ""
 
@@ -25886,6 +26090,11 @@ msgstr "独自の ID プロバイダーを使用"
 msgid "Use my own working hours"
 msgstr "自分の稼働時間を使用"
 
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Use signature"
+msgstr ""
+
 #. name
 #: crates/ui-egui/src/motion.rs crates/ui-egui/src/theme.rs
 #, fuzzy
@@ -26035,11 +26244,6 @@ msgstr "すべての提案の表示…"
 #, fuzzy
 msgid "View Source"
 msgstr "ソースの表示"
-
-#. interface
-#: crates/ui-egui/src/mail_view.rs crates/ui-egui/src/reading/receipts.rs
-msgid "View read receipts"
-msgstr ""
 
 #. interface, name
 #: crates/ui-egui/src/backstage.rs crates/ui-egui/src/theme/accent.rs
@@ -27780,6 +27984,11 @@ msgid "an Exchange server account's server, address and user name can't be chang
 msgstr "Exchange サーバー アカウントのサーバー、アドレス、ユーザー名は、メールが取り込まれた後は変更できません。削除してから、もう一方を追加してください"
 
 #. what a command says
+#: crates/engine/src/cmd/signature.rs
+msgid "an HTML signature is at most 768 KB"
+msgstr ""
+
+#. what a command says
 #: crates/model/src/signature.rs
 #, fuzzy
 msgid "an HTML signature shows pictures from their web address only: remove this signature's pictures first"
@@ -28667,11 +28876,6 @@ msgid "more flags than one listing keeps"
 msgstr "1 つの一覧で保持できる数を超えるフラグがあります"
 
 #. what a command says
-#: crates/engine/src/cmd/mail_receipts.rs
-msgid "more than one sent message has this Message-ID"
-msgstr ""
-
-#. what a command says
 #: crates/engine/src/import_pst.rs
 #, fuzzy
 msgid "more than {max} folders"
@@ -29068,6 +29272,11 @@ msgid "no task with id {id}"
 msgstr "ID {id}のタスクはありません"
 
 #. what a command says
+#: crates/engine/src/cmd/signature.rs
+msgid "no visible signature was found in the HTML"
+msgstr ""
+
+#. what a command says
 #: crates/engine/src/cmd/folder.rs
 #, fuzzy
 msgid "no {folder} folder"
@@ -29449,11 +29658,6 @@ msgstr "先にメッセージを選択してください"
 #, fuzzy
 msgid "select a message in a list arranged in groups first"
 msgstr "先にグループ別に並べたリストでメッセージを選択してください"
-
-#. what a command says
-#: crates/engine/src/cmd/mail_receipts.rs
-msgid "select a sent message that requested a read receipt"
-msgstr ""
 
 #. what a command says, why a command can't run
 #: crates/engine/src/cmd/tasks.rs crates/engine/src/cmd/tasks/status.rs
@@ -33210,6 +33414,12 @@ msgid_plural "{n} hours before"
 msgstr[0] "{n} 時間前"
 
 #. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "{n} image load"
+msgid_plural "{n} image loads"
+msgstr[0] ""
+
+#. interface
 #: crates/ui-egui/src/reading/unsubscribe.rs
 #, fuzzy
 msgid "{n} in one click: its server is sent the address it gave, nothing else."
@@ -33714,6 +33924,12 @@ msgstr "{n} 個の画像をダウンロードできませんでした。"
 msgid "{n} problem"
 msgid_plural "{n} problems"
 msgstr[0] "問題 {n} 件"
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "{n} recipient"
+msgid_plural "{n} recipients"
+msgstr[0] ""
 
 #. interface
 #: crates/ui-egui/src/alerts.rs
@@ -34233,6 +34449,30 @@ msgstr "−バイナリ"
 #, fuzzy
 msgid "−Lines"
 msgstr "−行"
+
+#, fuzzy
+#~ msgid "An HTML signature file is at most 64 KB."
+#~ msgstr "HTML の署名ファイルは 64 KB までです。"
+
+#, fuzzy
+#~ msgid "Ask to be told when the message is read"
+#~ msgstr "メッセージが開封されたときに通知を要求する"
+
+#, fuzzy
+#~ msgid "Make a signature with New."
+#~ msgstr "[新規作成] で署名を作成してください。"
+
+#, fuzzy
+#~ msgid "Request a Read Receipt"
+#~ msgstr "開封確認の要求"
+
+#, fuzzy
+#~ msgid "The signature file is too large."
+#~ msgstr "署名ファイルが大きすぎます。"
+
+#, fuzzy
+#~ msgid "The signature file must be a regular file of at most 256 KB."
+#~ msgstr "署名ファイルは 256 KB 以下の通常のファイルにしてください。"
 
 #, fuzzy
 #~ msgid "An encrypted mailbox was kept here, and its encrypted content is still beside it. But its file is gone, or another one that isn't encrypted is in its place. A cloud drive may not have brought it here yet, or someone may have replaced it."

@@ -163,6 +163,11 @@ msgstr ""
 msgid "'{subject}' stays where it was moved: it is Digitally signed or Encrypted, and its copy in the mailbox it came from was removed while the copy it was first moved out of keeps the bytes it came as. Move it back to put it there again."
 msgstr ""
 
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "(No subject)"
+msgstr ""
+
 #. android, interface
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarSpeech.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarWeek.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TodayScreen.kt crates/ui-egui/src/calendar_view.rs
 msgid "(No title)"
@@ -470,6 +475,11 @@ msgstr ""
 #. interface
 #: crates/ui-egui/src/calendar_view.rs
 msgid "60 Minutes"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "64 hexadecimal characters"
 msgstr ""
 
 #. interface
@@ -890,8 +900,23 @@ msgid "A text signature file is at most 10,000 characters."
 msgstr ""
 
 #. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "A text signature is at most 10,000 characters."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/account_setup.rs
 msgid "A time zone of its own"
+msgstr ""
+
+#. what a command says
+#: crates/model/src/mailbox.rs
+msgid "A tracked Outbox submission cannot be copied while it is queued or held"
+msgstr ""
+
+#. what a command says
+#: crates/model/src/mailbox.rs
+msgid "A tracked Outbox submission must stay with its sending account and cannot move while sending"
 msgstr ""
 
 #. interface
@@ -1658,7 +1683,7 @@ msgstr ""
 
 #. interface
 #: crates/ui-egui/src/signature_files.rs
-msgid "An HTML signature file is at most 64 KB."
+msgid "An HTML signature file is at most {n} KB."
 msgstr ""
 
 #. interface
@@ -2205,11 +2230,6 @@ msgstr ""
 #. interface
 #: crates/ui-egui/src/reading/unsubscribe.rs
 msgid "Ask the list to stop sending you its mail. MailCraft asks first and says how."
-msgstr ""
-
-#. ribbon
-#: crates/ui-egui/src/ribbon.rs
-msgid "Ask to be told when the message is read"
 msgstr ""
 
 #. ribbon
@@ -2987,7 +3007,7 @@ msgid "Can't sign"
 msgstr ""
 
 #. android, interface
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountDialogs.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountScreens.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MovePerson.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PersonEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TaskEditorScreen.kt crates/ui-egui/src/account_setup.rs crates/ui-egui/src/account_setup/help.rs crates/ui-egui/src/chrome.rs crates/ui-egui/src/close_to_tray.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/encryption.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/gnome_accounts.rs crates/ui-egui/src/import_pst.rs crates/ui-egui/src/import_tree.rs crates/ui-egui/src/mailbox_encryption.rs crates/ui-egui/src/meeting_dialogs.rs crates/ui-egui/src/printing.rs crates/ui-egui/src/report_problem.rs crates/ui-egui/src/security.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountDialogs.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountScreens.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MovePerson.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PersonEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TaskEditorScreen.kt crates/ui-egui/src/account_setup.rs crates/ui-egui/src/account_setup/help.rs crates/ui-egui/src/chrome.rs crates/ui-egui/src/close_to_tray.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/encryption.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/gnome_accounts.rs crates/ui-egui/src/import_pst.rs crates/ui-egui/src/import_tree.rs crates/ui-egui/src/mailbox_encryption.rs crates/ui-egui/src/meeting_dialogs.rs crates/ui-egui/src/printing.rs crates/ui-egui/src/report_problem.rs crates/ui-egui/src/security.rs crates/ui-egui/src/signatures/import.rs
 msgid "Cancel"
 msgstr ""
 
@@ -3433,11 +3453,6 @@ msgid "Check the recipients before this message goes:"
 msgstr ""
 
 #. interface
-#: crates/ui-egui/src/reading/receipts.rs
-msgid "Check this mailbox for receipts from each recipient"
-msgstr ""
-
-#. interface
 #: crates/ui-egui/src/security.rs
 msgid "Checked with its certification authority"
 msgstr ""
@@ -3497,6 +3512,16 @@ msgstr ""
 msgid "Choose Google sign-in, or select Use an app password instead."
 msgstr ""
 
+#. interface
+#: crates/ui-egui/src/signature_files.rs
+msgid "Choose HTML saved as UTF-8, UTF-16 with a byte order mark, or marked Windows-1252."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/signatures.rs
+msgid "Choose New to start typing, or paste a signature here."
+msgstr ""
+
 #. command label
 #: crates/ui-egui/src/lib.rs
 msgid "Choose Signature File"
@@ -3534,12 +3559,22 @@ msgstr ""
 
 #. interface
 #: crates/ui-egui/src/signature_files.rs
+msgid "Choose an .htm or .html signature file."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/signature_files.rs
 msgid "Choose an absolute local path for the signature file."
 msgstr ""
 
 #. interface
 #: crates/ui-egui/src/gnome_accounts.rs
 msgid "Choose an account first."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/signatures.rs
+msgid "Choose another signature name."
 msgstr ""
 
 #. interface
@@ -3745,6 +3780,11 @@ msgstr ""
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingToolbar.kt
 msgid "Close menu"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Close report"
 msgstr ""
 
 #. interface
@@ -4082,8 +4122,23 @@ msgid "Copy a message for my administrator"
 msgstr ""
 
 #. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Copy a signature first."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/dialogs.rs crates/ui-egui/src/view_source.rs
 msgid "Copy all of it"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Copy an .htm or .html file once. Use File to keep a link instead."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Copy an HTML signature or its source first."
 msgstr ""
 
 #. android
@@ -4362,6 +4417,16 @@ msgid "Couldn't update: {why}. What it held stays."
 msgstr ""
 
 #. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Couldn’t pair this computer. Check the key and your connection, then try again."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Couldn’t refresh tracking history. Check your connection and try again."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/forms.rs
 msgid "Country"
 msgstr ""
@@ -4384,6 +4449,11 @@ msgstr ""
 #. interface
 #: crates/ui-egui/src/ribbon.rs
 msgid "Create Rule…"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Create a signature from this preview?"
 msgstr ""
 
 #. command label
@@ -4968,16 +5038,6 @@ msgid "Display name"
 msgstr ""
 
 #. interface
-#: crates/ui-egui/src/reading/receipts.rs
-msgid "Display reported"
-msgstr ""
-
-#. interface
-#: crates/ui-egui/src/reading/receipts.rs
-msgid "Display reported by {received} of {total}"
-msgstr ""
-
-#. interface
 #: crates/ui-egui/src/address_book.rs crates/ui-egui/src/check_names.rs
 msgid "Distribution list"
 msgstr ""
@@ -5395,6 +5455,16 @@ msgid "Each condition and exception needs something to look for."
 msgstr ""
 
 #. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Each recipient gets an individual message. Sent keeps one copy for the first To address. Queue times can differ from delivery times."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/compose.rs
+msgid "Each recipient sees only their own address. Sent keeps one copy for the first To address. An image load does not prove the message was read."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/auto_replies.rs
 msgid "Each sender gets one automatic reply, with the message below:"
 msgstr ""
@@ -5431,6 +5501,11 @@ msgstr ""
 #. command label
 #: crates/engine/src/cmd/calendar.rs
 msgid "Edit Event"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/signatures.rs
+msgid "Edit HTML source"
 msgstr ""
 
 #. command label
@@ -5679,6 +5754,11 @@ msgstr ""
 #. interface
 #: crates/ui-egui/src/send_later.rs
 msgid "Enter a date and a time."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Enter exactly 64 characters using 0–9 and A–F."
 msgstr ""
 
 #. ribbon
@@ -6219,6 +6299,11 @@ msgstr ""
 msgid "First commit"
 msgstr ""
 
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "First load  {time}"
+msgstr ""
+
 #. android, interface
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PersonEditor.kt crates/ui-egui/src/forms.rs crates/ui-egui/src/merge_contacts.rs
 msgid "First name"
@@ -6582,7 +6667,7 @@ msgid "Friday"
 msgstr ""
 
 #. android, interface, name
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MessageHeader.kt crates/engine/src/session.rs crates/ui-egui/src/advanced_search.rs crates/ui-egui/src/compose.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/mail_view/columns.rs crates/ui-egui/src/meeting_dialogs/share.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MessageHeader.kt crates/engine/src/session.rs crates/ui-egui/src/advanced_search.rs crates/ui-egui/src/compose.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/mail_view/columns.rs crates/ui-egui/src/meeting_dialogs/share.rs crates/ui-egui/src/open_tracking.rs
 msgid "From"
 msgstr ""
 
@@ -7552,6 +7637,11 @@ msgstr ""
 #. interface
 #: crates/ui-egui/src/files.rs
 msgid "Import Contacts"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Import HTML…"
 msgstr ""
 
 #. interface
@@ -8589,6 +8679,11 @@ msgid "Later keeps this account on IMAP for now. You can switch whenever you lik
 msgstr ""
 
 #. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Latest load  {time}"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/reading/react.rs
 msgid "Laugh"
 msgstr ""
@@ -8934,7 +9029,7 @@ msgid "Made in another program or on the web, with parts MailCraft can't show"
 msgstr ""
 
 #. android, command label, interface, name, ribbon location
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MainActivity.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/Navigation.kt crates/engine/src/cmd/compose.rs crates/engine/src/cmd/graph_send.rs crates/engine/src/cmd/mail.rs crates/engine/src/cmd/mail_receipts.rs crates/engine/src/cmd/send_later.rs crates/engine/src/cmd/view.rs crates/engine/src/session.rs crates/ui-egui/src/backstage.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/start_view.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MainActivity.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/Navigation.kt crates/engine/src/cmd/compose.rs crates/engine/src/cmd/graph_send.rs crates/engine/src/cmd/mail.rs crates/engine/src/cmd/send_later.rs crates/engine/src/cmd/view.rs crates/engine/src/session.rs crates/ui-egui/src/backstage.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/start_view.rs
 msgid "Mail"
 msgstr ""
 
@@ -9440,11 +9535,6 @@ msgstr ""
 msgid "Mailbox Encryption"
 msgstr ""
 
-#. interface
-#: crates/ui-egui/src/signatures.rs
-msgid "Make a signature with New."
-msgstr ""
-
 #. command label
 #: crates/ui-egui/src/lib.rs
 msgid "Make an Item from a Message"
@@ -9908,6 +9998,11 @@ msgstr ""
 #. interface
 #: crates/ui-egui/src/server_search.rs
 msgid "Microsoft mail authorization unavailable; check your sign-in"
+msgstr ""
+
+#. what a command says
+#: crates/engine/src/cmd/graph_send.rs
+msgid "Microsoft may have accepted one or more tracked copies. Send Again is blocked to prevent duplicates. Check with recipients before composing another message."
 msgstr ""
 
 #. interface
@@ -11008,6 +11103,11 @@ msgid "No folders match"
 msgstr ""
 
 #. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "No image loaded"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/scheduling.rs
 msgid "No information"
 msgstr ""
@@ -11080,11 +11180,6 @@ msgstr ""
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/Hosted.kt
 msgid "No program can write to this address."
-msgstr ""
-
-#. interface
-#: crates/ui-egui/src/reading/receipts.rs
-msgid "No receipt found"
 msgstr ""
 
 #. interface
@@ -11195,6 +11290,11 @@ msgstr ""
 #. interface
 #: crates/ui-egui/src/zones.rs
 msgid "No time zone is called that"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "No tracked messages for this account yet."
 msgstr ""
 
 #. interface
@@ -11997,6 +12097,11 @@ msgstr ""
 msgid "Only confirm if you know these servers."
 msgstr ""
 
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Only embedded pictures are included. Logos linked to local files or the original message may be missing. Recipients decide whether to load web pictures."
+msgstr ""
+
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PicturesSettings.kt
 msgid "Only for the rows on screen. With Data Saver on, only pictures already kept on this phone are shown."
@@ -12058,11 +12163,6 @@ msgid "Only one part of this message was signed, and what's shown here holds mor
 msgstr ""
 
 #. interface
-#: crates/ui-egui/src/reading/receipts.rs
-msgid "Only receipts received or imported since this feature was added can appear here."
-msgstr ""
-
-#. interface
 #: crates/ui-egui/src/auto_replies.rs
 msgid "Only send during this time range:"
 msgstr ""
@@ -12087,6 +12187,11 @@ msgstr[1] ""
 #. interface
 #: crates/ui-egui/src/meeting_dialogs.rs
 msgid "Only the meeting's organizer can change its time."
+msgstr ""
+
+#. what a command says
+#: crates/engine/src/cmd/compose.rs
+msgid "Only the owner can change open tracking."
 msgstr ""
 
 #. interface
@@ -12399,6 +12504,26 @@ msgstr ""
 #. interface
 #: crates/ui-egui/src/reading/encrypted.rs
 msgid "Open this message with your keys"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/mail_view.rs crates/ui-egui/src/open_tracking.rs
+msgid "Open tracking"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/compose.rs
+msgid "Open tracking is on"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Open tracking is unavailable on this computer."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Open tracking requires a Microsoft 365 work or school account."
 msgstr ""
 
 #. interface
@@ -12747,6 +12872,36 @@ msgid "Pages:"
 msgstr ""
 
 #. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Pair another PC"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Pair this computer"
+msgstr ""
+
+#. what a command says
+#: crates/engine/src/cmd/compose.rs
+msgid "Pair this computer in Open tracking first."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Pair this computer with the same private key on each device to share tracking history."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Pairing key"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Pairing…"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/printing.rs
 msgid "Paper"
 msgstr ""
@@ -12806,9 +12961,14 @@ msgstr ""
 msgid "Password:"
 msgstr ""
 
-#. command label, name, ribbon
-#: crates/engine/src/cmd/calendar/selection.rs crates/engine/src/cmd/format.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/menubar.rs crates/ui-egui/src/ribbon.rs
+#. command label, interface, name, ribbon
+#: crates/engine/src/cmd/calendar/selection.rs crates/engine/src/cmd/format.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/menubar.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/signatures/import.rs
 msgid "Paste"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Paste HTML"
 msgstr ""
 
 #. interface
@@ -12829,6 +12989,11 @@ msgstr ""
 #. interface
 #: crates/ui-egui/src/calendar_view.rs
 msgid "Paste takes no parameters: it puts what was copied or cut where a time is picked"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Paste with formatting and links"
 msgstr ""
 
 #. interface
@@ -13111,6 +13276,11 @@ msgid "Preview attachments with local PhotoCraft"
 msgstr ""
 
 #. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Preview copied HTML or HTML source as the whole signature"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/attachment_preview.rs
 msgid "Preview files only when you trust the sender."
 msgstr ""
@@ -13210,6 +13380,11 @@ msgstr ""
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AboutPages.kt
 msgid "Privacy"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Privacy proxies and scanners can load an image automatically. Image blocking can hide an open. A load does not confirm someone read the message."
 msgstr ""
 
 #. command label, interface, ribbon
@@ -13347,6 +13522,11 @@ msgstr ""
 msgid "Puts the days you choose of your calendar into the message, where the cursor is."
 msgstr ""
 
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Queued messages"
+msgstr ""
+
 #. ribbon location
 #: crates/engine/src/cmd/edit.rs
 msgid "Quick Access"
@@ -13388,8 +13568,8 @@ msgid "Read Invitation"
 msgstr ""
 
 #. command label
-#: crates/engine/src/cmd/mail_receipts.rs
-msgid "Read Receipts"
+#: crates/engine/src/cmd/compose.rs
+msgid "Read Receipts Disabled"
 msgstr ""
 
 #. interface
@@ -13400,16 +13580,6 @@ msgstr ""
 #. interface
 #: crates/ui-egui/src/mail_view.rs
 msgid "Read on top"
-msgstr ""
-
-#. interface
-#: crates/ui-egui/src/dialogs.rs
-msgid "Read receipts"
-msgstr ""
-
-#. interface
-#: crates/ui-egui/src/reading/receipts.rs
-msgid "Read receipts requested"
 msgstr ""
 
 #. interface
@@ -13497,11 +13667,6 @@ msgstr ""
 #. name
 #: crates/ui-egui/src/credits.rs
 msgid "Real name"
-msgstr ""
-
-#. interface
-#: crates/ui-egui/src/reading/receipts.rs
-msgid "Receipts are optional and can be forged. A missing receipt leaves the reading status unknown."
 msgstr ""
 
 #. name
@@ -13627,7 +13792,7 @@ msgid "Redo {what}"
 msgstr ""
 
 #. interface
-#: crates/ui-egui/src/dialogs.rs crates/ui-egui/src/nav.rs crates/ui-egui/src/security.rs
+#: crates/ui-egui/src/nav.rs crates/ui-egui/src/open_tracking.rs crates/ui-egui/src/security.rs
 msgid "Refresh"
 msgstr ""
 
@@ -14082,6 +14247,11 @@ msgid "Replace with"
 msgstr ""
 
 #. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Replace “{name}” and its unsaved edits with this signature?"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/account_setup.rs crates/ui-egui/src/signatures.rs
 msgid "Replies and forwards"
 msgstr ""
@@ -14153,11 +14323,6 @@ msgstr ""
 #. command label, ribbon
 #: crates/engine/src/cmd/compose.rs crates/ui-egui/src/ribbon.rs
 msgid "Request a Delivery Receipt"
-msgstr ""
-
-#. command label, ribbon
-#: crates/engine/src/cmd/compose.rs crates/ui-egui/src/ribbon.rs
-msgid "Request a Read Receipt"
 msgstr ""
 
 #. interface
@@ -14294,6 +14459,11 @@ msgstr ""
 msgid "Reverse the order"
 msgstr ""
 
+#. interface
+#: crates/ui-egui/src/signatures.rs
+msgid "Revert to saved"
+msgstr ""
+
 #. ribbon location
 #: crates/engine/src/cmd/writing_tools.rs
 msgid "Review"
@@ -14302,6 +14472,11 @@ msgstr ""
 #. interface
 #: crates/ui-egui/src/ews_setup.rs
 msgid "Review certificate…"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/mail_view.rs
+msgid "Review image loads by recipient or pair this computer"
 msgstr ""
 
 #. interface
@@ -15159,6 +15334,11 @@ msgstr ""
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/Accounts.kt
 msgid "Send from shared mailboxes?"
+msgstr ""
+
+#. ribbon
+#: crates/ui-egui/src/ribbon.rs
+msgid "Send individually through Microsoft 365 and sync encrypted recipient details. Only the first To copy is saved."
 msgstr ""
 
 #. android
@@ -16053,6 +16233,11 @@ msgid "Show/Hide ¶"
 msgstr ""
 
 #. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Showing saved history. Refresh to check for new image loads."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/forms.rs
 msgid "Shown as First Last when empty"
 msgstr ""
@@ -16535,6 +16720,11 @@ msgid "Some characters in this message couldn't be read: the sender's program di
 msgstr ""
 
 #. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Some messages are waiting to sync."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/drag_out.rs
 msgid "Some messages couldn't be dragged out: any beyond the first 20, and those that couldn't be written."
 msgstr ""
@@ -16577,6 +16767,11 @@ msgstr ""
 #. interface
 #: crates/ui-egui/src/private_settings.rs
 msgid "Some of your settings (such as remembered senders and recent files) can't be read: their key isn't in this computer's credential store. MailCraft keeps them, and they come back when the key does."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Some pictures were left out. Add them with Insert Picture."
 msgstr ""
 
 #. interface
@@ -17057,6 +17252,11 @@ msgstr ""
 #. interface, name
 #: crates/ui-egui/src/folder_properties.rs
 msgid "Synchronization"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Syncing tracking history…"
 msgstr ""
 
 #. name
@@ -19352,6 +19552,11 @@ msgid "The signature changed while the signature file picker was open."
 msgstr ""
 
 #. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "The signature changed. Start the import again."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/lib.rs
 msgid "The signature couldn't be saved: {why}. Close again to leave it unsaved."
 msgstr ""
@@ -19363,12 +19568,7 @@ msgstr ""
 
 #. interface
 #: crates/ui-egui/src/signature_files.rs
-msgid "The signature file is too large."
-msgstr ""
-
-#. interface
-#: crates/ui-egui/src/signature_files.rs
-msgid "The signature file must be a regular file of at most 256 KB."
+msgid "The signature file must be a regular file of at most {n} KB."
 msgstr ""
 
 #. interface
@@ -20691,11 +20891,6 @@ msgid "This reply is too long for the mail server: shorten it and try again"
 msgstr ""
 
 #. interface
-#: crates/ui-egui/src/reading/receipts.rs
-msgid "This report is incomplete. Some recipients or receipts may be missing."
-msgstr ""
-
-#. interface
 #: crates/ui-egui/src/report_problem.rs
 msgid "This report is too long to send: shorten what you wrote, or untick Include diagnostics."
 msgstr ""
@@ -21055,9 +21250,24 @@ msgstr ""
 msgid "Total size"
 msgstr ""
 
+#. command label, ribbon
+#: crates/engine/src/cmd/compose.rs crates/ui-egui/src/ribbon.rs
+msgid "Track opens"
+msgstr ""
+
 #. command label, interface, name, ribbon, ribbon location
 #: crates/engine/src/cmd/calendar/share.rs crates/engine/src/cmd/compose.rs crates/ui-egui/src/meeting_dialogs.rs crates/ui-egui/src/ribbon.rs
 msgid "Tracking"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Tracking history is up to date."
+msgstr ""
+
+#. what a command says
+#: crates/engine/src/cmd/compose.rs
+msgid "Tracking requires your own Microsoft 365 work or school account."
 msgstr ""
 
 #. ribbon
@@ -21246,7 +21456,7 @@ msgid "Unfolded"
 msgstr ""
 
 #. interface
-#: crates/ui-egui/src/reading/receipts.rs
+#: crates/ui-egui/src/open_tracking.rs
 msgid "Unknown"
 msgstr ""
 
@@ -21527,6 +21737,11 @@ msgstr ""
 msgid "Use my own working hours"
 msgstr ""
 
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Use signature"
+msgstr ""
+
 #. name
 #: crates/ui-egui/src/motion.rs crates/ui-egui/src/theme.rs
 msgid "Use system setting"
@@ -21650,11 +21865,6 @@ msgstr ""
 #. command label, interface, ribbon
 #: crates/engine/src/cmd/mail.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/ribbon.rs
 msgid "View Source"
-msgstr ""
-
-#. interface
-#: crates/ui-egui/src/mail_view.rs crates/ui-egui/src/reading/receipts.rs
-msgid "View read receipts"
 msgstr ""
 
 #. interface, name
@@ -23107,6 +23317,11 @@ msgid "an Exchange server account's server, address and user name can't be chang
 msgstr ""
 
 #. what a command says
+#: crates/engine/src/cmd/signature.rs
+msgid "an HTML signature is at most 768 KB"
+msgstr ""
+
+#. what a command says
 #: crates/model/src/signature.rs
 msgid "an HTML signature shows pictures from their web address only: remove this signature's pictures first"
 msgstr ""
@@ -23854,11 +24069,6 @@ msgid "more flags than one listing keeps"
 msgstr ""
 
 #. what a command says
-#: crates/engine/src/cmd/mail_receipts.rs
-msgid "more than one sent message has this Message-ID"
-msgstr ""
-
-#. what a command says
 #: crates/engine/src/import_pst.rs
 msgid "more than {max} folders"
 msgstr ""
@@ -24189,6 +24399,11 @@ msgid "no task with id {id}"
 msgstr ""
 
 #. what a command says
+#: crates/engine/src/cmd/signature.rs
+msgid "no visible signature was found in the HTML"
+msgstr ""
+
+#. what a command says
 #: crates/engine/src/cmd/folder.rs
 msgid "no {folder} folder"
 msgstr ""
@@ -24506,11 +24721,6 @@ msgstr ""
 #. why a command can't run
 #: crates/engine/src/cmd/view.rs
 msgid "select a message in a list arranged in groups first"
-msgstr ""
-
-#. what a command says
-#: crates/engine/src/cmd/mail_receipts.rs
-msgid "select a sent message that requested a read receipt"
 msgstr ""
 
 #. what a command says, why a command can't run
@@ -27712,6 +27922,13 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "{n} image load"
+msgid_plural "{n} image loads"
+msgstr[0] ""
+msgstr[1] ""
+
+#. interface
 #: crates/ui-egui/src/reading/unsubscribe.rs
 msgid "{n} in one click: its server is sent the address it gave, nothing else."
 msgid_plural "{n} in one click: each list's server is sent the address it gave, nothing else, one at a time."
@@ -28209,6 +28426,13 @@ msgstr ""
 #: crates/ui-egui/src/sync_panel.rs
 msgid "{n} problem"
 msgid_plural "{n} problems"
+msgstr[0] ""
+msgstr[1] ""
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "{n} recipient"
+msgid_plural "{n} recipients"
 msgstr[0] ""
 msgstr[1] ""
 

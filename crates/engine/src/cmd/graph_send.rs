@@ -77,6 +77,12 @@ pub fn sends(s: &Session, account: Id) -> Vec<SendUp> {
         // (Left out before the limit, so that such messages never keep the rest from going. The
         // chain is lazy: what is read from the store stops once the limit is reached.)
         .filter(|m| !super::encrypting::kept_encrypted(m))
+        .filter(|m| !m.open_tracking_uncertain)
+        // A queued opt-in must never fall back to a shared, SMTP, EWS or JMAP submission.
+        .filter(|m| {
+            !m.has_open_tracking()
+                || (!by_smtp && mb.account(account).is_some_and(|a| a.kind == mailcraft_model::AccountKind::Microsoft && !a.is_shared()))
+        })
         .take(MAX_SENDS)
         .filter_map(|m| {
             let decided = super::signing::decided(mb, m.as_ref().clone(), now);
@@ -94,7 +100,9 @@ pub fn sends(s: &Session, account: Id) -> Vec<SendUp> {
             // forward made on the server) is taken away once the message has gone, as a signed
             // one's is. Nothing of the draft goes to Graph to be sent.
             // (One whose id never came back from the server is found there by its marker.)
-            Some(draft) if by_smtp => {
+            // Tracked submissions also need the whole original. The server draft never gets
+            // a tracking image, and goes away only once the last recipient's copy was accepted.
+            Some(draft) if by_smtp || m.has_open_tracking() => {
                 let discard_marker = if draft.id.is_empty() { draft.marker } else { String::new() };
                 SendUp { message: m.id, draft: None, mime: Some(Box::new(m.clone())), discard: draft.id, discard_marker }
             }
@@ -277,8 +285,8 @@ pub fn send_done_at(
         sd.marker = super::graph_drafts::marker(&tag, done.message, u64::from(sd.saves));
         changed = true;
     }
-    // The Bcc recipients whose message went, told before anything is made of the outcome: a message
-    // that wasn't sent for all of them is retried for the rest alone (N1, N4).
+    // Individual acceptances (Encrypted Bcc or tracked submissions), before the overall outcome:
+    // a message that wasn't sent for all of them is retried for the rest alone (N1, N4).
     if !done.blind_sent.is_empty() {
         changed |= note_blind_sent(mb, account, done.message, &done.blind_sent);
     }
@@ -389,6 +397,21 @@ pub fn send_done_at(
         }
         // Exchange won't let the owner send as the shared mailbox nor on its behalf (#70): said
         // with its address where the message is read, and never sent from another.
+        SendOutcome::Held { lost, why } if m.has_open_tracking() => {
+            let accepted = m.blind_sent.len();
+            let total = m.open_tracking.len();
+            let held = if *lost {
+                MAY_HAVE_GONE_TRACKED.to_string()
+            } else {
+                format!("Microsoft accepted {accepted} of {total} tracked deliveries. {why}. Send Again only submits the remaining copies.")
+            };
+            said.push(held.clone());
+            if let Ok(m) = mb.message_mut(done.message) {
+                m.open_tracking_uncertain |= *lost;
+                m.held = held;
+            }
+            true
+        }
         SendOutcome::Held { lost: false, why } if why == SEND_AS_DENIED => {
             let address = mb.account(account).map(|a| a.email.trim().to_string()).unwrap_or_default();
             said.push(couldnt(why));
@@ -489,7 +512,11 @@ pub const MAY_HAVE_GONE_BLIND: &str = "It may have been sent: it was handed to t
 /// What a message held for having been handed to a server without an answer coming back says.
 pub const MAY_HAVE_GONE: &str = "It may have been sent: it was handed to the server, and the answer never came back (another mailbox was opened, or MailCraft stopped). Look in Sent Items before you send it again.";
 
-/// The Bcc recipients of an Encrypted message of `account` whose message of their own went (#30
+/// A tracked send can have succeeded without a Sent item. A lost answer must never cause
+/// that recipient to get the message again, even if the owner presses Send Again.
+const MAY_HAVE_GONE_TRACKED: &str = "Microsoft may have accepted one or more tracked copies. Send Again is blocked to prevent duplicates. Check with recipients before composing another message.";
+
+/// Individual recipients of a tracked message or an Encrypted message's Bcc list whose copy went (#30
 /// part 7), whatever became of the rest: a send again gives them nothing more, and the message
 /// everybody else gets leaves them out. Wherever the message is now: one moved out of the Outbox
 /// while it was being sent, and back later, still gives them nothing more (CodeRabbit on #1116).
@@ -504,6 +531,7 @@ pub fn note_blind_sent(mb: &mut Mailbox, account: Id, id: Id, addresses: &[Strin
         let address = address.trim().to_lowercase();
         if !address.is_empty()
             && address.len() <= mailcraft_model::MAX_ADDRESS
+            && (m.open_tracking.is_empty() || m.open_tracking.iter().any(|(to, _)| to == &address))
             && !m.blind_sent.contains(&address)
             && m.blind_sent.len() < mailcraft_model::encrypting::MAX_BLIND
         {
@@ -564,6 +592,12 @@ pub fn hold_unanswered(mb: &mut Mailbox, account: Id, lang: mailcraft_i18n::Lang
         if !m.held.is_empty() || Some(m.folder) != outbox {
             continue;
         }
+        if m.has_open_tracking() {
+            m.open_tracking_uncertain = true;
+            m.held = MAY_HAVE_GONE_TRACKED.to_string();
+            said.push(m.held.clone());
+            continue;
+        }
         m.held = if jmap {
             MAY_HAVE_GONE_JMAP
         } else if blind {
@@ -603,6 +637,12 @@ pub fn hold_lost(mb: &mut Mailbox, account: Id, ids: &[Id], server: &str, lang: 
         m.sending = false;
         changed = true;
         if !m.held.is_empty() {
+            continue;
+        }
+        if m.has_open_tracking() {
+            m.open_tracking_uncertain = true;
+            m.held = MAY_HAVE_GONE_TRACKED.to_string();
+            said.push(m.held.clone());
             continue;
         }
         m.held = if blind {
@@ -709,6 +749,9 @@ fn send_again(s: &mut Session, v: &Value) -> CmdResult {
     let m = s.mailbox.message(id).ok_or_else(|| failed!("no message with id {id}", id))?;
     if m.held.is_empty() {
         return Err(fail("that message isn't held"));
+    }
+    if m.open_tracking_uncertain || m.held == MAY_HAVE_GONE_TRACKED {
+        return Err(fail(MAY_HAVE_GONE_TRACKED));
     }
     // A draft goes with Send, which asks what it asks of the recipients first (#509); Send Again
     // would let it go unasked (#1747).

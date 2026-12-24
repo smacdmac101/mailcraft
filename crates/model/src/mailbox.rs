@@ -3332,6 +3332,9 @@ impl Mailbox {
         if m.folder == folder {
             return Ok(());
         }
+        if m.has_open_tracking() && (m.account != account || m.sending) {
+            return Err(invalid("A tracked Outbox submission must stay with its sending account and cannot move while sending"));
+        }
         // Not into a folder that only holds others' folders: its server would never take the move.
         if holds_only {
             return Err(invalid(HOLDS_ONLY));
@@ -3947,6 +3950,9 @@ impl Mailbox {
         }
         let to_account = to.account;
         let m = self.message(id).ok_or(not_found("message", id))?;
+        if m.has_open_tracking() {
+            return Err(invalid("A tracked Outbox submission cannot be copied while it is queued or held"));
+        }
         let from_account = m.account;
         if from_account != to_account && self.sends_from(folder) {
             return Err(invalid(INTO_OUTBOX));

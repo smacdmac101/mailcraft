@@ -290,6 +290,7 @@ mod on_top_tests;
 mod open_shared;
 #[cfg(test)]
 mod open_shared_tests;
+mod open_tracking;
 mod opened_message;
 #[cfg(test)]
 mod opened_message_tests;
@@ -2358,8 +2359,11 @@ pub struct MailApp {
     /// File › Signatures was on screen in the last frame: leaving it saves and closes the open
     /// signature.
     signatures_shown: bool,
+    tracking_window: Option<open_tracking::Window>,
     /// What File › Signatures last said of a picture (a refusal, or that it was made smaller).
     signature_note: Option<signatures::Note>,
+    /// One replacement being previewed. It never goes into preferences or autosave.
+    signature_import: Option<Box<signatures::import::Import>>,
     pub(crate) signature_file_preview: Option<(String, String, Result<mailcraft_model::Signature, String>)>,
     pub(crate) signature_file_history: signature_files::History,
     /// File › Signatures › Rename: the name being typed for a signature, until it is kept.
@@ -2908,7 +2912,9 @@ impl MailApp {
             recipient_focus_wanted: None,
             signature_focus_wanted: false,
             signatures_shown: false,
+            tracking_window: None,
             signature_note: None,
+            signature_import: None,
             signature_file_preview: None,
             signature_file_history: Default::default(),
             signature_rename: None,
@@ -3565,12 +3571,6 @@ impl MailApp {
         if let (Ok(v), "mail.viewSource" | "mail.details") = (&r, id) {
             self.show_source(v);
         }
-        // Only the owner's command shows the report. A programmatic execute gets the data alone.
-        if let (Ok(v), "mail.readReceipts") = (&r, id)
-            && let Ok(report) = reading::receipts::Report::deserialize(v)
-        {
-            self.set_dialog(Some(dialogs::Dialog::ReadReceipts(Box::new(report))));
-        }
         // Sent from a shared mailbox (#70): pressing Send is the owner asking for it to go.
         if matches!(id, "compose.send" | "compose.sendLater")
             && let Ok(v) = &r
@@ -3780,6 +3780,7 @@ impl MailApp {
             || self.session.signature_edit.as_ref().map(|e| &e.signature.name) != signature.as_ref()
         {
             self.signature_focus_wanted = false;
+            self.signature_import = None;
         }
         if matches!(id, "file.open" | "file.new") {
             let copied = self.swap_copied.take();
@@ -5762,6 +5763,8 @@ impl MailApp {
         let opening = self.session.openings();
         if opening != self.secrets_opening {
             self.secrets_opening = opening;
+            self.tracking_window = None;
+            self.signature_import = None;
             // A question about the mailbox that was open goes with it: it names messages and
             // accounts by ids, which the other mailbox may have too (#503). So does a calendar
             // server's password being typed: it would be held for the other mailbox's account, and
@@ -5776,7 +5779,6 @@ impl MailApp {
                         | dialogs::Dialog::DavPassword(..)
                         | dialogs::Dialog::DavSettings(..)
                         | dialogs::Dialog::EncryptStop(_)
-                        | dialogs::Dialog::ReadReceipts(_)
                         // Senders' ids and rows, and the folders listed, are the old mailbox's.
                         | dialogs::Dialog::MoveItems(_)
                         | dialogs::Dialog::Senders(_)
@@ -7455,6 +7457,7 @@ impl MailApp {
     /// Keep what was changed in the signature open in File › Signatures, and close it.
     fn leave_signature(&mut self) {
         self.signature_note = None;
+        self.signature_import = None;
         self.signature_focus_wanted = false;
         if let Err(e) = self.keep_signature() {
             self.status(e);
@@ -7914,6 +7917,9 @@ impl MailApp {
         }
         windows::compose_window::back(self, fronted);
         sync_panel::show(self, &ctx);
+        if self.dialog.is_none() {
+            open_tracking::show(self, &ctx);
+        }
         // (Unless a window of the system has drawn it over itself.)
         if !std::mem::take(&mut self.windows.dialog_shown) {
             dialogs::show(self, &ctx);

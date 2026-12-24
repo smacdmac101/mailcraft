@@ -120,6 +120,8 @@ crates/net/src/graph/mail/place.rs 5  # a Graph request's or reply's body (JSON)
 crates/net/src/graph/mail/search.rs 1  # a Graph request's or reply's body (JSON), not a message's
 crates/net/src/graph/mail/send.rs 4  # a Graph request's or reply's body (JSON), not a message's
 crates/net/src/graph/mail/threads.rs 1  # a Graph request's or reply's body (JSON), not a message's
+crates/net/src/graph/mail/tracked.rs 1  # encode the author's plain text for delivery only when the outgoing body has no HTML
+apps/mailcraft/src/open_tracking.rs 1  # HTTP response bytes from the authenticated report service
 crates/net/src/graph/mail/up.rs 2  # a Graph request's or reply's body (JSON), not a message's
 crates/net/src/graph/people.rs 1  # a Graph request's or reply's body (JSON), not a message's
 crates/net/src/graph/recategorize.rs 3  # a Graph request's or reply's body (JSON), not a message's

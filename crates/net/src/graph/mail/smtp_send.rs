@@ -225,7 +225,9 @@ fn done(message: mailcraft_model::Id, outcome: SendOutcome) -> SendDone {
 /// Why `message` can't go as it is, when it can't: only part of it here, or to be Digitally signed
 /// or Encrypted and not (an Encrypt asked for with no key decided included).
 fn cant_go(message: &mailcraft_model::Message) -> Option<&'static str> {
-    if message.only_a_part_here() {
+    if message.has_open_tracking() {
+        Some("open tracking needs a Microsoft 365 work or school Graph account")
+    } else if message.only_a_part_here() {
         Some("it isn't downloaded yet")
     } else if mailcraft_mime_model::signature_missing(message) {
         Some(mailcraft_mime::NOT_SIGNED)
@@ -238,7 +240,7 @@ fn cant_go(message: &mailcraft_model::Message) -> Option<&'static str> {
 
 /// The id of the draft to take away once `send` has gone: the one named, else the one in Drafts
 /// that carries its marker (a make whose answer was lost), else none.
-fn draft_to_take_away(graph: &Graph<'_>, send: &SendUp) -> Result<String, NetError> {
+pub(super) fn draft_to_take_away(graph: &Graph<'_>, send: &SendUp) -> Result<String, NetError> {
     if !send.discard.is_empty() || !super::drafts::marker_ok(&send.discard_marker) {
         return Ok(send.discard.clone());
     }

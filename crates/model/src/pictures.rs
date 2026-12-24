@@ -16,6 +16,24 @@ use std::sync::Arc;
 use crate::ModelError;
 use crate::signature::{MAX_ALT, Picture};
 
+/// The dedicated Personal test image service. Never fetch pictures from this host
+/// in MailCraft, including when a Sent copy or a forwarded message has lost the
+/// original one-pixel dimensions. The owner's preview must not record an open.
+pub const TRACKING_IMAGE_BASE: &str = "https://mailcraft-open-test.smacdmac101.workers.dev/p/";
+
+pub fn is_tracking_host(host: &str) -> bool {
+    let expected = TRACKING_IMAGE_BASE.strip_prefix("https://").and_then(|url| url.split_once('/')).map(|(host, _)| host);
+    expected.is_some_and(|name| name.eq_ignore_ascii_case(host.trim_end_matches('.')))
+}
+
+/// Filter before a picture is offered to the host or to an account's image proxy.
+pub fn is_tracking_image(src: &str) -> bool {
+    let Some((_, rest)) = src.trim().split_once("://") else { return false };
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
+    let host_port = authority.rsplit('@').next().unwrap_or("");
+    is_tracking_host(host_port.split(':').next().unwrap_or(""))
+}
+
 /// Most bytes one picture in a message may have.
 pub const MAX_PICTURE_BYTES: usize = 5 * 1024 * 1024;
 /// Most bytes a message's pictures may have together.

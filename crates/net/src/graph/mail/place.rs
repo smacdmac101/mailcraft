@@ -282,9 +282,6 @@ fn fields(p: &PlaceUp) -> Map<String, Value> {
         Importance::High => "high",
     };
     out.insert("importance".into(), json!(level));
-    if p.read_receipt {
-        out.insert("isReadReceiptRequested".into(), json!(true));
-    }
     if p.delivery_receipt {
         out.insert("isDeliveryReceiptRequested".into(), json!(true));
     }

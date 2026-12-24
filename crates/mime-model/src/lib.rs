@@ -49,23 +49,53 @@ pub fn mbox_messages(bytes: &[u8]) -> impl Iterator<Item = Message> + '_ {
     mime::mbox_messages(bytes).map(to_model)
 }
 
+/// Personal never requests a read receipt. A draft or queued message from another client
+/// may have either the old flag or one or more raw headers. Filter the joined outer headers
+/// before MIME serialization, leaving signed bodies and ordinary received mail intact.
+fn for_writing(message: &Message, sending: bool) -> mime::Message {
+    let mut headers = message.all_headers();
+    if sending || message.draft || message.read_receipt {
+        headers.retain(|(name, _)| {
+            !matches!(
+                name.trim().to_ascii_lowercase().as_str(),
+                "disposition-notification-to"
+                    | "disposition-notification-options"
+                    | "return-receipt-to"
+                    | "read-receipt-to"
+                    | "x-disposition-notification-to"
+                    | "x-confirm-reading-to"
+                    | "x-read-receipt-to"
+                    | "x-read-receipt-requested"
+                    | "x-return-receipt-to"
+                    | "x-pmrqc"
+            )
+        });
+    }
+    let mut outgoing = with_headers(message, headers);
+    outgoing.read_receipt = false;
+    outgoing
+}
+
 /// Write a message as RFC 5322 + MIME bytes ([`mailcraft_mime::write`]).
 pub fn write(message: &Message, opts: &WriteOptions) -> Vec<u8> {
-    mime::write(&from_model(message), opts)
+    mime::write(&for_writing(message, false), opts)
 }
 
 /// `message` as it goes to other people (#2350): [`write()`] without the marks that are this
 /// mailbox's alone (read, answered, flagged), which would go out as `Status`, `X-Status` and
-/// `X-MailCraft-Flag`.
+/// `X-MailCraft-Flag`. Discard every read receipt request, including raw headers.
 pub fn write_to_send(message: &Message, opts: &WriteOptions) -> Vec<u8> {
-    let unmarked = Message { read: false, answered: false, flag: FlagStatus::None, ..message.clone() };
-    write(&unmarked, opts)
+    let mut outgoing = for_writing(message, true);
+    outgoing.read = false;
+    outgoing.answered = false;
+    outgoing.flag = mime::FlagStatus::None;
+    mime::write(&outgoing, opts)
 }
 
 /// `message` as [`write()`] writes it, for a copy put on a mail server
 /// ([`mailcraft_mime::write_placed`]).
 pub fn write_placed(message: &Message, opts: &WriteOptions, marker: &str) -> Vec<u8> {
-    mime::write_placed(&from_model(message), opts, marker)
+    mime::write_placed(&for_writing(message, false), opts, marker)
 }
 
 /// Whether [`write()`] writes `message`'s body as the bytes it came as (#30).
@@ -140,7 +170,6 @@ fn unmarked(m: mime::Message) -> Message {
         flag,
         importance,
         read_receipt,
-        displayed_message_id,
         reaction,
         categories,
         answered,
@@ -186,7 +215,6 @@ fn unmarked(m: mime::Message) -> Message {
             mime::Importance::High => Importance::High,
         },
         read_receipt,
-        displayed_message_id,
         reaction,
         categories,
         answered,
@@ -265,6 +293,10 @@ pub fn mark_parts(attachments: &mut [Attachment], drawn: &BTreeSet<usize>) -> bo
 /// A file or an original kept outside memory is written as what is in memory (nothing): whoever
 /// writes such a message brings its bytes in first.
 pub fn from_model(m: &Message) -> mime::Message {
+    with_headers(m, m.all_headers())
+}
+
+fn with_headers(m: &Message, headers: Vec<(String, String)>) -> mime::Message {
     let address = |a: &Address| mime::Address { name: a.name.clone(), email: a.email.clone() };
     let addresses = |list: &[Address]| list.iter().map(address).collect();
     mime::Message {
@@ -303,12 +335,11 @@ pub fn from_model(m: &Message) -> mime::Message {
             Importance::High => mime::Importance::High,
         },
         read_receipt: m.read_receipt,
-        displayed_message_id: m.displayed_message_id.clone(),
         reaction: m.reaction,
         categories: m.categories.clone(),
         answered: m.answered,
         draft: m.draft,
-        headers: m.all_headers(),
+        headers,
         read_header: m.read_header.clone(),
         read_header_cut: m.read_header_cut,
         headers_cut: m.headers_cut,

@@ -1,9 +1,12 @@
 # MailCraft privacy statement
 
 MailCraft is a mail, calendar, contacts and tasks program that runs on your own computer. There
-is no MailCraft account and no MailCraft mail server. The project runs one service, the report
+is no MailCraft account and no MailCraft mail server. The upstream project runs one service, the report
 relay, which takes a problem report you send yourself (below). Nothing is sent to the project
 unless you press Send in Report a Problem, and then only what that window showed you.
+
+**MailCraft Personal for Windows** also offers an independent test service for
+[open tracking](#open-tracking-in-mailcraft-personal). It is off by default.
 
 ## What the project collects
 
@@ -11,6 +14,32 @@ Nothing by itself. MailCraft has no telemetry, no analytics, no crash reporting 
 advertising. It checks for new versions only if you turn that on (see below), and that check
 sends nothing about you. The one thing the project receives is a problem report you chose to
 send ([Problem reports](#problem-reports)).
+
+## Open tracking in MailCraft Personal
+
+Choose **Track opens** for an individual message from your own Microsoft 365 work or
+school account. Each distinct To, Cc or Bcc address gets a separate copy addressed to
+that person alone, with a unique remote image. MailCraft asks Microsoft to save only
+the first To copy in Sent. A recipient can forward that image. A proxy, scanner or anyone with
+the link can load it, and blocking pictures can hide an opening. **A load cannot
+establish who read the message or whether they read it.**
+
+Your PC encrypts the sender account, recipient addresses including Bcc, a subject
+label and the time you queued the message. Before submitting the mail to Microsoft,
+the app registers that encrypted record and opaque identifiers with a
+Cloudflare Worker. A report can therefore exist even if delivery fails. The service
+does not receive message bodies or attachments from MailCraft. It can associate the
+images in one group and see registration times, load counts and first and last load
+times. Cloudflare processes connection information, including the requesting IP
+address, which can be a proxy's. Reports expire from the service after 90 days.
+The report window retrieves up to the newest 100 records. This limit and expiry
+do not erase copies of mail, local backups or provider logs.
+
+The private pairing key is kept in Windows Credential Manager. Anyone with that key
+can access the shared history, including Bcc addresses. Only pair PCs you control.
+The account selector filters what the window displays. It does not give each
+account a separate key. The queued message and its image links have the same local
+protection as the rest of the mailbox. See [Personal open tracking](docs/personal-open-tracking.md).
 
 ## Where your data is
 
@@ -124,6 +153,7 @@ MailCraft connects only to these, over encrypted connections:
 
 | What | When | What is sent |
 |---|---|---|
+| Personal Windows test service at `mailcraft-open-test.smacdmac101.workers.dev` | Pairing, opening or refreshing the report, or submitting a tracked message from the Outbox, including retries | Authenticated requests for reports or registration of encrypted labels and opaque image IDs. A recipient's mail reader may separately request its own image URL. |
 | Your mail provider's servers (IMAP, SMTP) | Send/Receive, and on the timer you set; and, while the window is open and automatic Send/Receive is on, one connection kept open to each IMAP server that offers IDLE (your own mail server, signed in as Send/Receive is, looking at the Inbox only) so that new mail shows when it arrives. It is closed when you turn automatic Send/Receive off, work offline, edit the account (server, user name or sign-in) or sign out, remove the account or close the mailbox | What a mail program sends: your sign-in and your mail. To a server that asks which program this is (the `ID` command, RFC 2971), the program's name, `MailCraft`, and nothing else: no version, nothing of you |
 | A JMAP server you add an account for (the session address you gave it, and the addresses at the same server that its session names) | Send/Receive, on the timer you set, a few seconds after you mark, move or delete a message of the account or send one from it, and when you open a message that isn't downloaded yet; and, while the window or page is open and automatic Send/Receive is on, one request kept open to the event source (push) that the server's session names, if it names one, so that new mail shows when it arrives. It is closed when you turn automatic Send/Receive off, work offline, edit the account (server, address or sign-in) or sign out, remove the account or open another mailbox, and when the server turns your password or token down (the account then waits until you press Send/Receive). In the desktop app and in the browser build (the command line doesn't connect to JMAP servers) | What a mail program sends, over HTTPS only (plain `http` only to this computer, for trying things): your password or access token, and what you change in your mail: the marks you set on a message (read, flagged, answered, forwarded), the messages you move between the server's folders and those you delete for good are told to that server, and to nobody else. Where the server keeps contacts over JMAP (RFC 9610), each Send/Receive also tells it the contacts you made, changed or deleted in its address books, and nobody else. The push request is one `GET` to an address on the server's own site (never another one), over HTTPS only (plain `http` only to this computer, for trying things), with no redirect followed and no cookie. It carries your password or access token in its header, never in its address, and asks which kinds of change to hear of (mailboxes, new mail, address books, contacts) and for a ping every minute; nothing else of yours goes in it, and nothing of what the server says on it is kept but that something changed, which makes a Send/Receive run. If the server ends it, says nothing for over two minutes, or answers with anything but an event stream, it is opened again after a wait, or given up on for a while or a day. Mail you send from the account goes to that server to be sent, and to nobody else: the message whole, and the addresses it goes to, those in Bcc among them (the message itself names no Bcc); the server keeps its copy, in the account's Sent folder where it has one. A password or token you type is kept in memory only, until the program closes (in the browser build, the page), the server turns it down, the account's server changes, the account is removed or another mailbox is opened; it is never remembered in the operating system's credential store, whatever File › Options says of remembering sign-ins, nor in the mailbox file, the settings or the browser's storage, so the desktop app asks for it again at each start. A password (never an access token) also goes to a calendar and contacts server you set up for the account without a password of its own, as the row for those servers says. Where the page you use signed you in itself, the program asks it for the credential at each Send/Receive or download (once more if the server turns it down), and keeps none of it beyond that |
 | Microsoft's sign-in pages and Microsoft Graph, for an account that signs in with Microsoft | When you sign in; for calendar, contacts, tasks (Microsoft To Do), sending mail, working hours, categories (read, and made, recoloured and deleted there: their names and colours; after a rename, the mail and events that carry the old name are asked for by that name and given the new one), automatic replies, the rules kept on the server and Outlook's Favorites | Your sign-in happens on Microsoft's page in your browser; the program receives tokens, never your password. An access token is trusted for at most a day after it was issued, and a new one is asked for when work next needs it. When you remove the account nothing is sent to Microsoft, which offers no way for a program to end its own sign-in: MailCraft forgets the sign-in on your computer and offers Microsoft's page for removing its access (`account.live.com` for a personal account, `myapplications.microsoft.com` for a work or school one), which opens in your browser only if you press the button |
@@ -157,7 +187,11 @@ An attachment on a phone is opened only when you ask. A program, a script, an in
 
 A message written on a phone is kept as a draft in the mailbox in the phone's memory (saved a few seconds after your last edit) and goes nowhere until you press Send; then it is queued in the mailbox on the phone, and the screen says so, and it goes to your provider with the next check (a Microsoft account sends it through Microsoft Graph). The mailbox, drafts and queued messages included, is kept in the app's own folder on the phone. Suggestions for a recipient come from your own contacts and sent mail on the phone; nothing is asked of a server for them. A `mailto:` link only fills the composer in: its recipients, subject and body, and nothing else it names. On Android, other apps can also share text, links and files into a new message; the files are read only through what the sharing app granted (never this app's own files), up to 20 files, 25 MB each and 50 MB together, their kind is taken from their bytes, and nothing is sent anywhere by sharing: the message waits in the composer until you send it.
 
-Read receipts go one way only. A message you write with Request a Read Receipt asks its recipients' programs to tell your own address when they read it. A request for a receipt in mail you receive is ignored: MailCraft never answers one, and nobody learns from MailCraft when you read their message. A reaction does tell the sender, when you click it: React sends them a short mail with one emoji, to their own address (shown beside the emoji), and never for mail with a sender warning.
+MailCraft Personal never asks recipients for a read receipt, even when you reopen
+an older draft. It does not send automatic read receipts in response to incoming
+requests. Delivery receipts are a separate option for untracked mail. React sends
+the sender a short mail with one emoji when you choose it, and is unavailable for
+mail with a sender warning.
 
 ## Permissions asked of a Microsoft account
 

@@ -199,6 +199,11 @@ msgstr "'{subject}' marad a Snoozed mappában: a szerver nem mozgatja vissza, í
 msgid "'{subject}' stays where it was moved: it is Digitally signed or Encrypted, and its copy in the mailbox it came from was removed while the copy it was first moved out of keeps the bytes it came as. Move it back to put it there again."
 msgstr "'{subject}' marad, ahol mozgatták: ez Digitally dedikált vagy Titkosított, és a másolatot a postafiókában, hogy jött, eltávolították, míg a másolatot, hogy először kiköltözött, megtartja a bájtok jött. Mozgassa vissza, hogy tegye oda újra."
 
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "(No subject)"
+msgstr ""
+
 #. android, interface
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarSpeech.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarWeek.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TodayScreen.kt crates/ui-egui/src/calendar_view.rs
 #, fuzzy
@@ -568,6 +573,11 @@ msgstr "6 hónap"
 #, fuzzy
 msgid "60 Minutes"
 msgstr "60 perc"
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "64 hexadecimal characters"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/credits.rs
@@ -1070,10 +1080,25 @@ msgid "A text signature file is at most 10,000 characters."
 msgstr "A szöveges aláírásfájl legfeljebb 10 000 karakter lehet."
 
 #. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "A text signature is at most 10,000 characters."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/account_setup.rs
 #, fuzzy
 msgid "A time zone of its own"
 msgstr "Saját időzóna"
+
+#. what a command says
+#: crates/model/src/mailbox.rs
+msgid "A tracked Outbox submission cannot be copied while it is queued or held"
+msgstr ""
+
+#. what a command says
+#: crates/model/src/mailbox.rs
+msgid "A tracked Outbox submission must stay with its sending account and cannot move while sending"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/dialogs.rs
@@ -1997,9 +2022,8 @@ msgstr "Egy csere szerver vagy IMAP?"
 
 #. interface
 #: crates/ui-egui/src/signature_files.rs
-#, fuzzy
-msgid "An HTML signature file is at most 64 KB."
-msgstr "A HTML aláírásfájl legfeljebb 64 KB lehet."
+msgid "An HTML signature file is at most {n} KB."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/security.rs
@@ -2654,12 +2678,6 @@ msgstr "A naptár frissítése a fiók kiszolgálójáról az értekezlet körü
 #, fuzzy
 msgid "Ask the list to stop sending you its mail. MailCraft asks first and says how."
 msgstr "Kérje meg a listát, hogy ne küldjön több levelet. A MailCraft előbb rákérdez, és elmondja, hogyan történik."
-
-#. ribbon
-#: crates/ui-egui/src/ribbon.rs
-#, fuzzy
-msgid "Ask to be told when the message is read"
-msgstr "Olvasási visszaigazolás kérése"
 
 #. ribbon
 #: crates/ui-egui/src/ribbon.rs
@@ -3592,7 +3610,7 @@ msgid "Can't sign"
 msgstr "Nem tudom aláírni."
 
 #. android, interface
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountDialogs.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountScreens.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MovePerson.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PersonEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TaskEditorScreen.kt crates/ui-egui/src/account_setup.rs crates/ui-egui/src/account_setup/help.rs crates/ui-egui/src/chrome.rs crates/ui-egui/src/close_to_tray.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/encryption.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/gnome_accounts.rs crates/ui-egui/src/import_pst.rs crates/ui-egui/src/import_tree.rs crates/ui-egui/src/mailbox_encryption.rs crates/ui-egui/src/meeting_dialogs.rs crates/ui-egui/src/printing.rs crates/ui-egui/src/report_problem.rs crates/ui-egui/src/security.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountDialogs.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountScreens.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MovePerson.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PersonEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TaskEditorScreen.kt crates/ui-egui/src/account_setup.rs crates/ui-egui/src/account_setup/help.rs crates/ui-egui/src/chrome.rs crates/ui-egui/src/close_to_tray.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/encryption.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/gnome_accounts.rs crates/ui-egui/src/import_pst.rs crates/ui-egui/src/import_tree.rs crates/ui-egui/src/mailbox_encryption.rs crates/ui-egui/src/meeting_dialogs.rs crates/ui-egui/src/printing.rs crates/ui-egui/src/report_problem.rs crates/ui-egui/src/security.rs crates/ui-egui/src/signatures/import.rs
 #, fuzzy
 msgid "Cancel"
 msgstr "Mégse"
@@ -4129,11 +4147,6 @@ msgid "Check the recipients before this message goes:"
 msgstr "Ellenőrizze a címzetteket, mielőtt ez a levél elmegy:"
 
 #. interface
-#: crates/ui-egui/src/reading/receipts.rs
-msgid "Check this mailbox for receipts from each recipient"
-msgstr ""
-
-#. interface
 #: crates/ui-egui/src/security.rs
 #, fuzzy
 msgid "Checked with its certification authority"
@@ -4205,6 +4218,16 @@ msgstr "Az alapértelmezett aláírás kiválasztása"
 msgid "Choose Google sign-in, or select Use an app password instead."
 msgstr "Válassza ki a Google-bejelentkezést, vagy válassza ki az alkalmazás jelszójának használatát."
 
+#. interface
+#: crates/ui-egui/src/signature_files.rs
+msgid "Choose HTML saved as UTF-8, UTF-16 with a byte order mark, or marked Windows-1252."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/signatures.rs
+msgid "Choose New to start typing, or paste a signature here."
+msgstr ""
+
 #. command label
 #: crates/ui-egui/src/lib.rs
 #, fuzzy
@@ -4249,6 +4272,11 @@ msgstr "Válasszon szöveges, HTML, PNG, JPEG vagy GIF aláírásfájlt."
 
 #. interface
 #: crates/ui-egui/src/signature_files.rs
+msgid "Choose an .htm or .html signature file."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/signature_files.rs
 #, fuzzy
 msgid "Choose an absolute local path for the signature file."
 msgstr "Adjon meg abszolút helyi útvonalat az aláírásfájlhoz."
@@ -4258,6 +4286,11 @@ msgstr "Adjon meg abszolút helyi útvonalat az aláírásfájlhoz."
 #, fuzzy
 msgid "Choose an account first."
 msgstr "Először válasszon egy fiókot."
+
+#. interface
+#: crates/ui-egui/src/signatures.rs
+msgid "Choose another signature name."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/signatures.rs
@@ -4504,6 +4537,11 @@ msgstr "Bezárás és megtartás piszkozatként"
 #, fuzzy
 msgid "Close menu"
 msgstr "Menü bezárása"
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Close report"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -4908,10 +4946,25 @@ msgid "Copy a message for my administrator"
 msgstr "Üzenet másolása az adminisztrátorom számára"
 
 #. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Copy a signature first."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/dialogs.rs crates/ui-egui/src/view_source.rs
 #, fuzzy
 msgid "Copy all of it"
 msgstr "Vettem."
+
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Copy an .htm or .html file once. Use File to keep a link instead."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Copy an HTML signature or its source first."
+msgstr ""
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountScreens.kt
@@ -5244,6 +5297,16 @@ msgid "Couldn't update: {why}. What it held stays."
 msgstr "Nem frissíthető: {why}. A meglévő tartalom megmarad."
 
 #. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Couldn’t pair this computer. Check the key and your connection, then try again."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Couldn’t refresh tracking history. Check your connection and try again."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/forms.rs
 #, fuzzy
 msgid "Country"
@@ -5272,6 +5335,11 @@ msgstr "Szabály létrehozása"
 #, fuzzy
 msgid "Create Rule…"
 msgstr "Szabály létrehozása…"
+
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Create a signature from this preview?"
+msgstr ""
 
 #. command label
 #: crates/engine/src/cmd/signature.rs
@@ -5970,16 +6038,6 @@ msgid "Display name"
 msgstr "Megjelenítendő név"
 
 #. interface
-#: crates/ui-egui/src/reading/receipts.rs
-msgid "Display reported"
-msgstr ""
-
-#. interface
-#: crates/ui-egui/src/reading/receipts.rs
-msgid "Display reported by {received} of {total}"
-msgstr ""
-
-#. interface
 #: crates/ui-egui/src/address_book.rs crates/ui-egui/src/check_names.rs
 #, fuzzy
 msgid "Distribution list"
@@ -6480,6 +6538,16 @@ msgid "Each condition and exception needs something to look for."
 msgstr "Minden feltételnek és kivételnek kell valami, amit keres."
 
 #. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Each recipient gets an individual message. Sent keeps one copy for the first To address. Queue times can differ from delivery times."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/compose.rs
+msgid "Each recipient sees only their own address. Sent keeps one copy for the first To address. An image load does not prove the message was read."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/auto_replies.rs
 #, fuzzy
 msgid "Each sender gets one automatic reply, with the message below:"
@@ -6528,6 +6596,11 @@ msgstr "Kapcsolat szerkesztése"
 #, fuzzy
 msgid "Edit Event"
 msgstr "Esemény szerkesztése"
+
+#. interface
+#: crates/ui-egui/src/signatures.rs
+msgid "Edit HTML source"
+msgstr ""
 
 #. command label
 #: crates/engine/src/cmd/compose.rs
@@ -6826,6 +6899,11 @@ msgstr "Jelszó megadása…"
 #, fuzzy
 msgid "Enter a date and a time."
 msgstr "Adjon meg dátumot és időpontot."
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Enter exactly 64 characters using 0–9 and A–F."
+msgstr ""
 
 #. ribbon
 #: crates/ui-egui/src/ribbon.rs
@@ -7473,6 +7551,11 @@ msgstr "Utónév"
 msgid "First commit"
 msgstr "Első commit"
 
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "First load  {time}"
+msgstr ""
+
 #. android, interface
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PersonEditor.kt crates/ui-egui/src/forms.rs crates/ui-egui/src/merge_contacts.rs
 #, fuzzy
@@ -7910,7 +7993,7 @@ msgid "Friday"
 msgstr "péntek"
 
 #. android, interface, name
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MessageHeader.kt crates/engine/src/session.rs crates/ui-egui/src/advanced_search.rs crates/ui-egui/src/compose.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/mail_view/columns.rs crates/ui-egui/src/meeting_dialogs/share.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MessageHeader.kt crates/engine/src/session.rs crates/ui-egui/src/advanced_search.rs crates/ui-egui/src/compose.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/mail_view/columns.rs crates/ui-egui/src/meeting_dialogs/share.rs crates/ui-egui/src/open_tracking.rs
 #, fuzzy
 msgid "From"
 msgstr "Feladó"
@@ -9091,6 +9174,11 @@ msgstr "Naptárfájl importálása"
 #, fuzzy
 msgid "Import Contacts"
 msgstr "Kapcsolatok importálása"
+
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Import HTML…"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/files.rs
@@ -10333,6 +10421,11 @@ msgid "Later keeps this account on IMAP for now. You can switch whenever you lik
 msgstr "A Később lehetőség egyelőre megtartja az IMAP-kapcsolatot. A Váltás Microsoft Graphra parancsot később bármikor megkeresheti és elindíthatja."
 
 #. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Latest load  {time}"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/reading/react.rs
 #, fuzzy
 msgid "Laugh"
@@ -10747,7 +10840,7 @@ msgid "Made in another program or on the web, with parts MailCraft can't show"
 msgstr "Készült egy másik program vagy a weben, alkatrészek MailCraft nem mutat"
 
 #. android, command label, interface, name, ribbon location
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MainActivity.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/Navigation.kt crates/engine/src/cmd/compose.rs crates/engine/src/cmd/graph_send.rs crates/engine/src/cmd/mail.rs crates/engine/src/cmd/mail_receipts.rs crates/engine/src/cmd/send_later.rs crates/engine/src/cmd/view.rs crates/engine/src/session.rs crates/ui-egui/src/backstage.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/start_view.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MainActivity.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/Navigation.kt crates/engine/src/cmd/compose.rs crates/engine/src/cmd/graph_send.rs crates/engine/src/cmd/mail.rs crates/engine/src/cmd/send_later.rs crates/engine/src/cmd/view.rs crates/engine/src/session.rs crates/ui-egui/src/backstage.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/start_view.rs
 #, fuzzy
 msgid "Mail"
 msgstr "Levelezés"
@@ -11354,12 +11447,6 @@ msgstr "Postafiók"
 msgid "Mailbox Encryption"
 msgstr "Postafiók titkosítása"
 
-#. interface
-#: crates/ui-egui/src/signatures.rs
-#, fuzzy
-msgid "Make a signature with New."
-msgstr "Az Új gombbal hozhat létre aláírást."
-
 #. command label
 #: crates/ui-egui/src/lib.rs
 #, fuzzy
@@ -11923,6 +12010,11 @@ msgstr "A Microsoft levelezési engedélyezése átmenetileg nem érhető el"
 #, fuzzy
 msgid "Microsoft mail authorization unavailable; check your sign-in"
 msgstr "A Microsoft levelezési engedélyezése nem érhető el; ellenőrizze a bejelentkezését"
+
+#. what a command says
+#: crates/engine/src/cmd/graph_send.rs
+msgid "Microsoft may have accepted one or more tracked copies. Send Again is blocked to prevent duplicates. Check with recipients before composing another message."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/account_setup.rs
@@ -13253,6 +13345,11 @@ msgid "No folders match"
 msgstr "Nincs megfelelő mappa"
 
 #. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "No image loaded"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/scheduling.rs
 #, fuzzy
 msgid "No information"
@@ -13341,11 +13438,6 @@ msgstr "Egyetlen program sem tudja hívni ezt a számot."
 #, fuzzy
 msgid "No program can write to this address."
 msgstr "Egyetlen program sem tud írni erre a címre."
-
-#. interface
-#: crates/ui-egui/src/reading/receipts.rs
-msgid "No receipt found"
-msgstr ""
 
 #. interface
 #: crates/ui-egui/src/recent_attachments.rs
@@ -13478,6 +13570,11 @@ msgstr "Még nem írták alá a tesztet."
 #, fuzzy
 msgid "No time zone is called that"
 msgstr "Nincs ilyen időzóna."
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "No tracked messages for this account yet."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/merge_contacts.rs
@@ -14439,6 +14536,11 @@ msgstr "Innen csak a levélben történő leiratkozás küldhető el: az egykatt
 msgid "Only confirm if you know these servers."
 msgstr "Csak akkor erősítse meg, ha ismeri ezeket a szervereket."
 
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Only embedded pictures are included. Logos linked to local files or the original message may be missing. Recipients decide whether to load web pictures."
+msgstr ""
+
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PicturesSettings.kt
 #, fuzzy
@@ -14512,11 +14614,6 @@ msgid "Only one part of this message was signed, and what's shown here holds mor
 msgstr "Csak egy részét írták alá ennek az üzenetnek, és ami itt látható, az több annál a résznél: ami kívül van, az bármit elmondhat."
 
 #. interface
-#: crates/ui-egui/src/reading/receipts.rs
-msgid "Only receipts received or imported since this feature was added can appear here."
-msgstr ""
-
-#. interface
 #: crates/ui-egui/src/auto_replies.rs
 #, fuzzy
 msgid "Only send during this time range:"
@@ -14547,6 +14644,11 @@ msgstr[1] "Csak az első {n} oldal kerül nyomtatásra: a többi kimarad"
 #, fuzzy
 msgid "Only the meeting's organizer can change its time."
 msgstr "Csak a találkozó szervezője tudja megváltoztatni az idejét."
+
+#. what a command says
+#: crates/engine/src/cmd/compose.rs
+msgid "Only the owner can change open tracking."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/microsoft_removed.rs
@@ -14923,6 +15025,26 @@ msgstr "A naptár megnyitása"
 #, fuzzy
 msgid "Open this message with your keys"
 msgstr "A levél megnyitása a kulcsaival"
+
+#. interface
+#: crates/ui-egui/src/mail_view.rs crates/ui-egui/src/open_tracking.rs
+msgid "Open tracking"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/compose.rs
+msgid "Open tracking is on"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Open tracking is unavailable on this computer."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Open tracking requires a Microsoft 365 work or school account."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/opening.rs
@@ -15339,6 +15461,36 @@ msgid "Pages:"
 msgstr "Oldalak:"
 
 #. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Pair another PC"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Pair this computer"
+msgstr ""
+
+#. what a command says
+#: crates/engine/src/cmd/compose.rs
+msgid "Pair this computer in Open tracking first."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Pair this computer with the same private key on each device to share tracking history."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Pairing key"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Pairing…"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/printing.rs
 #, fuzzy
 msgid "Paper"
@@ -15410,11 +15562,16 @@ msgstr "{server} jelszava"
 msgid "Password:"
 msgstr "Jelszó:"
 
-#. command label, name, ribbon
-#: crates/engine/src/cmd/calendar/selection.rs crates/engine/src/cmd/format.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/menubar.rs crates/ui-egui/src/ribbon.rs
+#. command label, interface, name, ribbon
+#: crates/engine/src/cmd/calendar/selection.rs crates/engine/src/cmd/format.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/menubar.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/signatures/import.rs
 #, fuzzy
 msgid "Paste"
 msgstr "Beillesztés"
+
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Paste HTML"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/signatures.rs
@@ -15439,6 +15596,11 @@ msgstr "Illessze be vagy írja be az aláírás HTML-kódját"
 #, fuzzy
 msgid "Paste takes no parameters: it puts what was copied or cut where a time is picked"
 msgstr "A Beillesztés nem fogad paramétert: oda teszi a másoltat vagy kivágottat, ahol időpont van kiválasztva"
+
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Paste with formatting and links"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/forms.rs
@@ -15779,6 +15941,11 @@ msgid "Preview attachments with local PhotoCraft"
 msgstr "Előnézeti mellékletok helyi PhotoCraft"
 
 #. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Preview copied HTML or HTML source as the whole signature"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/attachment_preview.rs
 #, fuzzy
 msgid "Preview files only when you trust the sender."
@@ -15899,6 +16066,11 @@ msgstr "Nyomtatás…"
 #, fuzzy
 msgid "Privacy"
 msgstr "Adatvédelem"
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Privacy proxies and scanners can load an image automatically. Image blocking can hide an open. A load does not confirm someone read the message."
+msgstr ""
 
 #. command label, interface, ribbon
 #: crates/engine/src/cmd/calendar.rs crates/ui-egui/src/calendar_view.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/ribbon.rs
@@ -16062,6 +16234,11 @@ msgstr "Az események átkerülnek a fiók naptárába, ahol az Outlookból és 
 msgid "Puts the days you choose of your calendar into the message, where the cursor is."
 msgstr "Beleírja a naptárat az üzenetbe, ahol a kurzor van."
 
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Queued messages"
+msgstr ""
+
 #. ribbon location
 #: crates/engine/src/cmd/edit.rs
 #, fuzzy
@@ -16111,8 +16288,8 @@ msgid "Read Invitation"
 msgstr "Meghívó elolvasása"
 
 #. command label
-#: crates/engine/src/cmd/mail_receipts.rs
-msgid "Read Receipts"
+#: crates/engine/src/cmd/compose.rs
+msgid "Read Receipts Disabled"
 msgstr ""
 
 #. interface
@@ -16126,16 +16303,6 @@ msgstr "Minden új üzenetnél újra beolvassa. Ha nem érhető el, a szokásos 
 #, fuzzy
 msgid "Read on top"
 msgstr "Olvasottak elöl"
-
-#. interface
-#: crates/ui-egui/src/dialogs.rs
-msgid "Read receipts"
-msgstr ""
-
-#. interface
-#: crates/ui-egui/src/reading/receipts.rs
-msgid "Read receipts requested"
-msgstr ""
 
 #. interface
 #: crates/ui-egui/src/advanced_search.rs
@@ -16240,11 +16407,6 @@ msgstr "Linkelésre kész"
 #, fuzzy
 msgid "Real name"
 msgstr "Valódi név"
-
-#. interface
-#: crates/ui-egui/src/reading/receipts.rs
-msgid "Receipts are optional and can be forged. A missing receipt leaves the reading status unknown."
-msgstr ""
 
 #. name
 #: crates/ui-egui/src/forms.rs
@@ -16395,7 +16557,7 @@ msgid "Redo {what}"
 msgstr "Újra: {what}"
 
 #. interface
-#: crates/ui-egui/src/dialogs.rs crates/ui-egui/src/nav.rs crates/ui-egui/src/security.rs
+#: crates/ui-egui/src/nav.rs crates/ui-egui/src/open_tracking.rs crates/ui-egui/src/security.rs
 #, fuzzy
 msgid "Refresh"
 msgstr "Frissítés"
@@ -16944,6 +17106,11 @@ msgid "Replace with"
 msgstr "Csere:"
 
 #. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Replace “{name}” and its unsaved edits with this signature?"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/account_setup.rs crates/ui-egui/src/signatures.rs
 #, fuzzy
 msgid "Replies and forwards"
@@ -17034,12 +17201,6 @@ msgstr "Válaszok kérése"
 #, fuzzy
 msgid "Request a Delivery Receipt"
 msgstr "Kézbesítési visszaigazolás kérése"
-
-#. command label, ribbon
-#: crates/engine/src/cmd/compose.rs crates/ui-egui/src/ribbon.rs
-#, fuzzy
-msgid "Request a Read Receipt"
-msgstr "Olvasási visszaigazolás kérése"
 
 #. interface
 #: crates/ui-egui/src/senders.rs
@@ -17205,6 +17366,11 @@ msgstr "Fordított rendezés"
 msgid "Reverse the order"
 msgstr "Fordítsd meg a sorrendet!"
 
+#. interface
+#: crates/ui-egui/src/signatures.rs
+msgid "Revert to saved"
+msgstr ""
+
 #. ribbon location
 #: crates/engine/src/cmd/writing_tools.rs
 #, fuzzy
@@ -17216,6 +17382,11 @@ msgstr "Felülvizsgálat"
 #, fuzzy
 msgid "Review certificate…"
 msgstr "Áttekintési bizonyítvány…"
+
+#. interface
+#: crates/ui-egui/src/mail_view.rs
+msgid "Review image loads by recipient or pair this computer"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/account_setup/oauth_settings.rs
@@ -18254,6 +18425,11 @@ msgstr "Automatikus válaszok küldése"
 #, fuzzy
 msgid "Send from shared mailboxes?"
 msgstr "Küld megosztott postafiókból?"
+
+#. ribbon
+#: crates/ui-egui/src/ribbon.rs
+msgid "Send individually through Microsoft 365 and sync encrypted recipient details. Only the first To copy is saved."
+msgstr ""
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt
@@ -19332,6 +19508,11 @@ msgid "Show/Hide ¶"
 msgstr "¶ megjelenítése/elrejtése"
 
 #. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Showing saved history. Refresh to check for new image loads."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/forms.rs
 #, fuzzy
 msgid "Shown as First Last when empty"
@@ -19912,6 +20093,11 @@ msgid "Some characters in this message couldn't be read: the sender's program di
 msgstr "Néhány karakter ebben az üzenetben nem olvasható: a küldő programja nem mondta meg megfelelően, hogyan írták."
 
 #. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Some messages are waiting to sync."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/drag_out.rs
 #, fuzzy
 msgid "Some messages couldn't be dragged out: any beyond the first 20, and those that couldn't be written."
@@ -19964,6 +20150,11 @@ msgstr "Az üzenet néhány képét nem sikerült titkosított kapcsolaton letö
 #, fuzzy
 msgid "Some of your settings (such as remembered senders and recent files) can't be read: their key isn't in this computer's credential store. MailCraft keeps them, and they come back when the key does."
 msgstr "Néhány beállítása (például a megjegyzett feladók és a legutóbbi fájlok) nem olvasható: a kulcsuk nincs a számítógép hitelesítőadat-tárolójában. A MailCraft megőrzi őket, és visszatérnek, amint a kulcs is visszakerül."
+
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Some pictures were left out. Add them with Insert Picture."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/lib.rs
@@ -20540,6 +20731,11 @@ msgstr "Szinkronizálás az Outlookkal: részben be"
 #, fuzzy
 msgid "Synchronization"
 msgstr "Szinkronizálás"
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Syncing tracking history…"
+msgstr ""
 
 #. name
 #: crates/model/src/rich.rs
@@ -23292,6 +23488,11 @@ msgid "The signature changed while the signature file picker was open."
 msgstr "Az aláírás megváltozott, miközben az aláírásfájl-választó nyitva volt."
 
 #. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "The signature changed. Start the import again."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/lib.rs
 #, fuzzy
 msgid "The signature couldn't be saved: {why}. Close again to leave it unsaved."
@@ -23305,15 +23506,8 @@ msgstr "Az aláírásfájl nem olvasható."
 
 #. interface
 #: crates/ui-egui/src/signature_files.rs
-#, fuzzy
-msgid "The signature file is too large."
-msgstr "Az aláírásfájl túl nagy."
-
-#. interface
-#: crates/ui-egui/src/signature_files.rs
-#, fuzzy
-msgid "The signature file must be a regular file of at most 256 KB."
-msgstr "Az aláírásfájlnak legfeljebb 256 KB méretű, szabályos fájlnak kell lennie."
+msgid "The signature file must be a regular file of at most {n} KB."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/signature_files.rs
@@ -24894,11 +25088,6 @@ msgid "This reply is too long for the mail server: shorten it and try again"
 msgstr "Ez a válasz túl hosszú a levelezőkiszolgáló számára: rövidítse le, és próbálja újra"
 
 #. interface
-#: crates/ui-egui/src/reading/receipts.rs
-msgid "This report is incomplete. Some recipients or receipts may be missing."
-msgstr ""
-
-#. interface
 #: crates/ui-egui/src/report_problem.rs
 #, fuzzy
 msgid "This report is too long to send: shorten what you wrote, or untick Include diagnostics."
@@ -25348,11 +25537,26 @@ msgstr "Összes üzenet"
 msgid "Total size"
 msgstr "Teljes méret"
 
+#. command label, ribbon
+#: crates/engine/src/cmd/compose.rs crates/ui-egui/src/ribbon.rs
+msgid "Track opens"
+msgstr ""
+
 #. command label, interface, name, ribbon, ribbon location
 #: crates/engine/src/cmd/calendar/share.rs crates/engine/src/cmd/compose.rs crates/ui-egui/src/meeting_dialogs.rs crates/ui-egui/src/ribbon.rs
 #, fuzzy
 msgid "Tracking"
 msgstr "Nyomon követés"
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Tracking history is up to date."
+msgstr ""
+
+#. what a command says
+#: crates/engine/src/cmd/compose.rs
+msgid "Tracking requires your own Microsoft 365 work or school account."
+msgstr ""
 
 #. ribbon
 #: crates/ui-egui/src/ribbon.rs
@@ -25577,7 +25781,7 @@ msgid "Unfolded"
 msgstr "Kinyitva"
 
 #. interface
-#: crates/ui-egui/src/reading/receipts.rs
+#: crates/ui-egui/src/open_tracking.rs
 msgid "Unknown"
 msgstr ""
 
@@ -25913,6 +26117,11 @@ msgstr "Saját identitásszolgáltató használata"
 msgid "Use my own working hours"
 msgstr "Saját munkaidő használata"
 
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Use signature"
+msgstr ""
+
 #. name
 #: crates/ui-egui/src/motion.rs crates/ui-egui/src/theme.rs
 #, fuzzy
@@ -26062,11 +26271,6 @@ msgstr "Az összes javaslat megtekintése…"
 #, fuzzy
 msgid "View Source"
 msgstr "Forrás megtekintése"
-
-#. interface
-#: crates/ui-egui/src/mail_view.rs crates/ui-egui/src/reading/receipts.rs
-msgid "View read receipts"
-msgstr ""
 
 #. interface, name
 #: crates/ui-egui/src/backstage.rs crates/ui-egui/src/theme/accent.rs
@@ -27807,6 +28011,11 @@ msgid "an Exchange server account's server, address and user name can't be chang
 msgstr "a Exchange szerverfiók szervere, címe és felhasználóneve nem módosítható, ha a levelezés itt van: távolítsa el és adja hozzá a másikat"
 
 #. what a command says
+#: crates/engine/src/cmd/signature.rs
+msgid "an HTML signature is at most 768 KB"
+msgstr ""
+
+#. what a command says
 #: crates/model/src/signature.rs
 #, fuzzy
 msgid "an HTML signature shows pictures from their web address only: remove this signature's pictures first"
@@ -28699,11 +28908,6 @@ msgid "more flags than one listing keeps"
 msgstr "több zászlót tart, mint egy lista"
 
 #. what a command says
-#: crates/engine/src/cmd/mail_receipts.rs
-msgid "more than one sent message has this Message-ID"
-msgstr ""
-
-#. what a command says
 #: crates/engine/src/import_pst.rs
 #, fuzzy
 msgid "more than {max} folders"
@@ -29100,6 +29304,11 @@ msgid "no task with id {id}"
 msgstr "nincs feladat az id {id}-val"
 
 #. what a command says
+#: crates/engine/src/cmd/signature.rs
+msgid "no visible signature was found in the HTML"
+msgstr ""
+
+#. what a command says
 #: crates/engine/src/cmd/folder.rs
 #, fuzzy
 msgid "no {folder} folder"
@@ -29481,11 +29690,6 @@ msgstr "először válasszon ki egy üzenetet"
 #, fuzzy
 msgid "select a message in a list arranged in groups first"
 msgstr "előbb jelöljön ki egy üzenetet egy csoportokba rendezett listában"
-
-#. what a command says
-#: crates/engine/src/cmd/mail_receipts.rs
-msgid "select a sent message that requested a read receipt"
-msgstr ""
 
 #. what a command says, why a command can't run
 #: crates/engine/src/cmd/tasks.rs crates/engine/src/cmd/tasks/status.rs
@@ -33299,6 +33503,13 @@ msgstr[0] "{n} órával korábban"
 msgstr[1] "{n} órával korábban"
 
 #. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "{n} image load"
+msgid_plural "{n} image loads"
+msgstr[0] ""
+msgstr[1] ""
+
+#. interface
 #: crates/ui-egui/src/reading/unsubscribe.rs
 #, fuzzy
 msgid "{n} in one click: its server is sent the address it gave, nothing else."
@@ -33873,6 +34084,13 @@ msgstr[0] "{n} probléma"
 msgstr[1] "{n} probléma"
 
 #. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "{n} recipient"
+msgid_plural "{n} recipients"
+msgstr[0] ""
+msgstr[1] ""
+
+#. interface
 #: crates/ui-egui/src/alerts.rs
 #, fuzzy
 msgid "{n} reminder is due"
@@ -34417,6 +34635,30 @@ msgstr "−Bin"
 #, fuzzy
 msgid "−Lines"
 msgstr "−Sorok"
+
+#, fuzzy
+#~ msgid "An HTML signature file is at most 64 KB."
+#~ msgstr "A HTML aláírásfájl legfeljebb 64 KB lehet."
+
+#, fuzzy
+#~ msgid "Ask to be told when the message is read"
+#~ msgstr "Olvasási visszaigazolás kérése"
+
+#, fuzzy
+#~ msgid "Make a signature with New."
+#~ msgstr "Az Új gombbal hozhat létre aláírást."
+
+#, fuzzy
+#~ msgid "Request a Read Receipt"
+#~ msgstr "Olvasási visszaigazolás kérése"
+
+#, fuzzy
+#~ msgid "The signature file is too large."
+#~ msgstr "Az aláírásfájl túl nagy."
+
+#, fuzzy
+#~ msgid "The signature file must be a regular file of at most 256 KB."
+#~ msgstr "Az aláírásfájlnak legfeljebb 256 KB méretű, szabályos fájlnak kell lennie."
 
 #, fuzzy
 #~ msgid "An encrypted mailbox was kept here, and its encrypted content is still beside it. But its file is gone, or another one that isn't encrypted is in its place. A cloud drive may not have brought it here yet, or someone may have replaced it."

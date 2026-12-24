@@ -572,6 +572,31 @@ fn draft(marker: &str, subject: &str) -> DraftUp {
 }
 
 #[test]
+fn a_legacy_save_never_requests_a_read_receipt_and_preserves_delivery_receipts() {
+    let standin = StandIn::new();
+    let mut legacy = draft("mark-1", "Hello");
+    legacy.read_receipt = Some(true);
+    legacy.delivery_receipt = Some(true);
+    legacy.attachments = None;
+    let result = run(&standin, &EwsMailRequest { drafts: vec![legacy.clone()], ..base() });
+    let made = &result.drafts[0];
+    assert!(made.fields && !made.id.is_empty());
+    {
+        let mut state = standin.state();
+        let item = state.items.iter_mut().find(|i| i.id == made.id).unwrap();
+        assert!(!item.read_receipt && item.delivery_receipt);
+        item.read_receipt = true;
+    }
+    legacy.id = made.id.clone();
+    legacy.change_key = made.change_key.clone();
+    let result = run(&standin, &EwsMailRequest { drafts: vec![legacy], ..base() });
+    assert!(result.drafts[0].fields);
+    let state = standin.state();
+    let item = state.item(&made.id).unwrap();
+    assert!(!item.read_receipt && item.delivery_receipt);
+}
+
+#[test]
 fn a_draft_is_made_in_drafts_with_its_file_and_then_changed_in_place() {
     let standin = StandIn::new();
     let result = run(&standin, &EwsMailRequest { drafts: vec![draft("mark-1", "Hello")], ..base() });
@@ -1103,6 +1128,7 @@ fn a_message_sent_asks_for_a_delivery_receipt_on_the_item_that_goes() {
     let standin = StandIn::new();
     let mut going = message("zoe@example.org", "");
     going.delivery_receipt = true;
+    going.read_receipt = true;
     let send = SendUp { message: 4, draft: None, mime: Some(going), discard: String::new(), ..Default::default() };
     let result = run(&standin, &EwsMailRequest { sends: vec![send], ..base() });
     assert_eq!(result.sent[0].outcome, SendOutcome::Sent);
@@ -1110,6 +1136,7 @@ fn a_message_sent_asks_for_a_delivery_receipt_on_the_item_that_goes() {
     let sent = state.folder_id("sentitems").unwrap();
     let item = state.items.iter().find(|i| i.folder == sent && i.subject == "Quarterly").unwrap();
     assert!(item.delivery_receipt);
+    assert!(!item.read_receipt);
     assert!(!message("zoe@example.org", "").delivery_receipt);
 }
 

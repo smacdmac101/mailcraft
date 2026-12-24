@@ -1,0 +1,1 @@
+| 2026-12-24 | minor | Personal Windows adds a separate tracking service to the review. The baseline maps pairing, access, encrypted reports, recipient isolation and signature imports to the affected controls and identifies outstanding deployment evidence. |

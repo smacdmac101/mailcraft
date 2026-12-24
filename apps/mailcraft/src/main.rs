@@ -110,6 +110,8 @@ mod listed_twice_flow;
 mod logging;
 #[cfg(target_os = "macos")]
 mod menubar;
+#[cfg(windows)]
+mod open_tracking;
 mod opened_files;
 #[cfg(test)]
 mod opened_flow;
@@ -1073,10 +1075,16 @@ fn favorites_refusal(refusal: mailcraft_net::oauth::FavoritesRefusal) -> String 
 /// Microsoft Graph's run, with what is to go Digitally signed signed first (#30): what can't be
 /// is held and never sent unsigned.
 fn signed_graph(mut request: GraphRequest) -> mailcraft_ui_egui::GraphResult {
+    #[cfg(windows)]
+    let waiting = open_tracking::before_submit(&mut request);
     let mut unsigned = signing::sign_outbox(&mut request.outbox);
     // (A run kept in step through Graph says them here too: its mail may come back in pieces.)
     unsigned.extend(request.mail.as_mut().map(|mail| signing::sign_sends(&mut mail.sends, &|| false)).unwrap_or_default());
     let mut out = mailcraft_host::graph::graph(request);
+    #[cfg(windows)]
+    if waiting {
+        out.errors.push("Tracked mail is waiting in the Outbox. Check the pairing and connection in Open tracking, then retry Send/Receive.".into());
+    }
     out.unsigned.extend(unsigned);
     out
 }
@@ -2123,6 +2131,10 @@ fn main() -> eframe::Result {
                 let (mailbox, path, unavailable, again, unchecked, damaged) =
                     (arrival.mailbox, arrival.path, arrival.unavailable, arrival.again, arrival.unchecked, arrival.damaged);
                 let mut session = Session::new(mailbox);
+                #[cfg(windows)]
+                if !sample {
+                    session.open_tracker = open_tracking::desktop();
+                }
                 session.zimbra = zimbra_switch();
                 let kept = path.is_some();
                 session.path = path;

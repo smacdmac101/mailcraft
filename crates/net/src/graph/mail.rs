@@ -1146,6 +1146,7 @@ mod fetch;
 mod place;
 mod search;
 mod send;
+mod tracked;
 pub(in crate::graph) use send::{MAY_NOT_SEND, send_unfiled, send_with_receipt};
 mod smtp_send;
 pub use smtp_send::SmtpRoute;
@@ -1189,6 +1190,8 @@ mod smtp_send_tests;
 mod tests;
 #[cfg(test)]
 mod threads_tests;
+#[cfg(test)]
+mod tracked_tests;
 #[cfg(test)]
 mod well_known_tests;
 #[cfg(test)]

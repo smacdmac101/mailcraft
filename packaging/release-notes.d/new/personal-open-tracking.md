@@ -1,0 +1,1 @@
+- In MailCraft Personal for Windows, choose **Track opens** on a Microsoft 365 work or school message to send an individual copy to each recipient. **Open tracking** shows image loads by recipient on paired PCs. A load cannot confirm a read. Personal never requests or automatically sends read receipts.

@@ -133,6 +133,21 @@ fn web_behind(n: usize, host: &str) -> mailcraft_model::Message {
 }
 
 #[test]
+fn tracked_sent_image_is_never_offered_even_when_the_provider_changes_dimensions() {
+    let url = format!("{}sample.gif", mailcraft_model::pictures::TRACKING_IMAGE_BASE);
+    for src in [&url, &url.to_ascii_uppercase()] {
+        for size in ["", "width=1 height=1", "width=36 height=36"] {
+            let html = format!(r#"<p>Rota</p><img {size} src="{src}"><img width=36 height=36 src="https://images.example/logo.png">"#);
+            let message = html_message(0, ("Owner", "owner@example.org"), "Rota", &html);
+            let doc = Doc::of(&message);
+            assert_eq!(doc.remote.len(), 1);
+            assert_eq!(doc.remote[0].as_ref(), "https://images.example/logo.png");
+            assert_eq!(doc.remote_left_out, 0);
+        }
+    }
+}
+
+#[test]
 fn a_picture_on_the_web_behind_a_box_is_never_asked_for() {
     use serde_json::json;
     let (inbox, junk) = (web_behind(0, "a.img.example"), web_behind(1, "b.img.example"));

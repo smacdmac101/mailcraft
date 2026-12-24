@@ -1,1 +1,0 @@
-- In Sent, choose **View read receipts** on a message for which you requested a read receipt. MailCraft shows each recipient’s status using voluntary receipts received or imported since this update. A missing receipt leaves the reading status unknown.

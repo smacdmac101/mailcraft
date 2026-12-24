@@ -18,6 +18,8 @@ use crate::MailApp;
 use crate::compose::editor::{self, Which};
 use crate::theme::{Tokens, regular, semibold};
 
+pub(crate) mod import;
+
 pub(crate) fn page(app: &mut MailApp, ui: &mut Ui, t: &Tokens) {
     ui.label(egui::RichText::new(tl!("Signatures")).font(semibold(22.0)).color(t.text));
     ui.label(
@@ -43,10 +45,17 @@ pub(crate) fn page(app: &mut MailApp, ui: &mut Ui, t: &Tokens) {
         ui.add_space(12.0);
         ui.vertical(|ui| {
             ui.set_width((ui.available_width()).clamp(320.0, 560.0));
-            if open.is_some() {
+            if app.signature_import.is_some() {
+                import::preview(app, ui, t);
+            } else if app.session.signature_edit.is_some() {
                 editing(app, ui, t);
-            } else {
-                ui.label(egui::RichText::new(tl!("Make a signature with New.")).color(t.text_dim));
+            } else if app.session.mailbox.signatures.is_empty() {
+                ui.label(egui::RichText::new(tl!("Choose New to start typing, or paste a signature here.")).color(t.text_dim));
+                import::toolbar(app, ui, true);
+                import::empty_paste(app, ui);
+                if let Some(note) = &app.signature_note {
+                    ui.colored_label(if note.error { t.red } else { t.text_dim }, &note.text);
+                }
             }
         });
     });
@@ -166,6 +175,22 @@ fn choose(app: &mut MailApp, name: &str) {
     let _ = app.run("signature.open", json!({"name": name}));
 }
 
+/// Select the suggested name in the body so the first keystroke or paste replaces it.
+fn new_signature(app: &mut MailApp, text: &str) -> Result<(), String> {
+    app.keep_signature()?;
+    let first = app.session.mailbox.signatures.is_empty();
+    let taken: std::collections::HashSet<_> = app.session.mailbox.signatures.iter().map(|s| s.name.to_ascii_lowercase()).collect();
+    let name = (1..=taken.len().saturating_add(1))
+        .map(|n| if n == 1 { "Signature".to_string() } else { format!("Signature {n}") })
+        .find(|n| !taken.contains(&n.to_ascii_lowercase()))
+        .ok_or_else(|| tl!("Choose another signature name.").to_string())?;
+    app.run("signature.set", json!({"name": name, "text": text, "default": first && app.session.mailbox.default_account().is_some()}))?;
+    app.run("signature.open", json!({"name": name}))?;
+    let end = app.session.signature_edit.as_ref().map_or(0, |e| e.body.text().len());
+    app.execute("compose.select", json!({"from": 0, "to": end}))?;
+    Ok(())
+}
+
 fn list(app: &mut MailApp, ui: &mut Ui, t: &Tokens, names: &[String], open: Option<&str>) {
     egui::Frame::NONE.fill(t.input).stroke(egui::Stroke::new(1.0, t.border)).inner_margin(4.0).show(ui, |ui| {
         ui.set_min_size(vec2(172.0, 160.0));
@@ -204,14 +229,13 @@ fn list(app: &mut MailApp, ui: &mut Ui, t: &Tokens, names: &[String], open: Opti
     }
     ui.horizontal(|ui| {
         if ui.button(tl!("New")).clicked() {
-            // "Signature", "Signature 2"… whichever is free.
-            let name = (1..100)
-                .map(|n| if n == 1 { "Signature".to_string() } else { format!("Signature {n}") })
-                .find(|n| app.session.mailbox.signature(n).is_none())
-                .unwrap_or_else(|| "Signature".to_string());
             let me = app.session.mailbox.default_account().map(|a| a.display_name.clone()).unwrap_or_default();
-            if app.run("signature.set", json!({"name": name, "text": me, "default": names.is_empty()})).is_ok() {
-                choose(app, &name);
+            if let Err(why) = new_signature(app, &me) {
+                refuse(app, why);
+            } else if !was_open && !ui.memory(|m| m.had_focus_last_frame(field)) {
+                // A click away from Rename commits the name and releases the keyboard.
+                // An ordinary New gives it to the suggested text for typing or paste.
+                app.want_body_focus();
             }
         }
         if ui.add_enabled(open.is_some(), egui::Button::new(tl!("Rename"))).clicked()
@@ -302,14 +326,22 @@ fn editing(app: &mut MailApp, ui: &mut Ui, t: &Tokens) {
         preview(app, ui, t);
         return;
     }
+    import::toolbar(app, ui, html.is_none());
     match html {
         Some(source) => html_source(app, ui, t, source),
         None => rich(app, ui, t),
     }
     let dirty = app.session.signature_edit.as_ref().is_some_and(|e| e.dirty);
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         if ui.add_enabled(dirty, egui::Button::new(tl!("Save"))).clicked() {
             let _ = app.run("signature.save", json!({}));
+        }
+        if dirty
+            && app.session.signature_edit.as_ref().is_some_and(|e| e.signature.html().is_some())
+            && ui.button(tl!("Revert to saved")).clicked()
+            && app.run("signature.close", json!({"discard": true})).is_ok()
+        {
+            let _ = app.run("signature.open", json!({"name": name}));
         }
         if dirty {
             ui.label(egui::RichText::new(tl!("Changed: saved when you choose another signature or leave this page.")).color(t.text_dim));
@@ -361,17 +393,38 @@ fn file_source(app: &mut MailApp, ui: &mut Ui, name: &str) {
 }
 
 /// An HTML signature's source, as the owner writes it.
-fn html_source(app: &mut MailApp, ui: &mut Ui, t: &Tokens, mut source: String) {
+fn edit_html_source(app: &mut MailApp, ui: &mut Ui, mut source: String) {
+    let name = app.session.signature_edit.as_ref().map(|e| e.signature.name.as_str());
     let edit = egui::TextEdit::multiline(&mut source)
+        .id(egui::Id::unique(("signature_source", app.session.openings(), name)))
         .code_editor()
         .desired_rows(10)
         .desired_width(f32::INFINITY)
-        .char_limit(MAX_HTML)
+        // Give the command one extra character so an oversized paste is refused, not silently cut.
+        .char_limit(MAX_HTML.saturating_add(1))
         .hint_text(tl!("Paste or write the signature's HTML"));
-    if crate::text_menu::field(ui.add(edit)).changed()
-        && let Err(why) = app.execute("signature.html", json!({"html": source}))
-    {
-        refuse(app, why);
+    let changed = egui::ScrollArea::vertical()
+        .id_salt("signature_html_scroll")
+        .max_height(200.0)
+        .auto_shrink([false, true])
+        .show(ui, |ui| crate::text_menu::field(ui.add(edit)).changed())
+        .inner;
+    if changed {
+        app.signature_note = None;
+        if let Err(why) = app.execute("signature.html", json!({"html": source})) {
+            refuse(app, why);
+        }
+    }
+}
+
+fn html_source(app: &mut MailApp, ui: &mut Ui, t: &Tokens, source: String) {
+    if source.len() > 64 * 1024 {
+        // An embedded logo can add hundreds of thousands of characters on one line.
+        // Don't lay those glyphs out on every frame just to show the signature.
+        let name = app.session.signature_edit.as_ref().map(|e| e.signature.name.clone());
+        egui::CollapsingHeader::new(tl!("Edit HTML source")).id_salt(("signature_code", name)).show(ui, |ui| edit_html_source(app, ui, source));
+    } else {
+        edit_html_source(app, ui, source);
     }
     if let Some(note) = &app.signature_note {
         ui.label(egui::RichText::new(note.text.as_str()).color(if note.error { t.red } else { t.text_dim }));
@@ -613,6 +666,10 @@ fn preview(app: &mut MailApp, ui: &mut Ui, t: &Tokens) {
             }
         }
     }
+    preview_signature(app, ui, t, &sig);
+}
+
+fn preview_signature(app: &mut MailApp, ui: &mut Ui, t: &Tokens, sig: &mailcraft_model::Signature) {
     let ctx = ui.ctx().clone();
     let key = egui::Id::unique("mailcraft-signature-preview");
     let stamp = (
@@ -635,7 +692,7 @@ fn preview(app: &mut MailApp, ui: &mut Ui, t: &Tokens) {
             // An HTML signature as it is sent: cleaned.
             let mut message = match sig.html() {
                 Some(html) => html_message(html),
-                None => message_of(mailcraft_engine::mime::rich::signature_html(&sig, &cid), sig.pictures(), cid),
+                None => message_of(mailcraft_engine::mime::rich::signature_html(sig, &cid), sig.pictures(), cid),
             };
             if let Some(html) = &mut message.body.html {
                 *html = format!("<p>{}</p>\r\n{html}", tl!("Thanks, Thursday at ten works for me. I'll bring the drawings."));

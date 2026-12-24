@@ -85,7 +85,6 @@ pub(crate) fn parse_opening(bytes: &[u8], opaque_limit: usize) -> Message {
     let (headers, body) = header::split(bytes, true);
     let mut message = Message::default();
     read_headers(&headers, &mut message);
-    message.displayed_message_id = crate::receipt::displayed_id(&headers, body);
     let mut walk = Walk { opaque_limit, ..Walk::default() };
     walk.part(&headers, body, 0, Parent::None);
     // The HTML is read once: its text (when there is no plain part to use) and the words it hides.

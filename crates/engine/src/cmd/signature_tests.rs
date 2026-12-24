@@ -869,6 +869,51 @@ fn an_html_signature_is_rich_text_again_with_its_words_and_refuses_what_it_would
 }
 
 #[test]
+fn importing_a_signature_is_reversible_until_save_and_keeps_the_table_and_embedded_logo_when_sent() {
+    let mut s = session();
+    logo(&mut s);
+    let mut picture = b"\x89PNG\r\n\x1a\nIHDR....".to_vec();
+    picture.resize(65_536, 0);
+    let encoded = mailcraft_charset::base64::STANDARD.encode(&picture);
+    let html = format!(
+        r#"<table><tr><td><img src="data:image/png;base64,{encoded}" alt="Logo"></td><td><b>Lee</b><br><a href="mailto:lee@example.org">Email</a></td></tr></table><script>secretText()</script>"#
+    );
+    let preview = Session::import_html_signature("Logo", &html).unwrap();
+    assert!(preview.plain().contains("Lee"));
+    assert!(!preview.plain().contains("secretText"));
+    let import = json!({"html": html, "import": true});
+    assert!(s.run("signature.html", &import).is_err());
+    run(&mut s, "signature.open", json!({"name":"Logo"}));
+    assert!(s.run("signature.html", &json!({"import":true,"html":"<script>nothing()</script>"})).is_err());
+    assert!(s.run("signature.html", &json!({"import":true,"html":"x".repeat(mailcraft_model::signature::MAX_HTML + 1)})).is_err());
+    assert!(s.run("signature.html", &json!({"import":true,"name":"Standard","html":"<b>Wrong</b>"})).is_err());
+    assert!(!s.signature_edit.as_ref().unwrap().dirty);
+    run(&mut s, "signature.html", import.clone());
+    let edit = s.signature_edit.as_ref().unwrap();
+    assert!(edit.dirty && edit.signature.pictures().is_empty());
+    assert_eq!(edit.signature.html(), preview.html());
+    assert_eq!(s.mailbox.signature("Logo").unwrap().pictures().len(), 1);
+    run(&mut s, "signature.close", json!({"discard":true}));
+    run(&mut s, "signature.open", json!({"name":"Logo"}));
+    assert_eq!(s.signature_edit.as_ref().unwrap().signature.pictures().len(), 1);
+    run(&mut s, "signature.html", import);
+    run(&mut s, "signature.save", json!({}));
+    run(&mut s, "signature.close", json!({}));
+    let saved = s.mailbox.signature("Logo").unwrap();
+    let restored: mailcraft_model::signature::Signature = serde_json::from_value(json!(saved)).unwrap();
+    assert_eq!(restored.html(), preview.html());
+    run(&mut s, "mail.new", json!({"to":"test@example.org","body":"Hello"}));
+    run(&mut s, "compose.formatHtml", json!({}));
+    let id = run(&mut s, "compose.send", json!({}))["id"].as_u64().unwrap();
+    let sent = s.mailbox.message(id).unwrap();
+    let body = sent.body.html.as_ref().unwrap();
+    assert!(body.contains("<table") && body.contains("mailto:lee@example.org") && body.contains("cid:"));
+    assert!(!body.contains("secretText") && !body.contains("data:image"));
+    assert_eq!(sent.attachments.len(), 1);
+    assert_eq!(sent.attachments[0].data.as_slice(), picture.as_slice());
+}
+
+#[test]
 fn the_open_signature_becomes_html_and_is_saved() {
     let mut s = session();
     run(&mut s, "signature.open", json!({"name": "Standard"}));

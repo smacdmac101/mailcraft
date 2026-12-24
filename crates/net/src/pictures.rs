@@ -252,7 +252,8 @@ impl Default for Limits {
 /// Whether `at` may be asked for under `limits`: any address a picture is taken from, or only a
 /// secure one ([`Limits::https_only`]).
 pub(crate) fn scheme_allowed(limits: &Limits, at: &Url) -> Result<(), PictureError> {
-    if limits.https_only && !at.secure { Err(PictureError::Address) } else { Ok(()) }
+    // Applies equally to initial URLs and every redirect, before DNS or any request.
+    if (limits.https_only && !at.secure) || mailcraft_model::pictures::is_tracking_host(&at.host) { Err(PictureError::Address) } else { Ok(()) }
 }
 
 /// A way of connecting that stands in for the system's, for the tests.

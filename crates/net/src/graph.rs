@@ -907,6 +907,9 @@ fn send_at(base: &str, token: &str, message: &Message, options: &SendOptions) ->
 
 /// [`send_at`], saying in `went` which Bcc recipients have had their message.
 fn send_recording_at(base: &str, token: &str, message: &Message, options: &SendOptions, went: &mut Vec<String>) -> Result<(), NetError> {
+    if message.has_open_tracking() {
+        return Err(NetError::Config("open tracking needs a Microsoft 365 work or school Graph account".into()));
+    }
     // Each of an Encrypted message's Bcc recipients is sent a message of their own first, to them
     // alone (#30 part 7: one message for everybody would name their keys), then the message
     // itself without them. Checked all before any goes; each is written out only as it goes, so

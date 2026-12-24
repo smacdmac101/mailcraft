@@ -112,6 +112,112 @@ fn a_draft_saved_here_and_queued_is_still_sent() {
     assert_eq!(subjects(&s, account), ["Saved"]);
 }
 
+fn tracked_message(s: &mut Session, account: Id, outbox: Id) -> Id {
+    let id = queued(s, account, outbox, "Rota", delivered());
+    let m = s.mailbox.message_mut(id).unwrap();
+    m.server_draft = Some(ServerDraft { marker: "mailcraft-draft-7".into(), ..Default::default() });
+    m.from = Address::new("", "owner@example.org");
+    m.cc.push(Address::new("", "other@example.net"));
+    m.body.text = "Hello".into();
+    m.open_tracking = ["kit@example.net", "other@example.net"]
+        .into_iter()
+        .enumerate()
+        .map(|(n, to)| (to.to_string(), format!("https://mailcraft-open-test.smacdmac101.workers.dev/p/{n:032x}/{n:064x}.gif")))
+        .collect();
+    id
+}
+
+#[test]
+fn tracked_draft_uses_direct_send_and_remembers_accepted_copies_after_restart() {
+    let (mut s, account, outbox) = setup();
+    let id = tracked_message(&mut s, account, outbox);
+    let up = sends(&s, account).pop().unwrap();
+    assert!(up.draft.is_none());
+    assert_eq!(up.discard, "M-9");
+    assert_eq!(up.mime.unwrap().open_tracking.len(), 2);
+    assert!(mark_sending(&mut s.mailbox, account, &[id]));
+    let partial = SendDone {
+        message: id,
+        outcome: SendOutcome::Held { lost: false, why: "Refused".into() },
+        blind_sent: vec!["other@example.net".into()],
+        ..Default::default()
+    };
+    let mut said = Vec::new();
+    assert!(send_done(&mut s.mailbox, account, &partial, Default::default(), &mut said));
+    let saved = crate::io::write_mailbox(&s.mailbox).unwrap();
+    s.mailbox = crate::io::read_mailbox(&saved).unwrap();
+    assert!(sends(&s, account).is_empty());
+    assert!(s.mailbox.message(id).unwrap().held.contains("1 of 2"));
+    s.run("mail.sendAgain", &json!({"id":id})).unwrap();
+    let retry = sends(&s, account).pop().unwrap();
+    assert_eq!(retry.mime.unwrap().blind_sent, ["other@example.net"]);
+    let accepted = SendDone { message: id, outcome: SendOutcome::Sent, blind_sent: vec!["kit@example.net".into()], ..Default::default() };
+    assert!(send_done(&mut s.mailbox, account, &accepted, Default::default(), &mut said));
+    assert!(s.mailbox.message(id).is_none(), "only the server files the Sent copy");
+    assert!(sends(&s, account).is_empty());
+}
+
+#[test]
+fn tracked_unknown_or_interrupted_submissions_cannot_be_retried() {
+    for interrupted in [false, true] {
+        let (mut s, account, outbox) = setup();
+        let id = tracked_message(&mut s, account, outbox);
+        assert!(mark_sending(&mut s.mailbox, account, &[id]));
+        let mut said = Vec::new();
+        if interrupted {
+            assert!(hold_unanswered(&mut s.mailbox, account, Default::default(), &mut said));
+        } else {
+            let lost = SendDone {
+                message: id,
+                outcome: SendOutcome::Held { lost: true, why: String::new() },
+                blind_sent: vec!["other@example.net".into()],
+                ..Default::default()
+            };
+            assert!(send_done(&mut s.mailbox, account, &lost, Default::default(), &mut said));
+        }
+        assert_eq!(s.mailbox.message(id).unwrap().held, MAY_HAVE_GONE_TRACKED);
+        assert!(s.mailbox.message(id).unwrap().open_tracking_uncertain);
+        s.mailbox.message_mut(id).unwrap().held = "A different hold reason".into();
+        let saved = crate::io::write_mailbox(&s.mailbox).unwrap();
+        s.mailbox = crate::io::read_mailbox(&saved).unwrap();
+        assert!(s.run("mail.sendAgain", &json!({"id":id})).is_err());
+        s.mailbox.message_mut(id).unwrap().held.clear();
+        assert!(sends(&s, account).is_empty());
+        assert!(s.run("mail.cancelSend", &json!({"id":id})).is_err());
+    }
+}
+
+#[test]
+fn tracked_submission_cancellation_returns_only_an_untracked_draft() {
+    let (mut s, account, outbox) = setup();
+    let id = tracked_message(&mut s, account, outbox);
+    s.mailbox.message_mut(id).unwrap().open_tracking_box = "opaque".into();
+    s.run("mail.cancelSend", &json!({"id": id})).unwrap();
+    let back = s.mailbox.message(id).unwrap();
+    assert!(back.draft && !back.has_open_tracking());
+    assert_eq!(back.body.text, "Hello");
+    assert!(sends(&s, account).is_empty());
+}
+
+#[test]
+fn tracked_job_cannot_follow_a_copy_or_another_account() {
+    let (mut s, account, outbox) = setup();
+    let id = tracked_message(&mut s, account, outbox);
+    s.mailbox.message_mut(id).unwrap().open_tracking_box = "opaque".into();
+    let other = s.run("account.add", &json!({"email":"second@example.org","kind":"microsoft"})).unwrap()["id"].as_u64().unwrap();
+    let there = s.mailbox.folder_of_kind(other, FolderKind::Inbox).unwrap();
+    let here = s.mailbox.folder_of_kind(account, FolderKind::Inbox).unwrap();
+    assert!(s.mailbox.copy_message(id, here).is_err());
+    assert!(s.mailbox.copy_message(id, there).is_err());
+    assert!(s.mailbox.move_message(id, there).is_err());
+    assert!(mark_sending(&mut s.mailbox, account, &[id]));
+    assert!(s.mailbox.move_message(id, here).is_err());
+    assert_eq!(s.mailbox.message(id).unwrap().folder, outbox);
+    let mut imported = s.mailbox.message(id).unwrap().clone();
+    imported.lies_in(there, other, 0, None);
+    assert!(imported.open_tracking.is_empty() && imported.open_tracking_box.is_empty() && imported.open_tracking_uncertain);
+}
+
 #[test]
 fn a_saved_draft_goes_up_whole_before_it_is_sent() {
     let (mut s, account, outbox) = setup();

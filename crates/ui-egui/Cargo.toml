@@ -11,6 +11,7 @@ workspace = true
 
 [dependencies]
 mailcraft-print = { workspace = true }
+mailcraft-charset = { workspace = true }
 mailcraft-time = { workspace = true }
 mailcraft-i18n = { workspace = true }
 mailcraft-model = { workspace = true }

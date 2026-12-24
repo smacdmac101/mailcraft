@@ -104,8 +104,8 @@ pub fn draft_up(m: &Message) -> Option<DraftUp> {
         // (Nothing to say of where replies go, for a draft the server never had: none is set.)
         reply_to: differs(&|was| was.reply_to == now.reply_to).then(|| m.reply_to.clone()).filter(|r| synced.is_some() || !r.is_empty()),
         importance: differs(&|was| was.importance == now.importance).then_some(m.importance),
-        // (Nor of a read receipt, for a draft the server never had that asks for none.)
-        read_receipt: differs(&|was| was.read_receipt == now.read_receipt).then_some(m.read_receipt).filter(|on| synced.is_some() || *on),
+        // Clear old requests, even when the first save may have landed without a reply.
+        read_receipt: synced.map_or(m.read_receipt || on_server || sd.saves > 1, |was| was.read_receipt).then_some(false),
         // (Nor of a delivery receipt, for a draft the server never had that asks for none.)
         // A draft saved again, still with no id and no baseline, may already exist: the create
         // that asked can have landed and the answer and the lookup both been lost. Turning the
@@ -132,7 +132,7 @@ pub fn draft_up_whole(m: &Message) -> Option<DraftUp> {
         bcc: Some(m.bcc.clone()),
         reply_to: Some(m.reply_to.clone()),
         importance: Some(m.importance),
-        read_receipt: Some(m.read_receipt),
+        read_receipt: Some(false),
         delivery_receipt: Some(m.delivery_receipt),
         attachments: Some(up.attachments.unwrap_or_else(|| AttachmentsUp { here: m.attachments.iter().map(AttachmentUp::of).collect(), synced })),
         ..up
@@ -481,8 +481,8 @@ pub fn draft_done(mb: &mut Mailbox, account: Id, done: &DraftDone, lang: mailcra
         if let Some(reply_to) = &change.reply_to {
             state.reply_to = reply_to.clone();
         }
-        if let Some(read_receipt) = change.read_receipt {
-            state.read_receipt = read_receipt;
+        if change.read_receipt.is_some() {
+            state.read_receipt = false;
         }
         if let Some(delivery_receipt) = change.delivery_receipt {
             state.delivery_receipt = delivery_receipt;

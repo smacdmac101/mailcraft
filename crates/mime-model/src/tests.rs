@@ -532,7 +532,9 @@ fn message() -> impl Strategy<Value = Message> {
             flag,
             importance,
             read_receipt: false,
-            displayed_message_id: None,
+            open_tracking: Vec::new(),
+            open_tracking_box: String::new(),
+            open_tracking_uncertain: false,
             // Not a header: a delivery receipt asked for here must not come back from the bytes.
             delivery_receipt: true,
             reaction: false,

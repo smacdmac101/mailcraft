@@ -274,6 +274,12 @@ pub(crate) fn show_in(app: &mut MailApp, ui: &mut Ui, window: Option<u64>, keybo
     if let Some(warning) = app.session.compose.as_ref().map(|c| c.signature_file_warning.clone()).filter(|w| !w.is_empty()) {
         ui.colored_label(t.orange, warning);
     }
+    if app.session.compose.as_ref().is_some_and(|c| c.track_opens) {
+        egui::Frame::NONE.fill(t.panel).inner_margin(egui::Margin::symmetric(12, 6)).show(ui, |ui| {
+            ui.colored_label(t.accent_text, tl!("Open tracking is on"));
+            ui.label(tl!("Each recipient sees only their own address. Sent keeps one copy for the first To address. An image load does not prove the message was read."));
+        });
+    }
     if app.session.compose.as_ref().is_some_and(|c| c.names_left_out) {
         // (Learnt from what the message opened to: no picture of it is an agent's, `issue_screenshots`.)
         app.decrypted_drawn = Some(app.epoch);

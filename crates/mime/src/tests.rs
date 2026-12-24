@@ -540,7 +540,6 @@ fn message() -> impl Strategy<Value = Message> {
             flag,
             importance,
             read_receipt: false,
-            displayed_message_id: None,
             reaction: false,
             categories,
             answered,

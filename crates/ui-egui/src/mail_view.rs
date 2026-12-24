@@ -405,6 +405,23 @@ fn list_header(app: &mut MailApp, ui: &mut Ui) {
     let (r, _) = ui.allocate_exact_size(vec2(ui.available_width(), HEADER_H), Sense::hover());
     let rows_end = r.max.x - lane_width(app);
 
+    // The space above the sort menu stays free even when all three filter tabs are in use.
+    if app.session.open_tracker.is_some() {
+        let label = tl!("Open tracking");
+        let font = semibold(12.0);
+        let width = ui.ctx().fonts_mut(|f| f.layout_no_wrap(label.to_string(), font.clone(), t.accent_text).size().x) + 16.0;
+        let left = (rows_end - width).max(r.min.x + 2.0);
+        let button = Rect::from_min_max(pos2(left, r.min.y + 1.0), pos2(rows_end, r.min.y + 18.0));
+        let resp = ui.interact(button, ui.scope_id().with("open_tracking"), Sense::click());
+        app.hit.add("openTracking", 0, button);
+        resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
+        ui.painter().rect_filled(button, 4.0, if resp.hovered() || resp.has_focus() { t.hover } else { t.panel });
+        paint_clipped(ui.painter(), pos2(left + 8.0, button.center().y), (button.width() - 16.0).max(0.0), label, font, t.accent_text);
+        if resp.on_hover_text(tl!("Review image loads by recipient or pair this computer")).clicked() {
+            crate::open_tracking::open(app);
+        }
+    }
+
     // The arrow: up while the list starts where its arrangement naturally starts (the newest,
     // A, the largest), down once it is turned over.
     let (sort, descending) = (app.session.view.sort, app.session.view.sort_descending);
@@ -1922,9 +1939,6 @@ fn clicks(app: &mut MailApp, ui: &Ui, resp: &egui::Response, row: &Row, m: &Mess
         mi(ui, app, "Save as PDF…", "file.saveAsPdf", json!({}));
         mi(ui, app, "View Source", "mail.viewSource", json!({}));
         mi(ui, app, "Details", "mail.details", json!({"id": id}));
-        if picked.len() == 1 && app.session.can_show_read_receipts(m) {
-            mi(ui, app, "View read receipts", "mail.readReceipts", json!({"id": id}));
-        }
     });
 }
 

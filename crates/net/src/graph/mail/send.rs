@@ -61,6 +61,13 @@ pub(super) fn sends(graph: &Graph<'_>, sends: &[SendUp], out: &mut Vec<SendDone>
 }
 
 fn one(graph: &Graph<'_>, send: &SendUp, done: &mut SendDone) -> Result<(), NetError> {
+    if send.mime.as_deref().is_some_and(|m| m.open_tracking_uncertain) {
+        done.outcome = SendOutcome::Held { lost: true, why: String::new() };
+        return Ok(());
+    }
+    if let Some(message) = send.mime.as_deref().filter(|m| m.has_open_tracking()) {
+        return super::tracked::send(graph, send, message, done);
+    }
     let url = match (&send.draft, &send.mime) {
         // A message to be Digitally signed goes only as its own bytes (#30 R19): sending the
         // server's draft would have Microsoft build it again, unsigned. Never sent that way.
@@ -74,6 +81,11 @@ fn one(graph: &Graph<'_>, send: &SendUp, done: &mut SendDone) -> Result<(), NetE
             return Ok(());
         }
         (Some(draft), _) => {
+            // Even an older saved draft without this field can have a stale request on
+            // Microsoft's side. Clear it explicitly in the full update before sending.
+            let mut current = draft.clone();
+            current.read_receipt = Some(false);
+            let draft = &current;
             let mut up = DraftDone { change: draft.without_data(), id: draft.id.clone(), ..Default::default() };
             let brought = super::drafts::one(graph, draft, &mut up);
             let whole = !up.id.is_empty() && up.fields && (draft.attachments.is_none() || up.attachments.is_some()) && !up.conflict;

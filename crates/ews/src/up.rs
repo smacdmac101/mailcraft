@@ -644,7 +644,8 @@ impl<E: HttpExchange> Run<'_, E> {
             bcc: up.bcc.clone(),
             reply_to: up.reply_to.clone(),
             importance: up.importance,
-            read_receipt: up.read_receipt,
+            // A save queued by an older client can still carry a request. Only clear one.
+            read_receipt: up.read_receipt.map(|_| false),
             delivery_receipt: up.delivery_receipt,
             ..ItemUpdate::default()
         };
@@ -721,7 +722,7 @@ impl<E: HttpExchange> Run<'_, E> {
             bcc: up.bcc.clone().unwrap_or_default(),
             reply_to: up.reply_to.clone().unwrap_or_default(),
             importance: up.importance.unwrap_or_default(),
-            read_receipt: up.read_receipt.unwrap_or_default(),
+            read_receipt: false,
             delivery_receipt: up.delivery_receipt.unwrap_or_default(),
             attachments: here.clone(),
             marker: up.marker.clone(),

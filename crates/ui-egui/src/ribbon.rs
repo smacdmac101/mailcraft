@@ -1001,7 +1001,7 @@ pub(crate) fn basic_text(look: &Look) -> Vec<Item> {
 
 fn message(app: &MailApp) -> Tab {
     let importance = app.session.compose.as_ref().map(|c| c.importance);
-    let read_receipt = app.session.compose.as_ref().is_some_and(|c| c.read_receipt);
+    let track_opens = app.session.compose.as_ref().is_some_and(|c| c.track_opens);
     let delivery_receipt = app.session.compose.as_ref().is_some_and(|c| c.delivery_receipt);
     let delayed = crate::send_later::delay_is_on(app);
     let look = look_now(app);
@@ -1043,9 +1043,15 @@ fn message(app: &MailApp) -> Tab {
                     .checked(importance == Some(Importance::Low))
                     .at(4, 4),
                 Item::small("reply", "Direct Replies To", "Have replies sent to other addresses", "compose.replyTo", no()).at(4, 6),
-                Item::small("read", "Request a Read Receipt", "Ask to be told when the message is read", "compose.readReceipt", no())
-                    .checked(read_receipt)
-                    .at(4, 6),
+                Item::small(
+                    "read",
+                    "Track opens",
+                    "Send individually through Microsoft 365 and sync encrypted recipient details. Only the first To copy is saved.",
+                    "compose.trackOpens",
+                    no(),
+                )
+                .checked(track_opens)
+                .at(4, 6),
                 Item::small(
                     "delivery",
                     "Request a Delivery Receipt",
@@ -1059,7 +1065,7 @@ fn message(app: &MailApp) -> Tab {
             ],
         )
         .classic_rows(&[
-            &["compose.highImportance", "compose.readReceipt", "compose.deliveryReceipt"],
+            &["compose.highImportance", "compose.trackOpens", "compose.deliveryReceipt"],
             &["compose.lowImportance", "compose.replyTo"],
             &["composeFollowUp", "compose.delay"],
         ]),
@@ -1096,7 +1102,7 @@ fn message(app: &MailApp) -> Tab {
 /// still to be built.
 fn options(app: &MailApp) -> Tab {
     let compose = app.session.compose.as_ref();
-    let read_receipt = compose.is_some_and(|c| c.read_receipt);
+    let track_opens = compose.is_some_and(|c| c.track_opens);
     let delivery_receipt = compose.is_some_and(|c| c.delivery_receipt);
     let delayed = crate::send_later::delay_is_on(app);
     let sign = compose
@@ -1136,9 +1142,15 @@ fn options(app: &MailApp) -> Tab {
                 )
                 .checked(delivery_receipt)
                 .at(1, 3),
-                Item::small("read", "Request a Read Receipt", "Ask to be told when the message is read", "compose.readReceipt", no())
-                    .checked(read_receipt)
-                    .at(1, 3),
+                Item::small(
+                    "read",
+                    "Track opens",
+                    "Send individually through Microsoft 365 and sync encrypted recipient details. Only the first To copy is saved.",
+                    "compose.trackOpens",
+                    no(),
+                )
+                .checked(track_opens)
+                .at(1, 3),
             ],
         ),
         g(

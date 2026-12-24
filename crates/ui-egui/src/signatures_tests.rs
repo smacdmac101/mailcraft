@@ -92,6 +92,153 @@ fn message(h: &Window) -> String {
     h.state().session.compose.as_ref().unwrap().body.plain()
 }
 
+struct Copied {
+    text: &'static str,
+    html: &'static str,
+}
+
+impl crate::RichClipboard for Copied {
+    fn put(&self, _: &str, _: &str) -> Result<(), String> {
+        Err("read only".into())
+    }
+
+    fn text(&self) -> Option<String> {
+        Some(self.text.into())
+    }
+
+    fn html(&self) -> Option<String> {
+        Some(self.html.into())
+    }
+}
+
+fn choose_button(h: &mut Window, name: &str) {
+    let at = h.get_by_role_and_label(egui::accesskit::Role::Button, name).rect().center();
+    click(h, at);
+    h.run_steps(3);
+}
+
+const LAYOUT: &str = r#"<table><tr><td><b>Ada</b></td><td><a href="https://example.org/">Studio</a></td></tr></table>"#;
+
+#[test]
+fn a_partial_signature_paste_keeps_the_link_and_bold_and_undo_restores_the_selection() {
+    let mut h = signature_page();
+    let behind = message(&h);
+    let before = edited(&h).plain();
+    h.state_mut().services.clipboard = Some(Box::new(Copied { text: "Ada Studio", html: r#"<b>Ada</b> <a href="https://example.org/">Studio</a>"# }));
+    h.run_steps(3);
+    into_text(&mut h);
+    h.state_mut().execute("compose.select", json!({"from": 0, "to": 5})).unwrap();
+    h.event(Event::Paste("Ada Studio".into()));
+    h.run_steps(3);
+    assert!(h.state().signature_import.is_none());
+    assert!(edited(&h).plain().contains("Quinn"));
+    assert!(edited(&h).text().style_at(1).bold);
+    assert!(mailcraft_engine::mime::rich::to_html(edited(&h).text()).contains("https://example.org/"));
+    key_with(&mut h, Modifiers::COMMAND, Key::Z);
+    assert_eq!(edited(&h).plain(), before);
+    assert_eq!(message(&h), behind);
+}
+
+#[test]
+fn a_whole_signature_paste_prefers_the_table_to_its_bitmap_and_can_be_cancelled_or_reverted() {
+    let mut h = signature_page();
+    h.state_mut().services.clipboard = Some(Box::new(Copied { text: "Ada Studio", html: LAYOUT }));
+    h.run_steps(3);
+    into_text(&mut h);
+    let saved = edited(&h).plain();
+    type_in(&mut h, "Dr ");
+    let draft = edited(&h).plain();
+    key_with(&mut h, Modifiers::COMMAND, Key::A);
+    h.event(Event::PasteImage(std::sync::Arc::new(egui::ColorImage::from_rgba_unmultiplied([2, 2], &[255; 16]))));
+    h.run_steps(3);
+    assert!(h.state().signature_import.is_some());
+    assert_eq!(edited(&h).plain(), draft);
+    choose_button(&mut h, "Cancel");
+    assert!(h.state().signature_import.is_none());
+    assert_eq!(edited(&h).plain(), draft);
+    choose_button(&mut h, "Paste");
+    choose_button(&mut h, "Use signature");
+    let e = h.state().session.signature_edit.as_ref().unwrap();
+    assert_eq!(e.signature.html(), Some(LAYOUT));
+    assert!(e.dirty && e.signature.pictures().is_empty());
+    assert_eq!(h.state().session.mailbox.signature("Standard").unwrap().plain(), saved);
+    choose_button(&mut h, "Revert to saved");
+    assert_eq!(edited(&h).plain(), saved);
+    assert!(!h.state().session.signature_edit.as_ref().unwrap().dirty);
+}
+
+#[test]
+fn paste_html_on_first_setup_uses_literal_markup_even_when_the_clipboard_offers_syntax_colouring() {
+    let mut h = signature_page();
+    h.state_mut().execute("signature.remove", json!({"name":"Standard"})).unwrap();
+    h.state_mut().services.clipboard = Some(Box::new(Copied { text: LAYOUT, html: "<span>&lt;table&gt;</span>" }));
+    h.run_steps(3);
+    choose_button(&mut h, "Paste HTML");
+    assert!(h.state().session.mailbox.signatures.is_empty());
+    assert!(h.state().signature_import.is_some());
+    choose_button(&mut h, "Use signature");
+    choose_button(&mut h, "Save");
+    let mailbox = &h.state().session.mailbox;
+    let name = &mailbox.default_account().unwrap().signature;
+    assert_eq!(mailbox.signature(name).unwrap().html(), Some(LAYOUT));
+}
+
+#[test]
+fn a_delayed_html_picker_never_replaces_an_edit_made_while_it_was_open() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("signature.html");
+    std::fs::write(&path, LAYOUT).unwrap();
+    let (tx, rx) = std::sync::mpsc::channel();
+    let rx = std::cell::RefCell::new(Some(rx));
+    let mut h = signature_page();
+    h.state_mut().services.file_dialog = Some(Box::new(move |_| rx.borrow_mut().take().unwrap()));
+    h.run_steps(3);
+    choose_button(&mut h, "Import HTML…");
+    h.state_mut().execute("compose.type", json!({"text": "New words"})).unwrap();
+    let edited_while_open = edited(&h).plain();
+    tx.send(Some(vec![path.to_str().unwrap().into()])).unwrap();
+    assert!(crate::files::poll(h.state_mut()).unwrap().is_err());
+    assert!(h.state().signature_import.is_none());
+    assert_eq!(edited(&h).plain(), edited_while_open);
+}
+
+#[test]
+fn pasting_a_literal_html_table_into_an_empty_setup_needs_no_existing_signature() {
+    let mut h = signature_page();
+    h.state_mut().execute("signature.remove", json!({"name":"Standard"})).unwrap();
+    h.ctx.memory_mut(|m| m.stop_text_input());
+    h.run_steps(3);
+    h.event(Event::Paste(LAYOUT.into()));
+    h.run_steps(3);
+    assert!(h.state().signature_import.is_some());
+    assert!(h.state().session.mailbox.signatures.is_empty());
+    choose_button(&mut h, "Cancel");
+    assert!(h.state().session.mailbox.signatures.is_empty());
+}
+
+#[test]
+fn importing_an_html_file_keeps_the_previewed_copy_independent_of_the_file() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("signature.htm");
+    std::fs::write(&path, LAYOUT).unwrap();
+    let chosen = path.to_str().unwrap().to_string();
+    let mut h = signature_page();
+    h.state_mut().services.file_dialog = Some(Box::new(move |req| {
+        assert_eq!(req, crate::files::FileDialogRequest::Open { purpose: "signatureHtml".into() });
+        let (tx, rx) = std::sync::mpsc::channel();
+        tx.send(Some(vec![chosen.clone()])).unwrap();
+        rx
+    }));
+    h.run_steps(3);
+    choose_button(&mut h, "Import HTML…");
+    assert!(h.state().signature_import.is_some());
+    std::fs::write(path, "<p>This file changed.</p>").unwrap();
+    choose_button(&mut h, "Use signature");
+    choose_button(&mut h, "Save");
+    assert_eq!(h.state().session.mailbox.signature("Standard").unwrap().html(), Some(LAYOUT));
+    assert!(h.state().ui.signature_files.is_empty());
+}
+
 /// Everything the last frame painted, one shape after another.
 fn painted(h: &Window) -> Vec<Shape> {
     fn add(shape: &Shape, out: &mut Vec<Shape>) {

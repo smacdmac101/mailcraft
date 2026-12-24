@@ -31,6 +31,8 @@ pub enum FileDialogRequest {
 
 /// What to do with the path picked in a dialog.
 pub(crate) enum AfterPick {
+    /// Copy the contents once, after the owner has seen the preview. No path is saved.
+    SignatureHtml(Box<crate::signatures::import::Target>),
     SignatureFile {
         name: String,
         key: String,
@@ -68,9 +70,10 @@ pub struct PendingDialog {
 
 /// A target that was removed, renamed or restored must not receive an earlier picker's result.
 pub(crate) fn invalidate_signature(app: &mut MailApp, name: Option<&str>) {
-    if app.file_dialog.as_ref().is_some_and(|d| {
-        matches!(&d.after, AfterPick::SignatureFile { name: target, .. }
-        if name.is_none_or(|name| name.eq_ignore_ascii_case(target)))
+    if app.file_dialog.as_ref().is_some_and(|d| match &d.after {
+        AfterPick::SignatureFile { name: target, .. } => name.is_none_or(|name| name.eq_ignore_ascii_case(target)),
+        AfterPick::SignatureHtml(target) => target.matches(name),
+        _ => false,
     }) {
         app.file_dialog = None;
         // The picked file would be dropped without a word otherwise.
@@ -274,6 +277,13 @@ pub(crate) fn poll(app: &mut MailApp) -> Option<Result<Value, String>> {
         path = with_extension(path, ext);
     }
     let r = match d.after {
+        AfterPick::SignatureHtml(target) => {
+            let result = crate::signatures::import::picked(app, *target, std::path::Path::new(&path));
+            if let Err(why) = &result {
+                crate::signatures::refuse(app, why.clone());
+            }
+            result
+        }
         AfterPick::SignatureFile { name, key } => {
             let result = if crate::signature_files::key_for_name(app, &name).as_deref() != Some(key.as_str()) {
                 Err(tl!("The signature changed while the signature file picker was open.").to_string())

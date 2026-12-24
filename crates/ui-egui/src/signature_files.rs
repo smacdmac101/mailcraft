@@ -236,22 +236,77 @@ fn configure(app: &mut MailApp, id: &str, p: &Value) -> Result<Value, String> {
     Ok(json!({"name": name, "enabled": value.enabled, "path": value.path}))
 }
 
+/// Check the handle too. The file can change between the initial check and the read.
+fn read_bounded(path: &Path, limit: usize) -> Result<Vec<u8>, String> {
+    let read_error = || tl!("The signature file could not be read.").to_string();
+    let invalid = || crate::i18n::fmt(tl!("The signature file must be a regular file of at most {n} KB."), &[("n", &(limit / 1024).to_string())]);
+    let metadata = std::fs::metadata(path).map_err(|_| read_error())?;
+    if !metadata.is_file() || metadata.len() > limit as u64 {
+        return Err(invalid());
+    }
+    let file = std::fs::File::open(path).map_err(|_| read_error())?;
+    if !file.metadata().is_ok_and(|m| m.is_file() && m.len() <= limit as u64) {
+        return Err(invalid());
+    }
+    let mut bytes = Vec::new();
+    file.take((limit as u64).saturating_add(1)).read_to_end(&mut bytes).map_err(|_| read_error())?;
+    if bytes.len() > limit {
+        return Err(invalid());
+    }
+    Ok(bytes)
+}
+
+/// One-time HTML import. The link-to-file mode below has a separate, smaller cap because it
+/// re-reads its source every time the owner begins writing a message.
+pub(crate) fn import_html(path: &Path) -> Result<String, String> {
+    if !path.is_absolute() || !path.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("htm") || ext.eq_ignore_ascii_case("html")) {
+        return Err(tl!("Choose an .htm or .html signature file.").into());
+    }
+    decode_html(&read_bounded(path, MAX_HTML)?)
+}
+
+/// Outlook exports often declare Windows-1252 in a Content-Type meta tag. Look at a
+/// bounded header only, and do not guess a legacy encoding for arbitrary invalid bytes.
+fn windows_1252(bytes: &[u8]) -> bool {
+    let head = String::from_utf8_lossy(bytes.get(..8192).unwrap_or(bytes)).to_ascii_lowercase();
+    head.split("<meta").skip(1).filter_map(|tag| tag.split_once('>').map(|(attrs, _)| attrs)).any(|attrs| {
+        let Some((_, value)) = attrs.split_once("charset") else { return false };
+        let Some(value) = value.trim_start().strip_prefix('=') else { return false };
+        let label = value.trim_start().trim_start_matches(['\'', '"']).split(['\'', '"', ';', '/', ' ', '\t', '\n', '\r']).next();
+        matches!(label, Some("windows-1252" | "cp1252"))
+    })
+}
+
+fn decode_html(bytes: &[u8]) -> Result<String, String> {
+    let invalid = || tl!("Choose HTML saved as UTF-8, UTF-16 with a byte order mark, or marked Windows-1252.").to_string();
+    let source = if let Some(rest) = bytes.strip_prefix(b"\xef\xbb\xbf") {
+        std::str::from_utf8(rest).map_err(|_| invalid())?.to_string()
+    } else if bytes.starts_with(b"\xff\xfe") || bytes.starts_with(b"\xfe\xff") {
+        let (pairs, tail) = bytes.get(2..).ok_or_else(invalid)?.as_chunks::<2>();
+        if !tail.is_empty() {
+            return Err(invalid());
+        }
+        let little = bytes.starts_with(b"\xff\xfe");
+        let units = pairs.iter().copied().map(|pair| if little { u16::from_le_bytes(pair) } else { u16::from_be_bytes(pair) });
+        char::decode_utf16(units).collect::<Result<String, _>>().map_err(|_| invalid())?
+    } else if windows_1252(bytes) {
+        mailcraft_charset::decode(bytes, "windows-1252")
+    } else {
+        std::str::from_utf8(bytes).map_err(|_| invalid())?.to_string()
+    };
+    if source.contains('\0') {
+        return Err(invalid());
+    }
+    if source.len() > MAX_HTML {
+        return Err(crate::i18n::fmt(tl!("An HTML signature file is at most {n} KB."), &[("n", &(MAX_HTML / 1024).to_string())]));
+    }
+    Ok(source)
+}
+
 /// A bounded regular file, decoded using the existing signature model and HTML reader.
 pub(crate) fn load(path: &Path) -> Result<Signature, String> {
     let read = || -> Result<Signature, String> {
-        let metadata = std::fs::metadata(path).map_err(|_| tl!("The signature file could not be read.").to_string())?;
-        if !metadata.is_file() || metadata.len() > MAX_PICTURE_BYTES as u64 {
-            return Err(tl!("The signature file must be a regular file of at most 256 KB.").into());
-        }
-        let file = std::fs::File::open(path).map_err(|_| tl!("The signature file could not be read.").to_string())?;
-        if !file.metadata().is_ok_and(|m| m.is_file()) {
-            return Err(tl!("The signature file could not be read.").into());
-        }
-        let mut bytes = Vec::new();
-        file.take(MAX_PICTURE_BYTES as u64 + 1).read_to_end(&mut bytes).map_err(|_| tl!("The signature file could not be read.").to_string())?;
-        if bytes.len() > MAX_PICTURE_BYTES {
-            return Err(tl!("The signature file is too large.").into());
-        }
+        let bytes = read_bounded(path, MAX_PICTURE_BYTES)?;
         let mut signature = Signature::plain_text(tl!("File signature"), "");
         if mailcraft_model::signature::picture_mime(&bytes).is_some() {
             if crate::reading::images::decode(&bytes, 600, 600).is_none() {
@@ -264,22 +319,21 @@ pub(crate) fn load(path: &Path) -> Result<Signature, String> {
         if !matches!(extension.as_str(), "txt" | "text" | "html" | "htm") {
             return Err(tl!("Choose a text, HTML, PNG, JPEG or GIF signature file.").into());
         }
-        let text =
-            std::str::from_utf8(&bytes).map_err(|_| tl!("The signature file must contain UTF-8 text.").to_string())?.trim_start_matches('\u{feff}');
         if matches!(extension.as_str(), "htm" | "html") {
-            if text.len() > MAX_HTML {
-                return Err(tl!("An HTML signature file is at most 64 KB.").into());
-            }
+            let text = decode_html(&bytes)?;
             // As `signature.html` does: HTML with no words (a logo alone) shows its pictures' descriptions.
-            let rich = mailcraft_engine::mime::rich::from_html(text);
+            let rich = mailcraft_engine::mime::rich::from_html(&text);
             let rich = if rich.to_plain().trim().is_empty() {
-                mailcraft_model::rich::RichText::from_plain(mailcraft_html::to_text(text).trim())
+                mailcraft_model::rich::RichText::from_plain(mailcraft_html::to_text(&text).trim())
             } else {
                 rich
             };
             signature.set_body(rich).map_err(|e| e.to_string())?;
-            signature.set_html(Some(text.to_string())).map_err(|e| e.to_string())?;
+            signature.set_html(Some(text)).map_err(|e| e.to_string())?;
         } else {
+            let text = std::str::from_utf8(&bytes)
+                .map_err(|_| tl!("The signature file must contain UTF-8 text.").to_string())?
+                .trim_start_matches('\u{feff}');
             if text.chars().count() > MAX_TEXT {
                 return Err(tl!("A text signature file is at most 10,000 characters.").into());
             }

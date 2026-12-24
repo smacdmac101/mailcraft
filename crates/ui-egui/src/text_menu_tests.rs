@@ -1690,8 +1690,12 @@ fn the_menu_pastes_what_ctrl_v_pastes_whatever_is_on_the_clipboard() {
                     // space), the HTML beside it in a body; nothing for an empty text; a picture
                     // only when there is no text, into a signature or a message (#547).
                     let rich = matches!(into, Into::Body | Into::Signature);
-                    let added = usize::from(text.is_none() && picture && rich);
+                    // A formatted signature copied as HTML alongside a bitmap must
+                    // stay editable. The backend only raises PasteImage in this case.
+                    let signature_html = matches!(into, Into::Signature) && text.is_none() && picture && html.is_some();
+                    let added = usize::from(text.is_none() && picture && rich && !signature_html);
                     let want = match text {
+                        None if signature_html => format!("Bold{rest}"),
                         // (The picture stands where the selection was.)
                         None if added == 1 => format!("\u{fffc}{rest}"),
                         Some(t) if !t.is_empty() && rich && html.is_some() => format!("Bold{rest}"),

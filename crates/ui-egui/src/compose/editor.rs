@@ -1708,6 +1708,25 @@ pub(crate) fn show_doc(app: &mut MailApp, ui: &mut Ui, which: Which, min_height:
                 // clipboard comes as a picture. Nothing to paste changes nothing. What a text's
                 // menu read when its Paste was chosen stands for the clipboard (`crate::text_menu`);
                 // its Paste Text Only read no HTML, and the text comes alone.
+                Event::Paste(text) if which == Which::Signature => {
+                    // The context menu captured its own clipboard snapshot. In particular
+                    // Paste Text Only must never re-read the HTML or treat text as markup.
+                    if let Some(found) = crate::text_menu::taken_paste(&ctx, id) {
+                        let params = match found.html {
+                            Some(html) => json!({"text": text, "html": html}),
+                            None => json!({"text": text}),
+                        };
+                        ask("edit.paste", params)
+                    } else {
+                        crate::signatures::import::from_clipboard(app, Some(text));
+                        reveal = true;
+                        own(app, which, &mut st, Some("edit.paste"));
+                        if app.signature_import.is_some() {
+                            break;
+                        }
+                        None
+                    }
+                }
                 Event::Paste(text) => {
                     let (html, image) = match crate::text_menu::taken_paste(&ctx, id) {
                         Some(found) => (found.html, None),
@@ -1719,7 +1738,7 @@ pub(crate) fn show_doc(app: &mut MailApp, ui: &mut Ui, which: Which, min_height:
                             // `<img>` of its web address beside the picture itself, which would paste
                             // as a link and a caption (#1217).
                             let alone = html.as_deref().is_some_and(pictures_only) && board.is_some_and(|b| b.has_image());
-                            let image = (alone || (text.is_empty() && (which == Which::Signature || html.is_none())))
+                            let image = (alone || (text.is_empty() && html.is_none()))
                                 .then(|| board.and_then(|b| b.image().map(|png| ("picture.png".to_string(), png))))
                                 .flatten();
                             // A GIF the HTML names by its web address, beside its still frame (Windows'
@@ -1748,8 +1767,19 @@ pub(crate) fn show_doc(app: &mut MailApp, ui: &mut Ui, which: Which, min_height:
                     let command = if which == Which::Signature { "signature.picture.add" } else { "insert.picture" };
                     // The still frame of a GIF the clipboard names by its web address is replaced by
                     // the GIF itself when that has come (`crate::web_gif`), in a message.
+                    let html = app.services.clipboard.as_ref().and_then(|b| b.html());
                     if which == Which::Message {
-                        gif_html = app.services.clipboard.as_ref().and_then(|b| b.html());
+                        gif_html = html;
+                    } else if let Some(html) = html.filter(|s| !s.trim().is_empty() && !pictures_only(s)) {
+                        // Some applications offer a bitmap of a whole formatted selection.
+                        // Keep the links and layout instead of turning it into a screenshot.
+                        crate::signatures::import::paste(app, json!({"html":html}));
+                        reveal = true;
+                        own(app, which, &mut st, Some("edit.paste"));
+                        if app.signature_import.is_some() {
+                            break;
+                        }
+                        continue;
                     }
                     let [width, height] = picture.size;
                     let fits = width <= crate::MAX_PICTURE_SIDE && height <= crate::MAX_PICTURE_SIDE;
@@ -1781,6 +1811,11 @@ pub(crate) fn show_doc(app: &mut MailApp, ui: &mut Ui, which: Which, min_height:
                 let enabled = app.enabled(command);
                 if command == "signature.picture.add" {
                     crate::signatures::add_picture(app, params);
+                } else if which == Which::Signature && command == "edit.paste" {
+                    crate::signatures::import::paste(app, params);
+                    if app.signature_import.is_some() {
+                        break;
+                    }
                 } else if enabled
                     || !matches!(command, "compose.undo" | "compose.redo" | "format.bold" | "format.italic" | "format.underline" | "compose.link")
                 {
@@ -2537,7 +2572,7 @@ mod zoom_tests;
 /// The HTML is one picture and nothing else that reads (a browser's Copy Image, #1217). A table
 /// or a rule (whose words `Block::text` doesn't hold) or a second picture is more than the one
 /// picture the clipboard has beside it.
-fn pictures_only(html: &str) -> bool {
+pub(crate) fn pictures_only(html: &str) -> bool {
     use mailcraft_html::BlockKind;
     let blocks = mailcraft_html::parse_text(html);
     let pictures = blocks.iter().filter(|b| matches!(b.kind, BlockKind::Image { .. })).count();

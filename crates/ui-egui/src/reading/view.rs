@@ -111,7 +111,7 @@ impl Doc {
         let mut seen = HashSet::new();
         for picture in mailcraft_html::images(&blocks) {
             let BlockKind::Image { src, width, height, .. } = &picture.kind else { continue };
-            if mailcraft_html::is_embedded(src) {
+            if mailcraft_html::is_embedded(src) || mailcraft_model::pictures::is_tracking_image(src) {
                 continue;
             }
             doc.remote_pictures += 1;

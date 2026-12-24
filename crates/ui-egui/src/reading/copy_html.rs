@@ -11,7 +11,7 @@
 //! Only what a span says is written: its bold, italic, underline and strike-through, its colour,
 //! highlight, size and font, and its link when that is one a message may have (`http`, `https`,
 //! `mailto`, `tel`). What stands between two texts (line breaks, tabs) is written as the plain
-//! copy writes it. A picture that is shown, whole in the selection, goes as an `<img>` that carries
+//! copy writes it, with columns kept as cells. A picture that is shown, whole in the selection, goes as an `<img>` that carries
 //! its own bytes (`data:`, its own bytes checked to be a picture, at most [`MAX_HTML`] all told): a
 //! signature or a message it is pasted into keeps it (`edit.paste`, `cmd::pasted_pictures`). Nothing
 //! of a message is ever run or followed for it, and everything is escaped.
@@ -53,75 +53,88 @@ pub fn lone_picture(laid: &Laid, lo: Point, hi: Point) -> Option<std::sync::Arc<
 /// text says it all) or it is too long.
 pub fn copied_html(laid: &Laid, lo: Point, hi: Point) -> Option<String> {
     let last = laid.count().checked_sub(1)?;
-    let mut out = String::new();
-    let mut first = true;
+    let mut rows = Rows::default();
+    let mut previous = None;
+    let mut logo = None;
     let mut styled = false;
     // What was last written is a space: a space after it, in this span or the next, is a hard one.
     let mut space = false;
     for seg in lo.seg..=hi.seg.min(last) {
         let Some(item) = laid.segment(seg) else { continue };
         let Some(range) = part(lo, hi, seg, laid.len(seg)) else { continue };
-        // A picture that is shown, whole in the selection, goes as the picture it is.
-        if let ItemKind::Picture(picture) = &item.kind {
-            let mut tag = String::new();
-            if range.start == 0
-                && range.end >= 1
-                && picture_html(&mut tag, picture, item.rect.width(), out.len())
-                && out.len().saturating_add(tag.len()).saturating_add(4) <= MAX_HTML
-            {
-                if !first {
-                    out.push_str("<br>");
-                }
-                out.push_str(&tag);
-                (first, styled, space) = (false, true, false);
-            }
-            continue;
-        }
-        // A picture that is not shown, described, is copied as the words it says it shows.
-        if let ItemKind::Placeholder(stand_in) = &item.kind {
-            if stand_in.described && range.start == 0 && range.end >= 1 {
-                if !first {
-                    join_html(&mut out, stand_in.join, &mut space);
-                }
-                push_text(&mut out, &stand_in.label, &mut space);
-                first = false;
-                if out.len() > MAX_HTML {
-                    return None;
-                }
-            }
-            continue;
-        }
-        let ItemKind::Text(text) = &item.kind else { continue };
-        // Written as it will stand (after what joins it), and kept only when it has text.
-        let (mut piece, mut after) = (String::new(), space);
-        if !first {
-            join_html(&mut piece, text.join, &mut after);
-        }
-        if range.start == 0 {
-            push_text(&mut piece, &text.lead, &mut after);
-        }
-        // The spans are the text as written: a part of a number turned round to be drawn is the
-        // written characters it shows, in their order (#2909).
-        let stretches = match &text.written {
-            Some(written) => written.stretches(range),
-            None => vec![range],
+        let whole = range.start == 0 && range.end >= 1;
+        let mut join = match &item.kind {
+            ItemKind::Text(text) => text.join,
+            ItemKind::Placeholder(p) if whole && p.described => p.join,
+            ItemKind::Picture(_) if whole => Join { lines: 1, ..Join::default() },
+            _ => continue,
         };
-        let (mut any, mut look) = (false, false);
-        for stretch in stretches {
-            let (some, styled) = spans_html(&mut piece, &text.spans, stretch, &mut after);
-            (any, look) = (any || some, look || styled);
+        // A displayed picture has no plain-text join. In a table, keep a logo beside
+        // the words it actually stands beside, even when the words take several lines.
+        let picture = matches!(item.kind, ItemKind::Picture(_));
+        let beside = |rect: egui::Rect| rect.right() <= item.rect.left() && rect.top() < item.rect.bottom() && rect.bottom() > item.rect.top();
+        let mut next_logo = logo;
+        if let Some((rect, was_picture)) = previous {
+            if laid.stats.tables > 0 && (picture || was_picture) && beside(rect) {
+                join = Join { tabs: 1, ..Join::default() };
+                next_logo = was_picture.then_some(rect);
+            } else if join.lines > 0 && !logo.is_some_and(beside) {
+                next_logo = None;
+            }
+        } else {
+            join = Join::default();
         }
-        if !any {
-            continue;
+        let mut piece = String::new();
+        let mut after = space && join.tabs == 0 && join.lines == 0;
+        if join.lines == 0
+            && join.tabs == 0
+            && let Some(glue) = join.glue
+        {
+            push_text(&mut piece, &glue.to_string(), &mut after);
         }
-        styled |= look;
-        out.push_str(&piece);
-        (first, space) = (false, after);
-        if out.len() > MAX_HTML {
+        match &item.kind {
+            ItemKind::Picture(picture) => {
+                if !picture_html(&mut piece, picture, item.rect.width(), rows.len())
+                    || rows.len().saturating_add(piece.len()).saturating_add(4) > MAX_HTML
+                {
+                    continue;
+                }
+                styled = true;
+                after = false;
+            }
+            // Only the description of an unseen picture. Its source never goes on the clipboard.
+            ItemKind::Placeholder(p) => push_text(&mut piece, &p.label, &mut after),
+            ItemKind::Text(text) => {
+                if range.start == 0 {
+                    push_text(&mut piece, &text.lead, &mut after);
+                }
+                // A number turned round to be drawn is copied in its written order (#2909).
+                let stretches = match &text.written {
+                    Some(written) => written.stretches(range),
+                    None => vec![range],
+                };
+                let mut any = false;
+                for stretch in stretches {
+                    let (some, look) = spans_html(&mut piece, &text.spans, stretch, &mut after);
+                    any |= some;
+                    styled |= look;
+                }
+                if !any {
+                    continue;
+                }
+            }
+            _ => continue,
+        }
+        styled |= join.tabs > 0;
+        rows.push(join, &piece, next_logo.is_some());
+        (previous, logo, space) = (Some((item.rect, picture)), next_logo, after);
+        if rows.len() > MAX_HTML {
             return None;
         }
     }
-    (styled && !out.is_empty()).then_some(out)
+    rows.flush();
+    rows.close_table();
+    (styled && !rows.html.is_empty() && rows.html.len() <= MAX_HTML).then_some(rows.html)
 }
 
 /// A picture of the message as an `<img>` that carries its own bytes (`data:`), at the width it is
@@ -159,22 +172,66 @@ fn picture_html(out: &mut String, picture: &PictureItem, width: f32, so_far: usi
     true
 }
 
-/// What stands between two texts, as the plain copy has it.
-fn join_html(out: &mut String, join: Join, space: &mut bool) {
-    for _ in 0..join.lines {
-        out.push_str("<br>");
+/// Keep one line until we know whether it has columns. Only a join between
+/// selected items makes a cell, never a tab typed into a run of text.
+#[derive(Default)]
+struct Rows {
+    html: String,
+    line: String,
+    above: u8,
+    columns: bool,
+    table: bool,
+}
+
+impl Rows {
+    fn len(&self) -> usize {
+        self.html.len().saturating_add(self.line.len())
     }
-    for _ in 0..join.tabs {
-        out.push_str("&emsp;");
+
+    fn push(&mut self, join: Join, piece: &str, beside_logo: bool) {
+        if join.lines > 0 && !beside_logo {
+            self.flush();
+            self.above = join.lines;
+        } else {
+            for _ in 0..join.lines {
+                self.line.push_str("<br>");
+            }
+        }
+        for _ in 0..join.tabs {
+            self.line.push_str("</td><td>");
+            self.columns = true;
+        }
+        self.line.push_str(piece);
     }
-    if join.lines > 0 || join.tabs > 0 {
-        *space = false;
+
+    fn close_table(&mut self) {
+        if std::mem::take(&mut self.table) {
+            self.html.push_str("</table>");
+        }
     }
-    if join.lines == 0
-        && join.tabs == 0
-        && let Some(glue) = join.glue
-    {
-        push_text(out, &glue.to_string(), space);
+
+    fn flush(&mut self) {
+        // A table already starts and ends on a new line.
+        let breaks = self.above.saturating_sub(u8::from(self.columns || self.table));
+        if !self.columns || breaks > 0 {
+            self.close_table();
+        }
+        for _ in 0..breaks {
+            self.html.push_str("<br>");
+        }
+        if self.columns {
+            if !self.table {
+                self.html.push_str("<table border=\"0\" cellpadding=\"0\" cellspacing=\"4\">");
+                self.table = true;
+            }
+            self.html.push_str("<tr><td>");
+            self.html.push_str(&self.line);
+            self.html.push_str("</td></tr>");
+        } else {
+            self.html.push_str(&self.line);
+        }
+        self.line.clear();
+        self.columns = false;
     }
 }
 

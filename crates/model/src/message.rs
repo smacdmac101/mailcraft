@@ -376,10 +376,17 @@ pub struct Message {
     /// own message; a request in mail that comes in is never read into it, and never answered.
     #[serde(skip_serializing_if = "is_false")]
     pub read_receipt: bool,
-    /// The original Message-ID in a received display report whose Final-Recipient
-    /// matches From. A claim by that sender, never proof of a read or a request.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub displayed_message_id: Option<Box<str>>,
+    /// Personal edition. Per-recipient URLs for a tracked Graph submission. These
+    /// remain in the owner's outbox only and are never serialized into ordinary MIME.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub open_tracking: Vec<(String, String)>,
+    /// Authenticated, encrypted report, registered from the Windows submit thread.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub open_tracking_box: String,
+    /// A tracked submission may have been accepted. Unlike a hold explanation, this
+    /// must survive a move, restart and an explicit Send Again without re-submission.
+    #[serde(skip_serializing_if = "is_false")]
+    pub open_tracking_uncertain: bool,
     /// Written here with Request a Delivery Receipt on (`compose.deliveryReceipt`). A Microsoft
     /// account sets `isDeliveryReceiptRequested`, an Exchange server account sets
     /// `IsDeliveryReceiptRequested`, and an IMAP account asks with SMTP delivery status
@@ -889,11 +896,25 @@ impl Message {
         self.send_at.is_some_and(|at| at > now)
     }
 
+    /// Includes damaged or interrupted submissions. Even one missing its recipient
+    /// map must never fall back to sending an ordinary message to the entire list.
+    pub fn has_open_tracking(&self) -> bool {
+        self.open_tracking_uncertain || !self.open_tracking.is_empty() || !self.open_tracking_box.is_empty()
+    }
+
     /// It lies in `folder` of `account` from now on: the message `uid` of that folder's server
     /// mailbox (0: none yet), of which the server last said `synced`. A copy of it that was
     /// expected where it lay is no longer what it waits for ([`Message::placed`], #451). Out of the
     /// folder it was in, it is in none of Gmail's categories, which are of a Gmail Inbox (#911).
     pub fn lies_in(&mut self, folder: Id, account: Id, uid: u32, synced: Option<RemoteFlags>) {
+        // The normal move commands reject cross-account transfers of tracked jobs.
+        // Other re-homing paths (e.g. a local archive) must not inherit a send plan.
+        if account != self.account && self.has_open_tracking() {
+            self.open_tracking.clear();
+            self.open_tracking_box.clear();
+            self.blind_sent.clear();
+            self.open_tracking_uncertain = true;
+        }
         if folder != self.folder {
             self.left_gmail_inbox();
         }

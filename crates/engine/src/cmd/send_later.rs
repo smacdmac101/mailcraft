@@ -117,7 +117,11 @@ fn send_later(s: &mut Session, v: &Value) -> CmdResult {
 /// moved in and held, is not), and not handed to a server.
 pub fn waits_in_outbox(s: &Session, m: &Message) -> bool {
     let mb = &s.mailbox;
-    mb.folder(m.folder).is_some_and(|f| f.kind == FolderKind::Outbox) && !m.sending && m.held.is_empty() && !super::graph_send::from_server(m)
+    mb.folder(m.folder).is_some_and(|f| f.kind == FolderKind::Outbox)
+        && !m.sending
+        && !m.open_tracking_uncertain
+        && m.held.is_empty()
+        && !super::graph_send::from_server(m)
 }
 
 /// The queued message `id`, or why it can't be changed.
@@ -169,6 +173,9 @@ pub fn cancel_send(s: &mut Session, id: Id) -> Result<(), CmdError> {
     let m = s.mailbox.message_mut(id)?;
     // No time stays on the draft (it can be given one again), and it is dated now.
     m.draft = true;
+    // Tracking is a decision for a single submission. A later send must opt in afresh.
+    m.open_tracking.clear();
+    m.open_tracking_box.clear();
     // Written again it is an ordinary message, whose text is the emoji (#1544).
     m.reaction = false;
     // One to go Encrypted is a draft of this computer's alone: its clear text never goes up as a

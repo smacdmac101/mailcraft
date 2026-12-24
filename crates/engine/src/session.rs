@@ -911,6 +911,9 @@ pub(crate) struct SubjectEdits {
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Compose {
+    /// A per-send decision. Reopened drafts and replies always start untracked.
+    #[serde(skip)]
+    pub track_opens: bool,
     /// A local signature file could not be read; the normal signature was used instead.
     #[serde(skip)]
     pub signature_file_warning: String,
@@ -958,8 +961,8 @@ pub struct Compose {
     pub quote_away: QuoteAway,
     pub attachments: Vec<Attachment>,
     pub importance: Importance,
-    /// Request a Read Receipt: the message asks for one, to its sender (`compose.readReceipt`).
-    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    /// Legacy compose state only. Never restore or persist a request for a read receipt.
+    #[serde(skip)]
     pub read_receipt: bool,
     /// Request a Delivery Receipt: the message asks to be told when it reaches the recipient's
     /// mailbox (`compose.deliveryReceipt`). Off until the owner asks.
@@ -1634,6 +1637,8 @@ pub struct RefusedDocument {
 }
 
 pub struct Session {
+    /// Bound by the trusted desktop host only, never by a mailbox or a protocol client.
+    pub open_tracker: Option<Arc<dyn crate::tracking::Tracker>>,
     /// Trusted host settings only, never loaded from a mailbox or exposed as command parameters.
     /// Called afresh when a message chooses its account's default signature.
     pub signature_file: Option<Box<dyn Fn(&str) -> Result<Option<mailcraft_model::Signature>, String> + Send + Sync>>,
@@ -2143,6 +2148,7 @@ impl Session {
     pub fn with_clock(mailbox: Mailbox, clock: Clock) -> Self {
         let mut s = Session {
             signature_file: None,
+            open_tracker: None,
             signature_file_warning: Default::default(),
             mailbox,
             view: ViewState::default(),

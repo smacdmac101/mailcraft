@@ -94,6 +94,7 @@ const ALL: Filter = ("All files", &["*"]);
 fn filter_list(purpose: &str, macos: bool) -> Vec<Filter> {
     match purpose {
         "signatureFile" => vec![("Signature files", &["txt", "text", "htm", "html", "png", "jpg", "jpeg", "gif"])],
+        "signatureHtml" => vec![("HTML signatures", &["htm", "html"])],
         "mailbox" => vec![("MailCraft mailbox", &["mailcraft", "json"]), ALL],
         // An mbox file often has no extension (Thunderbird's `Inbox`, `Sent`), and Import reads a
         // file by what it holds, so All files comes first and is the one the dialog opens on
@@ -130,7 +131,7 @@ fn signature_home(home: Option<std::ffi::OsString>, profile: Option<std::ffi::Os
 }
 
 fn open_filters(d: rfd::AsyncFileDialog, purpose: &str) -> rfd::AsyncFileDialog {
-    let d = if purpose == "signatureFile" { signature_directory(d) } else { d };
+    let d = if matches!(purpose, "signatureFile" | "signatureHtml") { signature_directory(d) } else { d };
     filter_list(purpose, cfg!(target_os = "macos")).into_iter().fold(d, |d, (name, exts)| d.add_filter(name, exts))
 }
 

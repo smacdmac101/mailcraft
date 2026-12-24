@@ -176,9 +176,6 @@ mod keys_tests;
 #[cfg(test)]
 mod leave_compose_tests;
 pub mod mail;
-mod mail_receipts;
-#[cfg(test)]
-mod mail_receipts_tests;
 #[cfg(test)]
 mod message_summary_tests;
 #[cfg(test)]
@@ -322,7 +319,6 @@ pub fn registry() -> Registry {
     v.extend(help::specs());
     v.extend(edit::specs());
     v.extend(mail::specs());
-    v.push(mail_receipts::spec());
     v.extend(snooze::specs());
     v.extend(followup::specs());
     v.extend(gmail_move::specs());
