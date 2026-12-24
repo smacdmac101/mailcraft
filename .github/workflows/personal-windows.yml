@@ -30,7 +30,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master (no releases; pinned by hash) # zizmor: ignore[ref-version-mismatch]
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master (no releases; pinned by hash) # zizmor: ignore[ref-version-mismatch]
         with:
           toolchain: 1.98.1
           components: rustfmt, clippy
@@ -39,7 +39,7 @@ jobs:
         with:
           shared-key: personal-windows
           save-if: ${{ github.event_name == 'push' }}
-      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+      - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
         with:
           tool: cargo-nextest@0.9.150
       - name: Windows quality gates
@@ -80,6 +80,22 @@ jobs:
           New-Item -Path $official -Force | Out-Null
           Set-Item -Path $official -Value "C:\Official-Sentinel\mailcraft.exe"
           New-ItemProperty -Path $registered -Name "MailCraft" -Value "Software\MailCraft\Capabilities" -PropertyType String -Force | Out-Null
+          $protocols = 'mailto', 'webcal', 'webcals'
+          $officialUrls = 'HKLM:\SOFTWARE\MailCraft\Capabilities\URLAssociations'
+          $personalUrls = 'HKLM:\SOFTWARE\MailCraftPersonal\Capabilities\URLAssociations'
+          New-Item -Path $officialUrls -Force | Out-Null
+          foreach ($scheme in $protocols) {
+            New-ItemProperty -Path $officialUrls -Name $scheme -Value "MailCraft.Url.$scheme" -PropertyType String -Force | Out-Null
+          }
+          $mailbox = 'HKLM:\SOFTWARE\Classes\.mailcraft'
+          New-Item -Path $mailbox -Force | Out-Null
+          Set-Item -Path $mailbox -Value 'MailCraft.Mailbox'
+          function Assert-OfficialRegistration {
+            if ((Get-Item $mailbox).GetValue('') -ne 'MailCraft.Mailbox') { throw 'Mailbox default changed' }
+            foreach ($scheme in $protocols) {
+              if ((Get-Item $officialUrls).GetValue($scheme) -ne "MailCraft.Url.$scheme") { throw "Official $scheme registration changed" }
+            }
+          }
           $msi = (Get-Item dist/release/*.msi).FullName
           $p = Start-Process msiexec.exe -ArgumentList @('/i', "`"$msi`"", '/qn', '/norestart') -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "MSI install failed ($($p.ExitCode))" }
@@ -88,6 +104,15 @@ jobs:
             if (-not (Test-Path (Join-Path $dir $f))) { throw "$f missing" }
           }
           if ((Get-ItemProperty $registered)."MailCraft Personal" -ne "Software\MailCraftPersonal\Capabilities") { throw "Personal registration missing" }
+          Assert-OfficialRegistration
+          foreach ($scheme in $protocols) {
+            $id = "MailCraftPersonal.Url.$scheme"
+            if ((Get-Item $personalUrls).GetValue($scheme) -ne $id) { throw "Missing Personal $scheme registration" }
+            $cmd = (Get-Item "HKLM:\SOFTWARE\Classes\$id\shell\open\command").GetValue('')
+            if ($cmd -ne ('"{0}\mailcraft-personal.exe" "%1"' -f $dir)) { throw "Wrong Personal $scheme command" }
+          }
+          $product = (Get-Item (Join-Path $dir 'mailcraft-personal.exe')).VersionInfo
+          if ($product.ProductName -ne 'MailCraft Personal') { throw 'Wrong Windows product identity' }
           & (Join-Path $dir 'mailcraft-personal-cli.exe') --version
           if ($LASTEXITCODE -ne 0) { throw 'Installed CLI failed' }
           $p = Start-Process msiexec.exe -ArgumentList @('/x', "`"$msi`"", '/qn', '/norestart') -Wait -PassThru
@@ -96,6 +121,10 @@ jobs:
           if ((Get-Item $official).GetValue("") -ne "C:\Official-Sentinel\mailcraft.exe") { throw "Official App Paths registration changed" }
           if ((Get-ItemProperty $registered).MailCraft -ne "Software\MailCraft\Capabilities") { throw "Official registered application changed" }
           if ((Get-ItemProperty $registered -ErrorAction Stop)."MailCraft Personal") { throw "Personal registration remained after uninstall" }
+          Assert-OfficialRegistration
+          foreach ($scheme in $protocols) {
+            if (Test-Path "HKLM:\SOFTWARE\Classes\MailCraftPersonal.Url.$scheme\shell\open\command") { throw "Personal $scheme handler remained" }
+          }
       - name: Generate SHA256 checksums
         shell: pwsh
         run: |
