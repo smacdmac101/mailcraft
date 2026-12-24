@@ -3565,6 +3565,12 @@ impl MailApp {
         if let (Ok(v), "mail.viewSource" | "mail.details") = (&r, id) {
             self.show_source(v);
         }
+        // Only the owner's command shows the report. A programmatic execute gets the data alone.
+        if let (Ok(v), "mail.readReceipts") = (&r, id)
+            && let Ok(report) = reading::receipts::Report::deserialize(v)
+        {
+            self.set_dialog(Some(dialogs::Dialog::ReadReceipts(Box::new(report))));
+        }
         // Sent from a shared mailbox (#70): pressing Send is the owner asking for it to go.
         if matches!(id, "compose.send" | "compose.sendLater")
             && let Ok(v) = &r
@@ -5770,6 +5776,7 @@ impl MailApp {
                         | dialogs::Dialog::DavPassword(..)
                         | dialogs::Dialog::DavSettings(..)
                         | dialogs::Dialog::EncryptStop(_)
+                        | dialogs::Dialog::ReadReceipts(_)
                         // Senders' ids and rows, and the folders listed, are the old mailbox's.
                         | dialogs::Dialog::MoveItems(_)
                         | dialogs::Dialog::Senders(_)

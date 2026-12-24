@@ -199,6 +199,8 @@ pub enum Dialog {
     NameChoice(Box<crate::check_names::NameChoice>),
     /// View Source: a message's source as plain text ([`crate::view_source`]).
     ViewSource(Box<crate::view_source::Source>),
+    /// Read receipts from the local mailbox for one message in Sent.
+    ReadReceipts(Box<crate::reading::receipts::Report>),
     /// File › Options › Security's: importing a private key, verifying a Public key (#30;
     /// [`crate::security`]). Opened by their own window-only commands, never by `ui.dialog`.
     Security(Box<crate::security::SecurityDialog>),
@@ -388,6 +390,7 @@ impl Dialog {
             },
             Dialog::NameChoice(_) => "checkNames",
             Dialog::ViewSource(_) => "viewSource",
+            Dialog::ReadReceipts(_) => "readReceipts",
             Dialog::Security(d) => d.name(),
             Dialog::Symbol(_) => "symbol",
             Dialog::Print(_) => "print",
@@ -3112,6 +3115,20 @@ pub fn show(app: &mut MailApp, ctx: &egui::Context) {
                     }
                     if ui.add(egui::Button::new(tl!("Copy")).min_size(vec2(72.0, 26.0))).on_hover_text(tl!("Copy all of it")).clicked() {
                         ui.ctx().copy_text(lines.join("\n"));
+                    }
+                });
+            });
+            close |= !open;
+        }
+        Dialog::ReadReceipts(report) => {
+            let width = (ctx.content_rect().width() - 48.0).clamp(230.0, 500.0);
+            let open = window(ctx, tl!("Read receipts"), width, |ui| {
+                report.show(ui, &t);
+                button_row(ui, |ui| {
+                    close |= ui.add(egui::Button::new(tl!("Close")).min_size(vec2(72.0, 26.0))).clicked();
+                    if ui.add(egui::Button::new(tl!("Refresh")).min_size(vec2(72.0, 26.0))).clicked() {
+                        then = Some(vec![("mail.readReceipts".into(), json!({"id": report.id}))]);
+                        close = true;
                     }
                 });
             });

@@ -53,6 +53,9 @@ pub(crate) mod layout;
 pub(crate) mod react;
 #[cfg(test)]
 mod react_tests;
+pub(crate) mod receipts;
+#[cfg(test)]
+mod receipts_tests;
 pub(crate) mod remote;
 #[cfg(test)]
 mod scroll_keys_tests;
@@ -280,6 +283,9 @@ pub fn show_message(app: &mut MailApp, ui: &mut Ui, m: &Arc<Message>, place: Pla
     // an Encrypted message opened to: its parts are numbered as the stored message's are.)
     let stored = !app.session.is_decrypted_view(m);
     if stored {
+        if matches!(place, Place::Pane | Place::Window(_)) && app.session.can_show_read_receipts(m) {
+            receipts::bar(app, ui, m.id);
+        }
         invitation::bar(app, ui, m, place);
         // A calendar that was shared with the owner, and the way to open it (#70).
         sharing::bar(app, ui, m);

@@ -99,6 +99,9 @@ pub struct Message {
     pub importance: Importance,
     /// Written as `Disposition-Notification-To` (the sender).
     pub read_receipt: bool,
+    /// Original Message-ID reported displayed by the sender of an RFC 8098 receipt.
+    /// Untrusted incoming evidence only. Never written as an outgoing header.
+    pub displayed_message_id: Option<Box<str>>,
     /// `Keywords`.
     pub categories: Vec<String>,
     /// Written as a reaction (RFC 9078): its text, one emoji, also goes as a part marked

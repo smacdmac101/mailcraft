@@ -532,6 +532,7 @@ fn message() -> impl Strategy<Value = Message> {
             flag,
             importance,
             read_receipt: false,
+            displayed_message_id: None,
             // Not a header: a delivery receipt asked for here must not come back from the bytes.
             delivery_receipt: true,
             reaction: false,

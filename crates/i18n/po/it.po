@@ -4125,6 +4125,11 @@ msgid "Check the recipients before this message goes:"
 msgstr "Controlla i destinatari prima che questo messaggio venga inviato:"
 
 #. interface
+#: crates/ui-egui/src/reading/receipts.rs
+msgid "Check this mailbox for receipts from each recipient"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/security.rs
 #, fuzzy
 msgid "Checked with its certification authority"
@@ -5963,6 +5968,16 @@ msgstr "Ignora questo avviso per questo messaggio. Ricompare se si presenta un n
 #, fuzzy
 msgid "Display name"
 msgstr "Nome visualizzato"
+
+#. interface
+#: crates/ui-egui/src/reading/receipts.rs
+msgid "Display reported"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/reading/receipts.rs
+msgid "Display reported by {received} of {total}"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/address_book.rs crates/ui-egui/src/check_names.rs
@@ -10732,7 +10747,7 @@ msgid "Made in another program or on the web, with parts MailCraft can't show"
 msgstr "Creata in un altro programma o sul web, con parti che MailCraft non può mostrare"
 
 #. android, command label, interface, name, ribbon location
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MainActivity.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/Navigation.kt crates/engine/src/cmd/compose.rs crates/engine/src/cmd/graph_send.rs crates/engine/src/cmd/mail.rs crates/engine/src/cmd/send_later.rs crates/engine/src/cmd/view.rs crates/engine/src/session.rs crates/ui-egui/src/backstage.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/start_view.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MainActivity.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/Navigation.kt crates/engine/src/cmd/compose.rs crates/engine/src/cmd/graph_send.rs crates/engine/src/cmd/mail.rs crates/engine/src/cmd/mail_receipts.rs crates/engine/src/cmd/send_later.rs crates/engine/src/cmd/view.rs crates/engine/src/session.rs crates/ui-egui/src/backstage.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/start_view.rs
 #, fuzzy
 msgid "Mail"
 msgstr "Posta"
@@ -13329,6 +13344,11 @@ msgid "No program can write to this address."
 msgstr "Nessun programma può scrivere a questo indirizzo."
 
 #. interface
+#: crates/ui-egui/src/reading/receipts.rs
+msgid "No receipt found"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/recent_attachments.rs
 msgid "No recent files"
 msgstr "Nessun file recente"
@@ -14490,6 +14510,11 @@ msgstr "Solo su questo computer: {why}"
 #, fuzzy
 msgid "Only one part of this message was signed, and what's shown here holds more than that part: what's outside it could say anything."
 msgstr "Solo una parte di questo messaggio era firmata, e quanto è mostrato qui contiene più di quella parte: ciò che ne è fuori potrebbe dire qualsiasi cosa."
+
+#. interface
+#: crates/ui-egui/src/reading/receipts.rs
+msgid "Only receipts received or imported since this feature was added can appear here."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/auto_replies.rs
@@ -16078,6 +16103,11 @@ msgstr "Letto / non letto"
 msgid "Read Invitation"
 msgstr "Leggi invito"
 
+#. command label
+#: crates/engine/src/cmd/mail_receipts.rs
+msgid "Read Receipts"
+msgstr ""
+
 #. interface
 #: crates/ui-egui/src/signatures.rs
 #, fuzzy
@@ -16089,6 +16119,16 @@ msgstr "Riletto a ogni nuovo messaggio. Se non è disponibile, viene usata la fi
 #, fuzzy
 msgid "Read on top"
 msgstr "Letti in alto"
+
+#. interface
+#: crates/ui-egui/src/dialogs.rs
+msgid "Read receipts"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/reading/receipts.rs
+msgid "Read receipts requested"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/advanced_search.rs
@@ -16195,6 +16235,11 @@ msgstr "Pronto per il collegamento"
 #, fuzzy
 msgid "Real name"
 msgstr "Nome reale"
+
+#. interface
+#: crates/ui-egui/src/reading/receipts.rs
+msgid "Receipts are optional and can be forged. A missing receipt leaves the reading status unknown."
+msgstr ""
 
 #. name
 #: crates/ui-egui/src/forms.rs
@@ -16342,7 +16387,7 @@ msgid "Redo {what}"
 msgstr "Ripeti {what}"
 
 #. interface
-#: crates/ui-egui/src/nav.rs crates/ui-egui/src/security.rs
+#: crates/ui-egui/src/dialogs.rs crates/ui-egui/src/nav.rs crates/ui-egui/src/security.rs
 #, fuzzy
 msgid "Refresh"
 msgstr "Aggiorna"
@@ -24832,6 +24877,11 @@ msgid "This reply is too long for the mail server: shorten it and try again"
 msgstr "Questa risposta è troppo lunga per il server di posta: accorciala e riprova"
 
 #. interface
+#: crates/ui-egui/src/reading/receipts.rs
+msgid "This report is incomplete. Some recipients or receipts may be missing."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/report_problem.rs
 #, fuzzy
 msgid "This report is too long to send: shorten what you wrote, or untick Include diagnostics."
@@ -25511,6 +25561,11 @@ msgid "Unfolded"
 msgstr "Espanso"
 
 #. interface
+#: crates/ui-egui/src/reading/receipts.rs
+msgid "Unknown"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/security.rs
 #, fuzzy
 msgid "Unlock the store and try again, or let MailCraft stop keeping track of the key: it may then still be there."
@@ -25987,6 +26042,11 @@ msgstr "Visualizza tutte le proposte…"
 #, fuzzy
 msgid "View Source"
 msgstr "Visualizza origine"
+
+#. interface
+#: crates/ui-egui/src/mail_view.rs crates/ui-egui/src/reading/receipts.rs
+msgid "View read receipts"
+msgstr ""
 
 #. interface, name
 #: crates/ui-egui/src/backstage.rs crates/ui-egui/src/theme/accent.rs
@@ -28619,6 +28679,11 @@ msgid "more flags than one listing keeps"
 msgstr "più flag di quanti ne conservi un elenco"
 
 #. what a command says
+#: crates/engine/src/cmd/mail_receipts.rs
+msgid "more than one sent message has this Message-ID"
+msgstr ""
+
+#. what a command says
 #: crates/engine/src/import_pst.rs
 #, fuzzy
 msgid "more than {max} folders"
@@ -29396,6 +29461,11 @@ msgstr "selezionare prima un messaggio"
 #, fuzzy
 msgid "select a message in a list arranged in groups first"
 msgstr "seleziona prima un messaggio in un elenco disposto in gruppi"
+
+#. what a command says
+#: crates/engine/src/cmd/mail_receipts.rs
+msgid "select a sent message that requested a read receipt"
+msgstr ""
 
 #. what a command says, why a command can't run
 #: crates/engine/src/cmd/tasks.rs crates/engine/src/cmd/tasks/status.rs

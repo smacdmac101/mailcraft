@@ -98,6 +98,7 @@ pub fn take_again(mb: &mut Mailbox, id: Id, mut read: Message) {
         no_room = needs.max(1);
     }
     let keeps_header = mb.message(id).is_some_and(|m| mb.keeps_header_as_it_came(m.account));
+    let claim = mb.message(id).and_then(|m| super::mail_receipts::FetchedClaim::take(mb, m.account, &mut read));
     let Ok(m) = mb.message_mut(id) else { return };
     (m.refetch, m.refetched) = (false, true);
     let wanted = std::mem::take(&mut m.original_wanted);
@@ -140,6 +141,7 @@ pub fn take_again(mb: &mut Mailbox, id: Id, mut read: Message) {
     names(&mut m.reply_to, read.reply_to);
     m.body = read.body;
     m.hidden_text = read.hidden_text;
+    m.displayed_message_id = claim.and_then(|c| c.for_message(m));
     // The lines of its header read into it, for a rule with words in the header: from the same
     // header, for a message read before they were kept, while a rule of its account looks for
     // words in the header (#566).

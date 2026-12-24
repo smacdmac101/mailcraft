@@ -47,6 +47,15 @@ produces unsigned test files which fail the signing requirements of DASA-1.6.3 a
 DASA-2.2.1. Its SHA-256 checksums detect corruption and do not authenticate a publisher.
 See [Personal Windows](personal-windows.md) for the separate installation and update channel.
 
+**Personal read receipts.** Incoming MIME is untrusted. The bounded parser
+in `crates/mime/src/receipt.rs` accepts a display claim, never proof of identity.
+See `crates/mime/src/receipt_tests.rs` and `crates/engine/src/cmd/mail_receipts_tests.rs`
+for malformed reports, sender and account matching, and the Bcc boundary.
+`mail.readReceipts` reads local data and is denied to agents in
+`crates/engine/src/agent.rs` (CASA-3.1.2). A display claim stores only the original
+message ID alongside existing mail, under the same mailbox protection and retention
+rules (DASA-1.2.2). No tracking host or automatic reply is involved.
+
 **Components.** Each row names the ones it is about.
 
 | Name | What it is | Standard |

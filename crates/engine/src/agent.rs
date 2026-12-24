@@ -710,6 +710,8 @@ const SETTINGS: &[&str] = &[
 ];
 
 const NEVER: &[&str] = &[
+    // Only the owner sees the combined report, including any blind recipients.
+    "mail.readReceipts",
     // Pictures by plain http, where https didn't bring them: the owner's yes alone.
     "ui.downloadPicturesUnencrypted",
     // Every sign-in of the owner's Microsoft account, in every program: the owner's click alone.

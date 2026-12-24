@@ -646,6 +646,7 @@ fn update(mb: &mut Mailbox, account: Id, id: Id, folder: Id, server_folder: &str
         // What else is here of it is the version downloaded before, kept until the new one comes,
         // and no word on what it is now: no rule goes by it meanwhile, [`Message::stale`], #566.)
         (m.subject, m.to, m.cc, m.unfetched) = (there.subject.clone(), there.to.clone(), there.cc.clone(), true);
+        m.displayed_message_id = None;
         m.headers_cut = there.cut;
         // (And who it is from with what was listed of that, of a server that stores messages encrypted, or
         // neither: who is here may be from the header of the version before, #1520.)
@@ -882,6 +883,7 @@ pub fn take_fetched_as(mb: &mut Mailbox, index: &mut ServerIndex, account: Id, i
 pub(crate) fn take_mime(mb: &mut Mailbox, here: Id, account: Id, mime: &[u8], alone: bool) -> Option<bool> {
     // (Its pictures are marked below, once it is known whether it is a draft.)
     let mut read = crate::mime::parse_fetched_unmarked(mime);
+    let claim = super::mail_receipts::FetchedClaim::take(mb, account, &mut read);
     // What came brought no original (#30): the server's copy isn't protected either.
     let brought = read.original.is_some();
     // Within what the mailbox keeps of originals in all (#30), counting the one it replaces.
@@ -971,6 +973,7 @@ pub(crate) fn take_mime(mb: &mut Mailbox, here: Id, account: Id, mime: &[u8], al
     }
     m.body = read.body;
     m.hidden_text = read.hidden_text;
+    m.displayed_message_id = claim.and_then(|c| c.for_message(m));
     m.attachments = read.attachments;
     // The server's parts are back: what it says of them holds again.
     m.attachments_changed_here = None;

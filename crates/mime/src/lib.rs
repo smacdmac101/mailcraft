@@ -25,6 +25,9 @@ mod media;
 mod message;
 mod parse;
 mod protected;
+mod receipt;
+#[cfg(test)]
+mod receipt_tests;
 mod signed;
 mod signing;
 mod transfer;

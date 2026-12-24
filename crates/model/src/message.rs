@@ -376,6 +376,10 @@ pub struct Message {
     /// own message; a request in mail that comes in is never read into it, and never answered.
     #[serde(skip_serializing_if = "is_false")]
     pub read_receipt: bool,
+    /// The original Message-ID in a received display report whose Final-Recipient
+    /// matches From. A claim by that sender, never proof of a read or a request.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub displayed_message_id: Option<Box<str>>,
     /// Written here with Request a Delivery Receipt on (`compose.deliveryReceipt`). A Microsoft
     /// account sets `isDeliveryReceiptRequested`, an Exchange server account sets
     /// `IsDeliveryReceiptRequested`, and an IMAP account asks with SMTP delivery status
