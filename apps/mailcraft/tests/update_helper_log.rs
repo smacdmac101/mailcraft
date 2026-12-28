@@ -1,17 +1,25 @@
 // SPDX-FileCopyrightText: MailCraft contributors
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! The copy of the program that installs an update keeps its own log (#3045): it ends before the
-//! program's own log file would be opened, and has no window or terminal to say anything in.
+//! The Personal build uses manual updates. Even a well-formed helper request must be refused
+//! before the installer, a restart or the helper log can be reached.
 
 use std::process::Command;
 
 #[test]
-fn a_restart_that_fails_after_an_update_is_in_the_helpers_log() {
+fn personal_refuses_the_update_helper_before_it_can_touch_either_installation() {
     let tmp = tempfile::tempdir().unwrap();
     let root = tmp.path();
-    let settings = if cfg!(target_os = "macos") { root.join("Library/Application Support/MailCraft") } else { root.join("mailcraft") };
-    std::fs::create_dir_all(settings.join("logs")).unwrap();
-    std::fs::write(settings.join("logs/mailcraft.log"), "the program's own").unwrap();
+    let (official, personal) = if cfg!(target_os = "macos") {
+        (root.join("Library/Application Support/MailCraft"), root.join("Library/Application Support/MailCraft Personal"))
+    } else if cfg!(windows) {
+        (root.join("MailCraft"), root.join("MailCraft Personal"))
+    } else {
+        (root.join("mailcraft"), root.join("mailcraft-personal"))
+    };
+    for settings in [&official, &personal] {
+        std::fs::create_dir_all(settings.join("logs")).unwrap();
+        std::fs::write(settings.join("logs/mailcraft.log"), "the program's own").unwrap();
+    }
     // No such installer, and no such program to start after it.
     let status = Command::new(env!("CARGO_BIN_EXE_mailcraft"))
         .args(["--finish-update".into(), root.join("gone.msi").into_os_string()])
@@ -22,9 +30,9 @@ fn a_restart_that_fails_after_an_update_is_in_the_helpers_log() {
         .env_remove("RUST_LOG")
         .status()
         .unwrap();
-    assert_eq!(status.code(), Some(1));
-    let log = std::fs::read_to_string(settings.join("update-helper/mailcraft.log")).unwrap();
-    assert!(log.contains("the installer wasn't run"), "{log}");
-    assert!(log.contains("couldn't be started again after the update") && log.contains("OS error 2"), "{log}");
-    assert_eq!(std::fs::read_to_string(settings.join("logs/mailcraft.log")).unwrap(), "the program's own");
+    assert_eq!(status.code(), Some(2));
+    for settings in [&official, &personal] {
+        assert!(!settings.join("update-helper").exists());
+        assert_eq!(std::fs::read_to_string(settings.join("logs/mailcraft.log")).unwrap(), "the program's own");
+    }
 }

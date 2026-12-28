@@ -729,9 +729,8 @@ fn the_os_error_is_logged_as_a_number() {
     assert_eq!(os_code(&io::Error::other("x")), "none");
 }
 
-/// The `.msi` installs over an existing install into that install's folder (#3337): the update
-/// started by the program passes no folder, and neither does an owner running a newer `.msi` by
-/// hand. The folder is read from the per-machine `App Paths` value the package has always written
+/// A manual Personal upgrade keeps its own install folder (#3337), even with the official app
+/// installed alongside it. The folder is read from the per-machine Personal `App Paths` value
 /// (only an administrator can change it), by a search that runs before the folder is worked out,
 /// and an `INSTALLFOLDER` given on the command line still wins.
 #[test]
@@ -742,7 +741,7 @@ fn the_package_keeps_the_folder_of_the_install_it_replaces() {
     let search = wxs.split("<RegistrySearch").nth(1).expect("a registry search");
     let search = search.split("/>").next().unwrap_or_default();
     assert!(search.contains(r#"Root="HKLM""#), "{search}");
-    assert!(search.contains(r"Software\Microsoft\Windows\CurrentVersion\App Paths\mailcraft.exe"), "{search}");
+    assert!(search.contains(r"Software\Microsoft\Windows\CurrentVersion\App Paths\mailcraft-personal.exe"), "{search}");
     assert!(search.contains(r#"Type="file""#), "{search}");
     // (WiX 5 has no such attribute: the package wouldn't build.)
     assert!(!search.contains("Win64"), "{search}");

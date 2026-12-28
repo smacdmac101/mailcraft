@@ -41,16 +41,18 @@ fn the_start_menu_shortcut_is_the_program_itself_and_keeps_its_app_id() {
     assert!(shortcut.contains(r#"Advertise="no""#), "{shortcut}");
     assert!(shortcut.contains(r#"Target="[#MailcraftExe]""#), "{shortcut}");
     assert!(shortcut.contains(r#"Directory="ProgramMenuFolder""#), "{shortcut}");
+    assert!(shortcut.contains(r#"Name="MailCraft Personal""#), "{shortcut}");
     // An icon from the package is kept under the product code's folder as well; the program's own is used.
     assert!(!shortcut.contains("Icon"), "{shortcut}");
     // Notifications are known by this AppUserModelID (apps/mailcraft/src/alerts.rs).
     let end = wxs[at..].find("</Shortcut>").unwrap() + at;
     let inside = &wxs[at..end];
-    assert!(inside.contains(r#"Key="System.AppUserModel.ID" Value="MailCraft.MailCraft""#), "{inside}");
+    assert!(inside.contains(r#"Key="System.AppUserModel.ID" Value="MailCraftPersonal.MailCraftPersonal""#), "{inside}");
     // Its component has a per-user registry value as its key path, as a shortcut that is not
     // advertised needs (ICE43), and nothing else in it that is per machine (ICE57).
     let start = wxs[..at].rfind("<Component ").unwrap();
     let component = &wxs[start..wxs[at..].find("</Component>").unwrap() + at];
     assert!(component.contains(r#"Root="HKCU""#) && component.contains(r#"KeyPath="yes""#), "{component}");
+    assert!(component.contains(r#"Key="Software\MailCraftPersonal\Installer""#), "{component}");
     assert!(!component.contains("<File ") && !component.contains(r#"Root="HKLM""#), "{component}");
 }
