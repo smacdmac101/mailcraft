@@ -99,6 +99,7 @@ fn one_tracked_outbox_message_has_distinct_recipients_and_no_receipt_requests() 
 fn tracking_is_owner_only_and_never_restored_from_a_draft() {
     let (mut s, mock) = writing();
     assert_eq!(agent::access(TRACK), Some(agent::Access::Never));
+    assert_eq!(agent::access("ui.openTracking"), Some(agent::Access::Never));
     s.agent = Some(Vec::new());
     assert!(s.run(TRACK, &json!({"value": true})).is_err());
     s.agent = None;
@@ -207,7 +208,8 @@ fn automatic_tracking_covers_new_reply_reply_all_and_forward_and_respects_opt_ou
     assert!(!s.compose.as_ref().unwrap().track_opens);
     s.prefs.track_by_default = true;
     for command in ["mail.new", "mail.reply", "mail.replyAll", "mail.forward"] {
-        s.run(command, &json!({"id":id, "account":account})).unwrap();
+        let params = if command == "mail.new" { json!({"account":account}) } else { json!({"id":id}) };
+        s.run(command, &params).unwrap();
         assert!(s.compose.as_ref().unwrap().track_opens, "{command}");
         s.run(TRACK, &json!({"value":false})).unwrap();
         assert!(!s.compose.as_ref().unwrap().track_opens);

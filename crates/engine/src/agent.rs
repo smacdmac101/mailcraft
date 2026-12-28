@@ -714,6 +714,8 @@ const SETTINGS: &[&str] = &[
 ];
 
 const NEVER: &[&str] = &[
+    // Tracking preferences, pairing and reports are exclusively local owner actions.
+    "ui.openTracking",
     "compose.trackOpens",
     // Pictures by plain http, where https didn't bring them: the owner's yes alone.
     "ui.downloadPicturesUnencrypted",
