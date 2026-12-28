@@ -177,7 +177,10 @@ fn tracked_unknown_or_interrupted_submissions_cannot_be_retried() {
         }
         assert_eq!(s.mailbox.message(id).unwrap().held, MAY_HAVE_GONE_TRACKED);
         assert!(s.mailbox.message(id).unwrap().open_tracking_uncertain);
-        s.mailbox.message_mut(id).unwrap().held = "A different hold reason".into();
+        assert!(!s.mailbox.message(id).unwrap().held_unsent);
+        // A conflicting saved hold must not allow a potentially delivered copy back into Drafts.
+        s.mailbox.message_mut(id).unwrap().set_held("A different hold reason".into(), true);
+        assert!(s.run("mail.cancelSend", &json!({"id":id})).is_err());
         let saved = crate::io::write_mailbox(&s.mailbox).unwrap();
         s.mailbox = crate::io::read_mailbox(&saved).unwrap();
         assert!(s.run("mail.sendAgain", &json!({"id":id})).is_err());
@@ -328,7 +331,7 @@ fn each_send_the_answer_accounts_for_loses_its_mark() {
         send_done(
             &mut s.mailbox,
             account,
-            &SendDone { message, outcome, draft: None, draft_left: String::new(), blind_sent: Vec::new() },
+            &SendDone { message, outcome, draft: None, draft_left: String::new(), blind_sent: Vec::new(), filed_as: String::new() },
             lang,
             &mut said,
         );
@@ -349,6 +352,7 @@ fn a_lost_answer_says_to_look_in_sent_items() {
         draft: None,
         draft_left: String::new(),
         blind_sent: Vec::new(),
+        filed_as: String::new(),
     };
     let mut said = Vec::new();
     assert!(send_done(&mut s.mailbox, account, &done, mailcraft_i18n::Lang::default(), &mut said));
@@ -381,6 +385,7 @@ fn a_held_answer_for_the_servers_own_mail_doesnt_make_it_the_owners() {
         draft: None,
         draft_left: String::new(),
         blind_sent: Vec::new(),
+        filed_as: String::new(),
     };
     let mut said = Vec::new();
     send_done(&mut s.mailbox, account, &done, mailcraft_i18n::Lang::default(), &mut said);

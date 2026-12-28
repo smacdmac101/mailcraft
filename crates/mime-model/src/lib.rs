@@ -178,6 +178,7 @@ fn unmarked(m: mime::Message) -> Message {
         read_header,
         read_header_cut,
         headers_cut,
+        parts_cut,
         fresh_stamps,
         results_end_dropped,
         results_aside_end_dropped,
@@ -224,6 +225,7 @@ fn unmarked(m: mime::Message) -> Message {
         read_header,
         read_header_cut,
         headers_cut,
+        parts_cut,
         fresh_stamps,
         hops_kept: true,
         // (Not when a field read into the message ended a run of them: where it ended is lost.)
@@ -343,6 +345,7 @@ fn with_headers(m: &Message, headers: Vec<(String, String)>) -> mime::Message {
         read_header: m.read_header.clone(),
         read_header_cut: m.read_header_cut,
         headers_cut: m.headers_cut,
+        parts_cut: m.parts_cut,
         fresh_stamps: m.fresh_stamps,
         results_end_dropped: !m.results_ends_kept,
         results_aside_end_dropped: !m.results_asides_kept,
