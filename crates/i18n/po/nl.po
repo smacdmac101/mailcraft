@@ -14786,8 +14786,8 @@ msgstr "Deze agenda openen"
 msgid "Open this message with your keys"
 msgstr "Dit bericht openen met uw sleutels"
 
-#. interface
-#: crates/ui-egui/src/mail_view.rs crates/ui-egui/src/open_tracking.rs
+#. command label, interface
+#: crates/ui-egui/src/lib.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/open_tracking.rs
 msgid "Open tracking"
 msgstr ""
 

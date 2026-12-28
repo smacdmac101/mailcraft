@@ -15229,8 +15229,8 @@ msgstr "Otwórz ten kalendarz"
 msgid "Open this message with your keys"
 msgstr "Otwórz tę wiadomość swoimi kluczami"
 
-#. interface
-#: crates/ui-egui/src/mail_view.rs crates/ui-egui/src/open_tracking.rs
+#. command label, interface
+#: crates/ui-egui/src/lib.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/open_tracking.rs
 msgid "Open tracking"
 msgstr ""
 

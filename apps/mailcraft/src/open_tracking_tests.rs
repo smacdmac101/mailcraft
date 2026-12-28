@@ -105,6 +105,9 @@ impl SecretStore for OtherComputer {
         Ok(())
     }
     fn delete(&self, key: &str) {
+        if key == PENDING {
+            return;
+        }
         assert_eq!(key, NAME);
         *self.0.lock().unwrap() = None;
     }
