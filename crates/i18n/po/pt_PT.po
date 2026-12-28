@@ -15750,16 +15750,16 @@ msgstr "Cole ou escreva o HTML da assinatura"
 msgid "Paste takes no parameters: it puts what was copied or cut where a time is picked"
 msgstr "Colar não aceita parâmetros: coloca o que foi copiado ou recortado onde um horário é escolhido"
 
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Paste with formatting and links"
+msgstr ""
+
 #. command label
 #: crates/engine/src/cmd/format.rs
 #, fuzzy
 msgid "Pasted Look"
 msgstr "Aspeto do texto colado"
-
-#. interface
-#: crates/ui-egui/src/signatures/import.rs
-msgid "Paste with formatting and links"
-msgstr ""
 
 #. interface
 #: crates/ui-egui/src/compose.rs

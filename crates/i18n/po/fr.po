@@ -15237,16 +15237,16 @@ msgstr "Collez ou écrivez le HTML de la signature"
 msgid "Paste takes no parameters: it puts what was copied or cut where a time is picked"
 msgstr "Coller ne prend aucun paramètre : il place ce qui a été copié ou coupé à l'heure choisie"
 
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Paste with formatting and links"
+msgstr ""
+
 #. command label
 #: crates/engine/src/cmd/format.rs
 #, fuzzy
 msgid "Pasted Look"
 msgstr "Apparence du texte collé"
-
-#. interface
-#: crates/ui-egui/src/signatures/import.rs
-msgid "Paste with formatting and links"
-msgstr ""
 
 #. interface
 #: crates/ui-egui/src/compose.rs

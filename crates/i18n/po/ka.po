@@ -15751,16 +15751,16 @@ msgstr "ჩასვით ან დაწერეთ ხელმოწერ
 msgid "Paste takes no parameters: it puts what was copied or cut where a time is picked"
 msgstr "ჩასმა პარამეტრებს არ იღებს: დაკოპირებულს ან ამოჭრილს სვამს იქ, სადაც დროა არჩეული"
 
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Paste with formatting and links"
+msgstr ""
+
 #. command label
 #: crates/engine/src/cmd/format.rs
 #, fuzzy
 msgid "Pasted Look"
 msgstr "ჩასმული ტექსტის სახე"
-
-#. interface
-#: crates/ui-egui/src/signatures/import.rs
-msgid "Paste with formatting and links"
-msgstr ""
 
 #. interface
 #: crates/ui-egui/src/compose.rs

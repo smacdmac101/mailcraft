@@ -15774,16 +15774,16 @@ msgstr "Lipiți sau scrieți codul HTML al semnăturii"
 msgid "Paste takes no parameters: it puts what was copied or cut where a time is picked"
 msgstr "Lipirea nu primește parametri: pune ce s-a copiat sau decupat acolo unde este aleasă o oră"
 
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Paste with formatting and links"
+msgstr ""
+
 #. command label
 #: crates/engine/src/cmd/format.rs
 #, fuzzy
 msgid "Pasted Look"
 msgstr "Aspectul textului lipit"
-
-#. interface
-#: crates/ui-egui/src/signatures/import.rs
-msgid "Paste with formatting and links"
-msgstr ""
 
 #. interface
 #: crates/ui-egui/src/compose.rs

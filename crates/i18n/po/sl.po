@@ -15806,16 +15806,16 @@ msgstr "Prilepite ali vpišite HTML podpisa"
 msgid "Paste takes no parameters: it puts what was copied or cut where a time is picked"
 msgstr "Prilepi ne sprejme parametrov: vstavi kopirano ali izrezano tja, kjer je izbran čas"
 
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Paste with formatting and links"
+msgstr ""
+
 #. command label
 #: crates/engine/src/cmd/format.rs
 #, fuzzy
 msgid "Pasted Look"
 msgstr "Videz prilepljenega besedila"
-
-#. interface
-#: crates/ui-egui/src/signatures/import.rs
-msgid "Paste with formatting and links"
-msgstr ""
 
 #. interface
 #: crates/ui-egui/src/compose.rs

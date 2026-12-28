@@ -15719,16 +15719,16 @@ msgstr "粘贴或编写签名的 HTML"
 msgid "Paste takes no parameters: it puts what was copied or cut where a time is picked"
 msgstr "粘贴不接受参数：它将复制或剪切的内容放到选定的时间"
 
+#. interface
+#: crates/ui-egui/src/signatures/import.rs
+msgid "Paste with formatting and links"
+msgstr ""
+
 #. command label
 #: crates/engine/src/cmd/format.rs
 #, fuzzy
 msgid "Pasted Look"
 msgstr "粘贴的样式"
-
-#. interface
-#: crates/ui-egui/src/signatures/import.rs
-msgid "Paste with formatting and links"
-msgstr ""
 
 #. interface
 #: crates/ui-egui/src/compose.rs
