@@ -84,6 +84,7 @@ fn sent_with_headers(s: &mut Session) -> mailcraft_model::Id {
         subject: "Budget".into(),
         date: 1_791_000_000,
         importance: mailcraft_model::Importance::High,
+        read_receipt: true,
         body: mailcraft_model::Body { text: "The numbers.".into(), html: None },
         headers: KEPT.iter().chain(&DROPPED).map(|(name, value)| (name.to_string(), value.to_string())).collect(),
         ..Default::default()

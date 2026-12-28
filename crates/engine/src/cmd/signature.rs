@@ -43,7 +43,7 @@ pub fn specs() -> Vec<CommandSpec> {
             r#"{"name": string, "details": {"name"?, "title"?, "organisation"?, "phone"?, "mobile"?, "email"?, "website"?, "address"?: string}, "restart"?: bool (lay it out again after it was edited by hand)} — lays the signature out from the details (the logo is its first picture); after a hand edit only keeps them, unless restart"#,
         ),
         CommandSpec::new("signature.html", "HTML Signature", "File › Signatures", html).params(
-            r#"{"name"?: string (default: the open one), "html": string (the signature's own HTML, at most 64 KB; sent as written once cleaned of what runs or tracks; pictures only from their web address) | null (rich text again, of what the HTML made)} — makes it an HTML signature, or a rich one again"#,
+            r#"{"name"?: string (default: the open one), "html": string (up to 768 KiB, cleaned for sending, embedded raster logos carried as inline parts) | null (rich text again), "import"?: true (replace the open editor after preview, including existing pictures, without saving)}"#,
         ),
         CommandSpec::new("signature.open", "Edit Signature", "File › Signatures", open)
             .pure()
@@ -397,7 +397,42 @@ pub(crate) fn picture_places(text: &RichText, id: u32) -> Vec<usize> {
     places
 }
 
+/// An HTML signature's editable copy, or its pictures' descriptions when it has no words.
+pub(super) fn html_stand_in(html: &str) -> RichText {
+    let rich = mailcraft_mime_model::rich::from_html(html);
+    if mailcraft_mime_model::rich::stands_for(&rich, html) { rich } else { RichText::from_plain(mailcraft_html::to_text(html).trim()) }
+}
+
+impl Session {
+    /// Build the exact signature used for preview and acceptance. Do not read a file,
+    /// download images or change the current edit while inspecting clipboard HTML.
+    pub fn import_html_signature(name: &str, html: &str) -> Result<Signature, CmdError> {
+        if html.len() > mailcraft_model::signature::MAX_HTML {
+            return Err(fail("an HTML signature is at most 768 KB"));
+        }
+        let (visible, _) = mailcraft_mime_model::rich::html_signature_parts(html, &|n| format!("sig-{n}.html@preview.invalid"));
+        if mailcraft_html::to_text(&visible).trim().is_empty() && !visible.contains("<img ") {
+            return Err(fail("no visible signature was found in the HTML"));
+        }
+        let mut sig = Signature::plain_text(name, "");
+        sig.set_body(html_stand_in(html)).map_err(|e| fail(e.to_string()))?;
+        sig.set_html(Some(html.to_owned())).map_err(|e| fail(e.to_string()))?;
+        Ok(sig)
+    }
+}
+
 fn html(s: &mut Session, v: &Value) -> CmdResult {
+    if p::bool(v, "import") == Some(true) {
+        p::only(v, &["html", "import"])?;
+        let editor = s.signature_edit.as_mut().ok_or_else(|| fail("no signature is open"))?;
+        let sig = Session::import_html_signature(&editor.signature.name, p::req_str(v, "html")?)?;
+        // The old undo steps refer to the old pictures. Discarding this edit still
+        // restores the entire saved signature, including its pictures and layout.
+        editor.body = RichBody::new(sig.body().clone());
+        editor.signature = sig;
+        editor.dirty = true;
+        return done();
+    }
     let html = match v.get("html") {
         Some(Value::Null) => None,
         Some(Value::String(h)) => Some(h.clone()),
@@ -408,12 +443,7 @@ fn html(s: &mut Session, v: &Value) -> CmdResult {
     let sig = named(s, v)?;
     let mut changed = sig.clone();
     changed.set_html(html.clone()).map_err(|e| fail(e.to_string()))?;
-    // What a message being written shows of it: its words and look as rich text, or for HTML
-    // with no words (a logo alone) its pictures' descriptions.
-    let stand_in = html.as_deref().map(|h| {
-        let rich = mailcraft_mime_model::rich::from_html(h);
-        if rich.to_plain().trim().is_empty() { RichText::from_plain(mailcraft_html::to_text(h).trim()) } else { rich }
-    });
+    let stand_in = html.as_deref().map(html_stand_in);
     if let Some(text) = &stand_in {
         // New words let the HTML go, so it is set again (checked above, while the pictures were there).
         changed.set_body(text.clone()).map_err(|e| fail(e.to_string()))?;

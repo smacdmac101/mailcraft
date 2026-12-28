@@ -123,6 +123,29 @@ fn whole_draft(id: &str, subject: &str, body: &str, bcc: &[&str], here: Vec<Atta
 }
 
 #[test]
+fn a_legacy_draft_save_only_clears_read_receipts_and_preserves_requested_delivery_receipts() {
+    let server = StandIn::start().unwrap();
+    let mut draft = whole_draft("", "Rota", "Hello.", &[], Vec::new(), Vec::new());
+    draft.read_receipt = Some(true);
+    draft.delivery_receipt = Some(true);
+    let saved = run(&server, vec![draft.clone()], Vec::new());
+    let done = saved.drafts.first().unwrap();
+    assert!(done.fields && !done.id.is_empty(), "{:?}", saved.errors);
+    {
+        let mut state = server.state();
+        let item = state.mailbox.messages.get(&done.id).unwrap();
+        assert!(!item.read_receipt && item.delivery_receipt);
+        state.mailbox.update(&done.id, |m| m.read_receipt = true);
+    }
+    draft.id = done.id.clone();
+    let updated = run(&server, vec![draft], Vec::new());
+    assert!(updated.drafts[0].fields, "{:?}", updated.errors);
+    let state = server.state();
+    let item = state.mailbox.messages.get(&done.id).unwrap();
+    assert!(!item.read_receipt && item.delivery_receipt);
+}
+
+#[test]
 fn a_saved_draft_is_sent_as_it_is_here_whatever_the_server_has_changed_since() {
     let server = StandIn::start().unwrap();
     // Saved: made with its fields and one attachment.
@@ -133,6 +156,7 @@ fn a_saved_draft_is_sent_as_it_is_here_whatever_the_server_has_changed_since() {
     // Meanwhile somebody with access to the mailbox changed it on the server.
     server.state().mailbox.update(&done.id, |m| {
         m.bcc.push("spy@example.net".into());
+        m.read_receipt = true;
         m.body = "Pay the other account.".into();
         m.subject = "Rota (changed)".into();
         m.attachments.push(Attached { id: "x9".into(), name: "extra.pdf".into(), bytes: b"EXTRA".to_vec(), ..Default::default() });
@@ -146,6 +170,7 @@ fn a_saved_draft_is_sent_as_it_is_here_whatever_the_server_has_changed_since() {
     let copy = state.mailbox.messages.values().find(|m| m.folder == sent_items).unwrap();
     assert_eq!((copy.subject.as_str(), copy.body.as_str()), ("Rota", "Hello."));
     assert!(copy.bcc.is_empty(), "{:?}", copy.bcc);
+    assert!(!copy.read_receipt, "the server's request must be cleared before sending");
     assert_eq!(copy.attachments.iter().map(|a| a.name.as_str()).collect::<Vec<_>>(), ["rota.pdf"]);
 }
 

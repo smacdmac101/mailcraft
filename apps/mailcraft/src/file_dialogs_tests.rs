@@ -25,6 +25,13 @@ fn other_purposes_are_the_same_on_macos() {
 }
 
 #[test]
+fn imported_signatures_offer_only_html_files() {
+    for mac in [false, true] {
+        assert_eq!(filter_list("signatureHtml", mac), vec![("HTML signatures", &["htm", "html"][..])]);
+    }
+}
+
+#[test]
 fn signature_picker_uses_the_platforms_home_directory() {
     let home = Some("/home/example".into());
     let profile = Some("C:\\Users\\Example".into());

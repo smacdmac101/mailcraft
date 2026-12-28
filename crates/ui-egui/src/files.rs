@@ -31,6 +31,8 @@ pub enum FileDialogRequest {
 
 /// What to do with the path picked in a dialog.
 pub(crate) enum AfterPick {
+    /// Copy the contents once, after the owner has seen the preview. No path is saved.
+    SignatureHtml(Box<crate::signatures::import::Target>),
     SignatureFile {
         name: String,
         key: String,
@@ -68,9 +70,10 @@ pub struct PendingDialog {
 
 /// A target that was removed, renamed or restored must not receive an earlier picker's result.
 pub(crate) fn invalidate_signature(app: &mut MailApp, name: Option<&str>) {
-    if app.file_dialog.as_ref().is_some_and(|d| {
-        matches!(&d.after, AfterPick::SignatureFile { name: target, .. }
-        if name.is_none_or(|name| name.eq_ignore_ascii_case(target)))
+    if app.file_dialog.as_ref().is_some_and(|d| match &d.after {
+        AfterPick::SignatureFile { name: target, .. } => name.is_none_or(|name| name.eq_ignore_ascii_case(target)),
+        AfterPick::SignatureHtml(target) => target.matches(name),
+        _ => false,
     }) {
         app.file_dialog = None;
         // The picked file would be dropped without a word otherwise.
@@ -109,8 +112,12 @@ fn export_name(app: &MailApp, id: &str, params: &Value) -> Option<String> {
         "mail.saveAttachment" => {
             let index = params.get("index").and_then(Value::as_u64)? as usize;
             let id = params.get("id").and_then(Value::as_u64).or(s.reading())?;
-            // Only the file's own name, cleaned: a message can name its attachment anything.
-            mailcraft_engine::opening::save_name(&s.mailbox.message(id)?.attachments.get(index)?.name)
+            // Only the file's own name, cleaned: a message can name its attachment anything. A
+            // file inside an attached message (#3026) is saved under its own.
+            match mailcraft_engine::cmd::mail::attached::inner_param(params).ok()? {
+                Some(inner) => mailcraft_engine::opening::save_name(&s.attached_file(id, index, inner).ok()?.0),
+                None => mailcraft_engine::opening::save_name(&s.mailbox.message(id)?.attachments.get(index)?.name),
+            }
         }
         // A picture of the message, or the bytes the window holds of one (its name only from its bytes).
         "mail.savePicture" => mailcraft_engine::cmd::mail::save_picture::suggested_name(s, params)?,
@@ -150,16 +157,23 @@ pub(crate) fn intercept(app: &mut MailApp, id: &str, params: &Value) -> Option<R
     // Save All Attachments: into a folder the owner picks (the browser downloads each file).
     // (Of the message named, which a window of its own names whatever is selected; one with no
     // files to save says so without a folder being asked for.)
-    let has_files = || {
+    let has_files = |app: &mut MailApp| {
         let named = params.get("id").and_then(Value::as_u64).or(app.session.reading());
-        named.and_then(|m| app.session.mailbox.message(m)).is_some_and(|m| m.listed_attachments().next().is_some())
+        match params.get("index").and_then(Value::as_u64).and_then(|i| usize::try_from(i).ok()) {
+            // The files of the message attached there (#3026), as its chip's menu listed them.
+            Some(index) => named.is_some_and(|m| crate::attached_files::listing(app, m, index).is_ok_and(|files| !files.is_empty())),
+            None => named.and_then(|m| app.session.mailbox.message(m)).is_some_and(|m| m.listed_attachments().next().is_some()),
+        }
     };
-    if id == "mail.saveAllAttachments" && params.get("path").is_none() && has_files() {
+    if id == "mail.saveAllAttachments" && params.get("path").is_none() && has_files(app) {
         if app.services.download.is_some() {
             return Some(download_all(app, params.clone()));
         }
         app.services.file_dialog.as_ref()?;
-        return Some(ask(app, FileDialogRequest::Folder, AfterPick::Export { command: id.to_string(), params: params.clone() }));
+        // The files of an attached message: those of the one chosen, whatever happens to the
+        // message while the folder is asked for (#3026).
+        let params = crate::attachment_open::bind(app, params);
+        return Some(ask(app, FileDialogRequest::Folder, AfterPick::Export { command: id.to_string(), params }));
     }
     if params.get("path").is_some() || !app.enabled(id) {
         return None;
@@ -170,7 +184,10 @@ pub(crate) fn intercept(app: &mut MailApp, id: &str, params: &Value) -> Option<R
     }
     // No way to ask: let the command answer with its bytes (scripts, tests).
     app.services.file_dialog.as_ref()?;
-    Some(ask(app, FileDialogRequest::Save { name }, AfterPick::Export { command: id.to_string(), params: params.clone() }))
+    // An attachment, or a file inside an attached message: the one chosen, whatever happens to the
+    // message while where to save it is asked (#3026).
+    let params = if id == "mail.saveAttachment" { crate::attachment_open::bind(app, params) } else { params.clone() };
+    Some(ask(app, FileDialogRequest::Save { name }, AfterPick::Export { command: id.to_string(), params }))
 }
 
 /// Run an export without a path and hand its bytes to the browser.
@@ -195,7 +212,9 @@ fn download_all(app: &mut MailApp, params: Value) -> Result<Value, String> {
         save(name, &bytes)?;
         n += 1;
     }
-    app.status(tln!(n, "Downloaded {n} attachment", "Downloaded {n} attachments"));
+    let said = tln!(n, "Downloaded {n} attachment", "Downloaded {n} attachments");
+    let cut = r.get("partsCut").and_then(Value::as_bool).unwrap_or(false);
+    app.status(if cut { format!("{said} {}", tl!("The message has more parts than MailCraft reads: some files may be missing.")) } else { said });
     Ok(json!({"saved": n, "downloaded": true}))
 }
 
@@ -274,6 +293,13 @@ pub(crate) fn poll(app: &mut MailApp) -> Option<Result<Value, String>> {
         path = with_extension(path, ext);
     }
     let r = match d.after {
+        AfterPick::SignatureHtml(target) => {
+            let result = crate::signatures::import::picked(app, *target, std::path::Path::new(&path));
+            if let Err(why) = &result {
+                crate::signatures::refuse(app, why.clone());
+            }
+            result
+        }
         AfterPick::SignatureFile { name, key } => {
             let result = if crate::signature_files::key_for_name(app, &name).as_deref() != Some(key.as_str()) {
                 Err(tl!("The signature changed while the signature file picker was open.").to_string())
@@ -291,6 +317,10 @@ pub(crate) fn poll(app: &mut MailApp) -> Option<Result<Value, String>> {
         AfterPick::Export { command, mut params } => {
             if let Some(o) = params.as_object_mut() {
                 o.insert("path".into(), json!(path));
+            }
+            if let Err(why) = crate::attachment_open::still_asked(app, &mut params) {
+                app.status(why.clone());
+                return Some(Err(why));
             }
             let r = app.execute(&command, params);
             // (Report a Problem says itself where its file went and what to do with it.)
@@ -311,7 +341,14 @@ pub(crate) fn poll(app: &mut MailApp) -> Option<Result<Value, String>> {
                 }
             } else if let (Ok(v), "mail.saveAllAttachments") = (&r, command.as_str()) {
                 let n = v.get("saved").and_then(Value::as_u64).unwrap_or(0) as usize;
-                app.status(tln!(n, "Saved {n} attachment", "Saved {n} attachments"));
+                let said = tln!(n, "Saved {n} attachment", "Saved {n} attachments");
+                // What was read of a message past the reader's limits is not all of its files (#3139).
+                let cut = v.get("partsCut").and_then(Value::as_bool).unwrap_or(false);
+                app.status(if cut {
+                    format!("{said} {}", tl!("The message has more parts than MailCraft reads: some files may be missing."))
+                } else {
+                    said
+                });
             } else if let Ok(v) = &r {
                 // The file's name, never the whole path (#1401).
                 let name = file_name(&path);
@@ -684,12 +721,17 @@ pub(crate) fn from_system(app: &mut MailApp, what: &str) {
     if is_mailto_link(what) {
         return dropped_path(app, what);
     }
+    if is_calendar_link(what) {
+        return subscribe_from_link(app, what);
+    }
     let path = local_path(what);
     match Format::from_extension(&path) {
         Some(Format::Eml) => {
             // Read in a window of its own and filed nowhere (#515): the owner keeps it with Move
             // to Folder or Save As, and closing the window leaves nothing in the mailbox.
             app.ui.backstage = false;
+            // (No frame may have been drawn since a message was sent: its window is no longer one.)
+            crate::windows::let_go_of_gone(app);
             let opened = crate::opened_message::read(&path).and_then(|o| app.windows.add_file(o.message, o.bytes));
             if let Err(e) = opened {
                 app.status(e);
@@ -721,6 +763,31 @@ pub(crate) fn save_opened(app: &mut MailApp, window: u64, m: &mailcraft_model::M
 /// Whether `text` is a `mailto:` link, by its scheme.
 fn is_mailto_link(text: &str) -> bool {
     text.trim().get(..7).is_some_and(|scheme| scheme.eq_ignore_ascii_case("mailto:"))
+}
+
+/// Whether `text` is a link to a calendar on the web as a browser hands one over: `webcal://` or
+/// `webcals://`. (An `https://` address is no such link: it could be anything.)
+pub fn is_calendar_link(text: &str) -> bool {
+    text.trim().split_once("://").is_some_and(|(scheme, _)| scheme.eq_ignore_ascii_case("webcal") || scheme.eq_ignore_ascii_case("webcals"))
+}
+
+/// A `webcal://` link the system handed over: Subscribe to Internet Calendar opens with the
+/// address in it, and nothing is read or kept until the owner presses Subscribe (a link is
+/// somebody else's: it never subscribes by itself). The address is checked as text first, and
+/// only its host is said (the rest may be a secret). A dialog that is open stays: the link is
+/// left alone, and the status bar says so.
+fn subscribe_from_link(app: &mut MailApp, link: &str) {
+    let host = match mailcraft_model::subscription::check_address(link) {
+        Ok(checked) => checked.host,
+        Err(problem) => return app.status(problem.message()),
+    };
+    if app.dialog.is_some() {
+        return app.status(tl!("A calendar link was left alone: close the open dialog, then open the link again"));
+    }
+    let Some(dialog) = crate::dialogs::open_dialog(app, "subscribe", &json!({"address": link.trim()})) else { return };
+    app.ui.backstage = false;
+    app.set_dialog(Some(dialog));
+    app.status(crate::i18n::fmt(tl!("A link to the calendar at {host}: nothing is read until you press Subscribe"), &[("host", &host)]));
 }
 
 /// The next calendar or contact file the system asked MailCraft to open, asked about once

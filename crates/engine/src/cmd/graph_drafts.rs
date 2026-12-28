@@ -16,47 +16,42 @@ use crate::Session;
 
 /// The drafts of `account` that wait to go up: at most `limit` spelled out, and how many there are.
 pub fn draft_changes(s: &Session, account: Id, limit: usize) -> (Vec<DraftUp>, usize) {
-    let mb = &s.mailbox;
-    let outbox = mb.folder_of_kind(account, FolderKind::Outbox);
-    let mut waiting: Vec<&Message> = mb
-        .messages
-        .values()
-        .map(AsRef::as_ref)
-        .filter(|m| m.account == account && m.draft && !m.local_only && !to_be_encrypted(m) && Some(m.folder) != outbox)
-        .filter(|m| m.server_draft.as_ref().is_some_and(|d| d.pending))
-        .collect();
+    let mut waiting: Vec<&Message> = waiting(&s.mailbox, account).map(|(m, _)| m).collect();
     waiting.sort_by_key(|m| m.id);
     let count = waiting.len();
     // Compared and sent whole: a draft's body and files kept on disk (R6.1) are read for it, so
-    // that it neither looks changed nor goes up empty. One that can't be read waits for the next run.
+    // that it neither looks changed nor goes up empty. One that can't be read waits for the next
+    // run: what it says in place of its text never goes over what the server has.
+    // (Counted once read, so that those never take the place of one that can go.)
     let ups = waiting
         .into_iter()
+        .filter_map(|m| s.loaded_to_send(m.id).inspect_err(|e| log::warn!("draft {} waits to go up: {e}", m.id)).ok())
         .take(limit)
-        .filter_map(|m| match s.loaded_message(m.id) {
-            Ok(m) => draft_up(&m),
-            Err(e) => {
-                log::warn!("draft {} waits to go up: {e}", m.id);
-                None
-            }
-        })
+        .filter_map(|m| draft_up(&m))
         .collect();
     (ups, count)
 }
 
 /// How many drafts of `account` wait to go up (cheap: nothing is compared).
 pub fn pending(mb: &Mailbox, account: Id) -> usize {
+    waiting(mb, account).count()
+}
+
+/// The drafts of `account` that wait to go up, each with what is known of it on the server.
+pub(super) fn waiting(mb: &Mailbox, account: Id) -> impl Iterator<Item = (&Message, &ServerDraft)> {
     let outbox = mb.folder_of_kind(account, FolderKind::Outbox);
-    mb.messages
-        .values()
-        .filter(|m| {
-            m.account == account
-                && m.draft
-                && !m.local_only
-                && !to_be_encrypted(m)
-                && Some(m.folder) != outbox
-                && m.server_draft.as_ref().is_some_and(|d| d.pending)
-        })
-        .count()
+    mb.messages.values().map(AsRef::as_ref).filter(move |m| waits_to_go(m, account, outbox)).filter_map(|m| m.server_draft.as_ref().map(|d| (m, d)))
+}
+
+/// Whether `m` is a draft of `account` whose change waits to go ([`waiting`]), `outbox` being the
+/// account's Outbox.
+pub(super) fn waits_to_go(m: &Message, account: Id, outbox: Option<Id>) -> bool {
+    m.account == account
+        && m.draft
+        && !m.local_only
+        && !to_be_encrypted(m)
+        && Some(m.folder) != outbox
+        && m.server_draft.as_ref().is_some_and(|d| d.pending)
 }
 
 /// Whether `m` is to go Encrypted (asked for, or planned at Send): what a server would be given of
@@ -104,8 +99,8 @@ pub fn draft_up(m: &Message) -> Option<DraftUp> {
         // (Nothing to say of where replies go, for a draft the server never had: none is set.)
         reply_to: differs(&|was| was.reply_to == now.reply_to).then(|| m.reply_to.clone()).filter(|r| synced.is_some() || !r.is_empty()),
         importance: differs(&|was| was.importance == now.importance).then_some(m.importance),
-        // (Nor of a read receipt, for a draft the server never had that asks for none.)
-        read_receipt: differs(&|was| was.read_receipt == now.read_receipt).then_some(m.read_receipt).filter(|on| synced.is_some() || *on),
+        // Clear old requests, even when the first save may have landed without a reply.
+        read_receipt: synced.map_or(m.read_receipt || on_server || sd.saves > 1, |was| was.read_receipt).then_some(false),
         // (Nor of a delivery receipt, for a draft the server never had that asks for none.)
         // A draft saved again, still with no id and no baseline, may already exist: the create
         // that asked can have landed and the answer and the lookup both been lost. Turning the
@@ -132,7 +127,7 @@ pub fn draft_up_whole(m: &Message) -> Option<DraftUp> {
         bcc: Some(m.bcc.clone()),
         reply_to: Some(m.reply_to.clone()),
         importance: Some(m.importance),
-        read_receipt: Some(m.read_receipt),
+        read_receipt: Some(false),
         delivery_receipt: Some(m.delivery_receipt),
         attachments: Some(up.attachments.unwrap_or_else(|| AttachmentsUp { here: m.attachments.iter().map(AttachmentUp::of).collect(), synced })),
         ..up
@@ -481,8 +476,8 @@ pub fn draft_done(mb: &mut Mailbox, account: Id, done: &DraftDone, lang: mailcra
         if let Some(reply_to) = &change.reply_to {
             state.reply_to = reply_to.clone();
         }
-        if let Some(read_receipt) = change.read_receipt {
-            state.read_receipt = read_receipt;
+        if change.read_receipt.is_some() {
+            state.read_receipt = false;
         }
         if let Some(delivery_receipt) = change.delivery_receipt {
             state.delivery_receipt = delivery_receipt;
@@ -549,9 +544,12 @@ mod tests {
         let sd = first.server_draft.clone().unwrap();
         assert!(sd.pending && sd.saves == 1 && !sd.marker.is_empty());
         assert_eq!(super::pending(&s.mailbox, account), 1);
+        let before = crate::cmd::account::waiting_changes(&s, account);
+        assert_eq!(before.len(), 1);
         s.mailbox.message_mut(draft).unwrap().server = Some(ServerMessage { id: "AAkA-draft".into(), ..Default::default() });
         s.run("compose.set", &json!({"subject": "Two"})).unwrap();
         s.run("compose.saveDraft", &json!({})).unwrap();
+        assert!(!crate::cmd::account::waiting_changes(&s, account).is_subset(&before), "saved again: a change of its own");
         let again = s.mailbox.message(draft).unwrap();
         assert_eq!(again.server.as_ref().unwrap().id, "AAkA-draft");
         assert_eq!(again.message_id, first.message_id);

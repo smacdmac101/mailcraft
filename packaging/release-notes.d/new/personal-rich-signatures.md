@@ -1,0 +1,1 @@
+- In MailCraft Personal for Windows, paste a formatted signature or import an HTML file and preview it before saving. Supported tables, links and embedded pictures carry over. Linked image files may need to be added separately.

@@ -23,6 +23,18 @@ fn names(_: &str, _: u16, _: Duration, _: &Cancel) -> Vec<SocketAddr> {
 }
 
 #[test]
+fn tracked_picture_host_is_rejected_before_lookup_and_on_redirect() {
+    let original = address("https://pictures.example/logo.png").unwrap();
+    let tracked = format!("{}sample.gif", mailcraft_model::pictures::TRACKING_IMAGE_BASE);
+    let reach = Reach { lookup: &names, stand_ins: &[], dial: None };
+    for limits in [Limits::default(), secure()] {
+        assert_eq!(fetch_with_cancel(&tracked, &reach, &limits, &Cancel::new()), Err(PictureError::Address));
+        assert_eq!(scheme_allowed(&limits, &follow(&original, &tracked).unwrap()), Err(PictureError::Address));
+        assert_eq!(scheme_allowed(&limits, &original), Ok(()));
+    }
+}
+
+#[test]
 fn an_http_address_is_refused_before_anything_is_sent() {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let at = listener.local_addr().unwrap();

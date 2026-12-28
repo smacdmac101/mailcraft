@@ -334,6 +334,7 @@ impl State {
         let map = body.as_object().ok_or_else(|| bad("A message is a JSON object."))?;
         let mut written = Written::default();
         let (mut importance, mut categories, mut extended, mut headers) = (None, None, Vec::new(), Vec::new());
+        let (mut from, mut attachments) = (None, Vec::new());
         for (name, value) in map {
             if written.take(name, value)? {
                 continue;
@@ -349,6 +350,18 @@ impl State {
                 }
                 "singleValueExtendedProperties" => extended = super::changes::extended_of(value)?,
                 "internetMessageHeaders" => headers = headers_of(value)?,
+                "from" => {
+                    let address = value.pointer("/emailAddress/address").and_then(Value::as_str).ok_or_else(|| bad("A sender needs an address."))?;
+                    from = Some(address.to_string());
+                }
+                "attachments" => {
+                    for file in value.as_array().ok_or_else(|| bad("Attachments must be a list."))? {
+                        let mut part = State::attachment_of(file)?;
+                        let (n, _) = self.mailbox.new_id();
+                        part.id = format!("{n}-att");
+                        attachments.push(part);
+                    }
+                }
                 "@odata.type" => {}
                 other => {
                     return Err(refuse(400, "RequestBodyRead", format!("The property '{other}' is not one a new message is made with here.")));
@@ -362,6 +375,10 @@ impl State {
         }
         Ok(self.draft_of(|m| {
             written.apply(m);
+            if let Some(from) = from {
+                m.from = from;
+            }
+            m.attachments = attachments;
             if let Some(importance) = importance {
                 m.importance = importance;
             }

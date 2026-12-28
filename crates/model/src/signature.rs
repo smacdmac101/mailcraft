@@ -46,8 +46,9 @@ pub const MAX_WIDTH: u16 = 600;
 pub const MAX_ALT: usize = 200;
 /// Most characters of a signature's text.
 pub const MAX_TEXT: usize = 10_000;
-/// Most bytes of an HTML signature's own HTML.
-pub const MAX_HTML: usize = 64 * 1024;
+/// Room for the usual 512 KiB of logos in base64 plus the table, styles and text.
+/// This limit applies before parsing, including when reopening a saved signature.
+pub const MAX_HTML: usize = 768 * 1024;
 
 /// How a signature lays out its first picture against its text.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -412,7 +413,7 @@ impl Signature {
     }
 
     /// The words alone, as a plain-text message carries them: a picture as its description in
-    /// brackets, or nothing.
+    /// brackets (and its link's address after it), or nothing.
     pub fn plain(&self) -> String {
         self.body.to_plain_with(|id| self.picture(id).map(|p| p.alt.clone()))
     }

@@ -582,7 +582,7 @@ fn recipients(list: &[Address]) -> Value {
 /// message is hostile, and a line break would be a header of its own. A long chain keeps its root
 /// and its newest ids, as an answer's own are kept (`compose::references_of`); one that names
 /// none, when the draft answers a message, is that message.
-fn thread_properties(d: &DraftUp) -> Vec<Value> {
+pub(super) fn thread_properties(d: &DraftUp) -> Vec<Value> {
     let fit = |id: &&String| !id.is_empty() && id.len() <= MAX_MESSAGE_ID && id.bytes().all(|b| b.is_ascii_graphic() && b != b'<' && b != b'>');
     let answers = Some(&d.in_reply_to).filter(fit);
     let mut chain: Vec<&String> = d.references.iter().filter(fit).collect();
@@ -617,7 +617,7 @@ fn thread_properties(d: &DraftUp) -> Vec<Value> {
 }
 
 /// The fields a draft names, as Graph writes a message.
-fn fields(d: &DraftUp) -> Map<String, Value> {
+pub(super) fn fields(d: &DraftUp) -> Map<String, Value> {
     let mut out = Map::new();
     if let Some(subject) = &d.subject {
         out.insert("subject".into(), json!(subject.chars().filter(|c| !c.is_control()).collect::<String>()));
@@ -638,8 +638,9 @@ fn fields(d: &DraftUp) -> Map<String, Value> {
         };
         out.insert("importance".into(), json!(level));
     }
-    if let Some(read_receipt) = d.read_receipt {
-        out.insert("isReadReceiptRequested".into(), json!(read_receipt));
+    // A pending save from an older version can still carry true. Only ever clear this flag.
+    if d.read_receipt.is_some() {
+        out.insert("isReadReceiptRequested".into(), json!(false));
     }
     if let Some(delivery_receipt) = d.delivery_receipt {
         out.insert("isDeliveryReceiptRequested".into(), json!(delivery_receipt));
@@ -814,12 +815,17 @@ fn attachment_fields(a: &AttachmentUp) -> Map<String, Value> {
     out
 }
 
-/// `POST /me/messages/{id}/attachments`, the bytes in base64.
-fn add(graph: &Graph<'_>, id: &str, a: &AttachmentUp) -> Result<Added, NetError> {
+/// A file attached to a draft or submitted directly with a JSON message.
+pub(super) fn file_attachment(a: &AttachmentUp) -> Value {
     let mut body = attachment_fields(a);
     body.insert("@odata.type".into(), json!("#microsoft.graph.fileAttachment"));
     body.insert("contentBytes".into(), json!(STANDARD.encode(a.data.as_slice())));
-    let body = Value::Object(body).to_string();
+    Value::Object(body)
+}
+
+/// `POST /me/messages/{id}/attachments`, the bytes in base64.
+fn add(graph: &Graph<'_>, id: &str, a: &AttachmentUp) -> Result<Added, NetError> {
+    let body = file_attachment(a).to_string();
     let url = graph.url(&format!("{}/{id}/attachments", messages(graph)));
     let reply = match graph.call(Kind::Once, &url, "POST", &[("Content-Type", "application/json")], Some(&body), SEND_TIMEOUT, MAX_PAGE) {
         Ok(reply) => reply,

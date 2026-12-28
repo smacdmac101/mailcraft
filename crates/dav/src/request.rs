@@ -142,6 +142,15 @@ impl Stamp {
     }
 }
 
+/// The `time-range` of a query (RFC 4791 §9.9): it has a start, an end or both.
+fn time_range(start: Option<&Stamp>, end: Option<&Stamp>) -> Result<String, RequestError> {
+    if start.is_none() && end.is_none() || start.zip(end).is_some_and(|(start, end)| start.as_str() >= end.as_str()) {
+        return Err(RequestError::Invalid);
+    }
+    let said = |name: &str, at: Option<&Stamp>| at.map(|at| format!(" {name}=\"{}\"", at.as_str())).unwrap_or_default();
+    Ok(format!("<c:time-range{}{}/>", said("start", start), said("end", end)))
+}
+
 /// The account's DAV server as far as requests go: its origin and, when there is one, the
 /// credential. `Debug` shows only whether a credential is held.
 #[derive(Clone)]
@@ -158,21 +167,6 @@ impl fmt::Debug for Endpoint {
 
 fn valid_token(token: &str) -> bool {
     !token.is_empty() && token.len() <= MAX_TOKEN && !token.chars().any(char::is_control)
-}
-
-fn valid_entity_tag(tag: &str) -> bool {
-    if tag.len() > MAX_TOKEN {
-        return false;
-    }
-    let quoted = tag.strip_prefix("W/").unwrap_or(tag);
-    let bytes = quoted.as_bytes();
-    if bytes.len() < 2 || bytes.first() != Some(&b'"') || bytes.last() != Some(&b'"') {
-        return false;
-    }
-    let Some(opaque) = bytes.get(1..bytes.len() - 1) else {
-        return false;
-    };
-    opaque.iter().all(|b| matches!(*b, 0x21 | 0x23..=0x7e) || *b >= 0x80)
 }
 
 fn document(root: &str, body: &str) -> Vec<u8> {
@@ -196,11 +190,6 @@ impl Endpoint {
     /// An endpoint that sends no credential: a probe, or anything on an origin a server named.
     pub fn anonymous(origin: Origin) -> Self {
         Self { origin, auth: None }
-    }
-    /// The same endpoint without a credential.
-    #[must_use]
-    pub fn without_credential(&self) -> Self {
-        Self { origin: self.origin.clone(), auth: None }
     }
     /// The origin every request is held to.
     pub fn origin(&self) -> &Origin {
@@ -271,17 +260,18 @@ impl Endpoint {
     }
 
     /// `calendar-query` for the events that overlap `start`..`end`, asking for `getetag` only
-    /// (RFC 4791 §7.8).
-    pub fn calendar_query(&self, collection: &str, start: &Stamp, end: &Stamp) -> Result<HttpRequest, RequestError> {
-        if start.as_str() >= end.as_str() {
-            return Err(RequestError::Invalid);
-        }
+    /// (RFC 4791 §7.8). One of the two may be left out: from the first event on, or to the last.
+    pub fn calendar_query<'s>(
+        &self,
+        collection: &str,
+        start: impl Into<Option<&'s Stamp>>,
+        end: impl Into<Option<&'s Stamp>>,
+    ) -> Result<HttpRequest, RequestError> {
+        let range = time_range(start.into(), end.into())?;
         let body = document(
             "c:calendar-query",
             &format!(
-                "<d:prop><d:getetag/></d:prop><c:filter><c:comp-filter name=\"VCALENDAR\"><c:comp-filter name=\"VEVENT\"><c:time-range start=\"{}\" end=\"{}\"/></c:comp-filter></c:comp-filter></c:filter>",
-                start.as_str(),
-                end.as_str()
+                "<d:prop><d:getetag/></d:prop><c:filter><c:comp-filter name=\"VCALENDAR\"><c:comp-filter name=\"VEVENT\">{range}</c:comp-filter></c:comp-filter></c:filter>"
             ),
         );
         self.xml(Method::Report, collection, Some("1"), body)
@@ -350,7 +340,7 @@ impl Endpoint {
     /// entity-tag `etag` (`If-Match`); a wildcard or a list is refused.
     pub fn put_change(&self, kind: Kind, collection: &str, resource: &str, etag: &str, body: &str) -> Result<HttpRequest, RequestError> {
         let url = self.inside(collection, resource)?;
-        if !valid_entity_tag(etag) {
+        if !mailcraft_model::dav_down::valid_entity_tag(etag) {
             return Err(RequestError::Invalid);
         }
         self.put(kind, &url, body, ("If-Match", etag))
@@ -360,7 +350,7 @@ impl Endpoint {
     /// entity-tag `etag` (`If-Match`); a wildcard or a list is refused.
     pub fn delete(&self, collection: &str, resource: &str, etag: &str) -> Result<HttpRequest, RequestError> {
         let url = self.inside(collection, resource)?;
-        if !valid_entity_tag(etag) {
+        if !mailcraft_model::dav_down::valid_entity_tag(etag) {
             return Err(RequestError::Invalid);
         }
         self.build(Method::Delete, &url, &[("If-Match", etag)], Vec::new())

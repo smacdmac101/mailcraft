@@ -32,6 +32,41 @@ fn write(dir: &tempfile::TempDir, name: &str, bytes: &[u8]) -> std::path::PathBu
     path
 }
 
+#[test]
+fn html_import_decodes_windows_exports_from_their_bom_or_meta_charset() {
+    let dir = tempfile::tempdir().unwrap();
+    let source = "<b>André — Studio ✨</b>";
+    let text = format!("\u{feff}{source}");
+    let le: Vec<_> = text.encode_utf16().flat_map(u16::to_le_bytes).collect();
+    let be: Vec<_> = text.encode_utf16().flat_map(u16::to_be_bytes).collect();
+    for bytes in [text.as_bytes(), &le, &be] {
+        let path = write(&dir, "signature.HTM", bytes);
+        assert_eq!(import_html(&path).unwrap(), source);
+        assert!(load(&path).unwrap().plain().contains("André"));
+    }
+    let cp = b"<META http-equiv=\"Content-Type\" content=\"text/html; charset=Windows-1252\"><b>Andr\xe9 \x97 Studio</b>";
+    let path = write(&dir, "signature.html", cp);
+    assert!(import_html(&path).unwrap().contains("André — Studio"));
+}
+
+#[test]
+fn html_import_rejects_wrong_types_invalid_encodings_and_oversized_decoded_text() {
+    let dir = tempfile::tempdir().unwrap();
+    for path in [
+        write(&dir, "page.txt", b"<b>Ada</b>"),
+        write(&dir, "truncated.htm", b"\xff\xfeA"),
+        write(&dir, "surrogate.html", b"\xfe\xff\xd8\x00"),
+        write(&dir, "unmarked.html", b"Andr\xe9"),
+        write(&dir, "nul.html", b"<p>Ada\0</p>"),
+        write(&dir, "large.html", &vec![b'a'; MAX_HTML + 1]),
+        write(&dir, "expanded.html", &[b"<meta charset='cp1252'>".as_slice(), &vec![0x80; MAX_HTML / 2]].concat()),
+        dir.path().to_path_buf(),
+    ] {
+        assert!(import_html(&path).is_err(), "{path:?}");
+    }
+    assert!(import_html(Path::new("relative.html")).is_err());
+}
+
 fn compose_text(app: &mut MailApp, account: Id) -> String {
     app.execute("mail.new", json!({"account": account})).unwrap();
     app.session.compose.as_ref().unwrap().body.text().to_plain()

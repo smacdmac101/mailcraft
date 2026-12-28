@@ -64,7 +64,7 @@ pub fn sends(s: &Session, account: Id) -> Vec<SendUp> {
     waiting.sort_unstable();
     waiting
         .into_iter()
-        .filter_map(|id| match s.loaded_message(id) {
+        .filter_map(|id| match s.loaded_to_send(id) {
             Ok(m) => Some(m),
             Err(e) => {
                 log::warn!("message {id} stays in the Outbox this time: {e}");
@@ -77,6 +77,15 @@ pub fn sends(s: &Session, account: Id) -> Vec<SendUp> {
         // (Left out before the limit, so that such messages never keep the rest from going. The
         // chain is lazy: what is read from the store stops once the limit is reached.)
         .filter(|m| !super::encrypting::kept_encrypted(m))
+        .filter(|m| !m.open_tracking_uncertain)
+        // A queued opt-in must never fall back to a shared, SMTP, EWS or JMAP submission.
+        .filter(|m| {
+            !m.has_open_tracking()
+                || (s.prefs.open_tracking
+                    && m.blind_sent.is_empty()
+                    && !by_smtp
+                    && mb.account(account).is_some_and(|a| a.kind == mailcraft_model::AccountKind::Microsoft && !a.is_shared()))
+        })
         .take(MAX_SENDS)
         .filter_map(|m| {
             let decided = super::signing::decided(mb, m.as_ref().clone(), now);
@@ -94,7 +103,9 @@ pub fn sends(s: &Session, account: Id) -> Vec<SendUp> {
             // forward made on the server) is taken away once the message has gone, as a signed
             // one's is. Nothing of the draft goes to Graph to be sent.
             // (One whose id never came back from the server is found there by its marker.)
-            Some(draft) if by_smtp => {
+            // Tracked submissions also need the whole original. The server draft never gets
+            // a tracking image, and goes away only once the message was accepted.
+            Some(draft) if by_smtp || m.has_open_tracking() => {
                 let discard_marker = if draft.id.is_empty() { draft.marker } else { String::new() };
                 SendUp { message: m.id, draft: None, mime: Some(Box::new(m.clone())), discard: draft.id, discard_marker }
             }
@@ -152,6 +163,63 @@ pub fn date_undated(mb: &mut Mailbox, account: Id, now: i64) -> bool {
     !undated.is_empty()
 }
 
+/// What a message of an Outbox is held with while its text, a file, or the bytes it is kept as
+/// can't be read here.
+pub const UNREADABLE_HELD: &str = "Its text or an attachment can't be read on this computer, so it isn't sent. It goes once it can be read again";
+
+/// What such a message is held with in a copy of the mailbox ([`Session::loaded_for_copy`]), where
+/// nothing brings the rest of it back.
+pub const UNREADABLE_COPY_HELD: &str = "Its text or an attachment couldn't be read when this copy of the mailbox was made, so it isn't sent";
+
+/// A run of `account` begins: hold what of its Outbox is never sent as it is, with why
+/// ([`hold_kept_encrypted`], [`hold_unreadable`]). What to tell the owner, when something is newly held.
+pub fn hold_what_cannot_go(s: &mut Session, account: Id) -> Option<&'static str> {
+    let mut kept = hold_kept_encrypted(s, account);
+    let (unreadable, back) = hold_unreadable(s, account);
+    // (What can be read again was passed over while it was held: it is looked at as the rest was.)
+    if back {
+        kept |= hold_kept_encrypted(s, account);
+    }
+    kept.then_some(KEPT_ENCRYPTED_HELD).or(unreadable.then_some(UNREADABLE_HELD))
+}
+
+/// Hold every message of `account`'s Outbox whose text, files or bytes can't be read here
+/// ([`Session::loaded_to_send`]): it is never sent without them, and the owner is told why it
+/// stays. One held so that can be read again (its file is back) waits to go as it did. Not one
+/// handed to a server already, whose answer decides ([`hold_unanswered`]). Whether one was held, and
+/// whether one can be read again.
+fn hold_unreadable(s: &mut Session, account: Id) -> (bool, bool) {
+    let Some(outbox) = s.mailbox.folder_of_kind(account, FolderKind::Outbox) else { return (false, false) };
+    let now = s.now();
+    let here = |m: &mailcraft_model::Message| m.is_loaded() && !m.kept.as_deref().is_some_and(|k| k.failed) && !crate::says_unavailable(m);
+    let looked: Vec<(Id, bool)> = s
+        .mailbox
+        .messages_in(outbox)
+        .filter(|m| !m.sending && !from_server(m) && !m.only_a_part_here())
+        .filter(|m| m.held == UNREADABLE_HELD || (m.held.is_empty() && !m.waits_until(now) && !here(m)))
+        .map(|m| (m.id, m.held.is_empty()))
+        .collect();
+    let (mut newly, mut back) = (false, false);
+    for (id, goes) in looked {
+        let readable = s.loaded_to_send(id).is_ok();
+        // (Before the first run too, when nothing holds it: what is kept of it once it is sent is
+        // the message here.)
+        if readable {
+            s.text_is_back(id);
+        }
+        if goes == readable {
+            continue;
+        }
+        if let Ok(m) = s.mailbox.message_mut(id) {
+            m.held = if readable { String::new() } else { UNREADABLE_HELD.to_string() };
+            s.dirty = true;
+            newly |= !readable;
+            back |= readable;
+        }
+    }
+    (newly, back)
+}
+
 /// What a message kept as Encrypted bytes that was put in an Outbox is held with (#30 part 7).
 pub const KEPT_ENCRYPTED_HELD: &str = "Kept Encrypted, so it isn't sent: it can't be sent from here until MailCraft can decrypt";
 
@@ -177,7 +245,7 @@ pub fn hold_kept_encrypted(s: &mut Session, account: Id) -> bool {
             && s.loaded_message(id).is_ok_and(|m| super::encrypting::kept_encrypted(&m))
             && let Ok(m) = s.mailbox.message_mut(id)
         {
-            m.held = KEPT_ENCRYPTED_HELD.to_string();
+            m.set_held(KEPT_ENCRYPTED_HELD.to_string(), false);
             changed = true;
             continue;
         }
@@ -208,13 +276,22 @@ pub fn note_sends(s: &mut Session, sends: &[SendUp]) {
         let clear = send.mime.as_ref().is_some_and(|m| m.sign_with.is_none() && m.encrypt_with.is_none() && m.encrypt != Some(true));
         // (Not one a run already carries: its answer is taken in by what that run was sent with,
         // whatever a later request, which the window may yet drop, would decide.)
-        if s.mailbox.message(send.message).is_some_and(|m| !m.sending && m.sent_clear != clear)
+        if s.mailbox.message(send.message).is_some_and(|m| !m.sending && (m.sent_clear != clear || m.sent_kept))
             && let Ok(m) = s.mailbox.message_mut(send.message)
         {
-            m.sent_clear = clear;
+            (m.sent_clear, m.sent_kept, m.sent_kept_by) = (clear, false, None);
             s.dirty = true;
         }
     }
+}
+
+/// The Message-ID a server said it gave a message it took ([`SendDone::filed_as`]), when it is
+/// plainly one: at most 998 bytes of visible ASCII, `local@domain`, no angle brackets. A host's
+/// word, so held to that here too.
+fn filed_as(said: &str) -> Option<&str> {
+    let (local, domain) = said.split_once('@')?;
+    let plain = said.len() <= 998 && said.bytes().all(|b| b.is_ascii_graphic() && !matches!(b, b'<' | b'>'));
+    (plain && !local.is_empty() && !domain.is_empty() && !domain.contains('@')).then_some(said)
 }
 
 /// How many messages of `account` wait in its Outbox to be sent (held ones aren't).
@@ -237,6 +314,16 @@ pub fn send_done(mb: &mut Mailbox, account: Id, done: &SendDone, lang: mailcraft
     changed
 }
 
+/// Whether `message` is kept here as what was sent already, by an earlier answer: the same answer
+/// again changes nothing (a program that drives MailCraft may give it twice). Without this, one
+/// whose server's copy was listed meanwhile would be forgotten here, or that copy deleted (#2964
+/// review). Said by the message ([`mailcraft_model::Message::sent_kept`]), not by the folder it is
+/// in: its owner may have filed it elsewhere since (the Outbox included, until a run is to send it
+/// again: [`note_sends`]), or put it in Sent Items while it was being sent.
+fn taken_as_sent(mb: &Mailbox, account: Id, message: Id) -> bool {
+    mb.message(message).is_some_and(|m| m.kept_as_sent_by(account) && !m.sending)
+}
+
 /// [`send_done`] at `now`: a message's follow-up reminder set as "after so many days" counts them
 /// from the moment it went (#948), and one whose copy the server files in Sent Items waits for it.
 pub fn send_done_at(
@@ -248,6 +335,9 @@ pub fn send_done_at(
     notices: &mut Vec<String>,
     now: Option<i64>,
 ) -> bool {
+    if done.outcome == SendOutcome::Sent && taken_as_sent(mb, account, done.message) {
+        return false;
+    }
     let mut changed = false;
     // Whether the owner queued it here, as it stood before the answer: `draft_done` may take away
     // the pending change that alone says so of a draft begun elsewhere without a marker (#738).
@@ -277,8 +367,8 @@ pub fn send_done_at(
         sd.marker = super::graph_drafts::marker(&tag, done.message, u64::from(sd.saves));
         changed = true;
     }
-    // The Bcc recipients whose message went, told before anything is made of the outcome: a message
-    // that wasn't sent for all of them is retried for the rest alone (N1, N4).
+    // Individual acceptances (Encrypted Bcc or tracked submissions), before the overall outcome:
+    // a message that wasn't sent for all of them is retried for the rest alone (N1, N4).
     if !done.blind_sent.is_empty() {
         changed |= note_blind_sent(mb, account, done.message, &done.blind_sent);
     }
@@ -317,6 +407,10 @@ pub fn send_done_at(
             // takeaway goes up with the next run as any other delete, and the send is never made
             // again (E8).
             if !done.draft_left.is_empty() {
+                // Kept by its Message-ID too: a marker is not the id a listing has, and a refused
+                // delete leaves nothing in the queue (#2634).
+                let message_id = mb.message(done.message).map(|m| m.message_id.clone()).unwrap_or_default();
+                mb.note_sent_draft_left(account, &message_id, &done.draft_left);
                 let queued = Queued::DeleteMessage { account, id: done.draft_left.clone(), kept: None };
                 if !mb.queued.contains(&queued) {
                     mb.queued.push(queued);
@@ -353,7 +447,8 @@ pub fn send_done_at(
             if let Some(sent_items) = sent_as_draft(mb, account, done)
                 && let Ok(m) = mb.message_mut(done.message)
             {
-                (m.folder, m.draft, m.server_draft, m.held, m.sending) = (sent_items, false, None, String::new(), false);
+                (m.folder, m.draft, m.server_draft, m.sending) = (sent_items, false, None, false);
+                m.clear_held();
                 m.sent_here = true;
                 return true;
             }
@@ -363,20 +458,35 @@ pub fn send_done_at(
             // kept here, in Sent Items, as what was sent (read, no draft, waiting for no server), and
             // the server's copy, when it is listed, is taken for it by its Message-ID instead of
             // being a second one (`graph_down::take_page`). Should the server file no copy at all,
-            // the owner still has what was sent.
+            // the owner still has what was sent. A personal Microsoft account's message sent over
+            // SMTP is the same (#2952), under the Message-ID Outlook.com gave it as it took it
+            // (`filed_as`): its server writes one of its own in place of this program's, and files
+            // its copy in Sent Items under that, a while after the run read Sent Items. One whose
+            // server said none is forgotten, as before: its copy could never be taken for it.
             // (Only one the run was handed to send neither Encrypted nor Signed, as decided when it
             // was asked for (`sent_clear`, `note_sends`), whatever the account's settings are now:
             // what is kept here is its clear text, and the server's copy that is matched to it
             // would be the protected one. Any other, or one not known, is forgotten, as it was
-            // before, and the server's copy comes down as the message sent.)
-            if kind == Some(mailcraft_model::AccountKind::Exchange)
-                && mb.message(done.message).is_some_and(|m| m.sent_clear)
+            // before, and the server's copy comes down as the message sent. So is one with no
+            // Message-ID, an imported message sent from the Outbox, say: its copy, filed under an
+            // id of the server's, would never be taken for it, and would come down beside it,
+            // #2952 review.)
+            let by_smtp = mb.account(account).is_some_and(sends_by_smtp);
+            let filed_as = by_smtp.then(|| filed_as(&done.filed_as)).flatten();
+            let named = |m: &mailcraft_model::Message| if by_smtp { filed_as.is_some() } else { !m.message_id.is_empty() };
+            if (kind == Some(mailcraft_model::AccountKind::Exchange) || by_smtp)
+                && mb.message(done.message).is_some_and(|m| m.sent_clear && named(m))
                 && let Some(sent_items) = mb.folder_of_kind(account, FolderKind::Sent)
                 && let Ok(m) = mb.message_mut(done.message)
             {
                 m.lies_in(sent_items, account, 0, None);
-                (m.draft, m.server_draft, m.server, m.held, m.sending, m.read) = (false, None, None, String::new(), false, true);
-                m.sent_here = true;
+                (m.draft, m.server_draft, m.server, m.sending, m.read) = (false, None, None, false, true);
+                m.clear_held();
+                (m.sent_here, m.sent_kept, m.sent_kept_by) = (true, true, Some(account));
+                if let Some(id) = filed_as {
+                    // The name the server knows it by, which a reply to it will carry.
+                    m.message_id = id.to_string();
+                }
                 return true;
             }
             // The server's copy comes down as a message of its own: it takes the reminder.
@@ -385,12 +495,25 @@ pub fn send_done_at(
         }
         // Exchange won't let the owner send as the shared mailbox nor on its behalf (#70): said
         // with its address where the message is read, and never sent from another.
+        SendOutcome::Held { lost, why } if m.has_open_tracking() => {
+            let held =
+                if *lost { MAY_HAVE_GONE_TRACKED.to_string() } else { format!("Tracked message held. {why}. Check the Outbox before trying again.") };
+            said.push(held.clone());
+            if let Ok(m) = mb.message_mut(done.message) {
+                m.open_tracking_uncertain |= *lost;
+                m.set_held(held, false);
+            }
+            true
+        }
         SendOutcome::Held { lost: false, why } if why == SEND_AS_DENIED => {
             let address = mb.account(account).map(|a| a.email.trim().to_string()).unwrap_or_default();
             said.push(couldnt(why));
             if let Ok(m) = mb.message_mut(done.message) {
-                m.held = format!(
-                    "It wasn't sent: you don't have permission to send as {address}. Nothing was sent from another address. Your organisation's administrator gives Send As or Send on Behalf permission; then send it again."
+                m.set_held(
+                    format!(
+                        "It wasn't sent: you don't have permission to send as {address}. Nothing was sent from another address. Your organisation's administrator gives Send As or Send on Behalf permission; then send it again."
+                    ),
+                    false,
                 );
             }
             true
@@ -429,7 +552,7 @@ pub fn send_done_at(
                 couldnt(why)
             });
             if let Ok(m) = mb.message_mut(done.message) {
-                m.held = held;
+                m.set_held(held, false);
             }
             true
         }
@@ -485,7 +608,11 @@ pub const MAY_HAVE_GONE_BLIND: &str = "It may have been sent: it was handed to t
 /// What a message held for having been handed to a server without an answer coming back says.
 pub const MAY_HAVE_GONE: &str = "It may have been sent: it was handed to the server, and the answer never came back (another mailbox was opened, or MailCraft stopped). Look in Sent Items before you send it again.";
 
-/// The Bcc recipients of an Encrypted message of `account` whose message of their own went (#30
+/// A tracked send can have succeeded without a Sent item. A lost answer must never cause
+/// that recipient to get the message again, even if the owner presses Send Again.
+const MAY_HAVE_GONE_TRACKED: &str = "Microsoft may have accepted one or more tracked copies. Send Again is blocked to prevent duplicates. Check with recipients before composing another message.";
+
+/// Individual recipients of a tracked message or an Encrypted message's Bcc list whose copy went (#30
 /// part 7), whatever became of the rest: a send again gives them nothing more, and the message
 /// everybody else gets leaves them out. Wherever the message is now: one moved out of the Outbox
 /// while it was being sent, and back later, still gives them nothing more (CodeRabbit on #1116).
@@ -500,6 +627,7 @@ pub fn note_blind_sent(mb: &mut Mailbox, account: Id, id: Id, addresses: &[Strin
         let address = address.trim().to_lowercase();
         if !address.is_empty()
             && address.len() <= mailcraft_model::MAX_ADDRESS
+            && (m.open_tracking.is_empty() || m.open_tracking.iter().any(|(to, _)| to == &address))
             && !m.blind_sent.contains(&address)
             && m.blind_sent.len() < mailcraft_model::encrypting::MAX_BLIND
         {
@@ -560,14 +688,23 @@ pub fn hold_unanswered(mb: &mut Mailbox, account: Id, lang: mailcraft_i18n::Lang
         if !m.held.is_empty() || Some(m.folder) != outbox {
             continue;
         }
-        m.held = if jmap {
-            MAY_HAVE_GONE_JMAP
-        } else if blind {
-            MAY_HAVE_GONE_BLIND
-        } else {
-            MAY_HAVE_GONE
+        if m.has_open_tracking() {
+            m.open_tracking_uncertain = true;
+            m.set_held(MAY_HAVE_GONE_TRACKED.to_string(), false);
+            said.push(m.held.clone());
+            continue;
         }
-        .to_string();
+        m.set_held(
+            if jmap {
+                MAY_HAVE_GONE_JMAP
+            } else if blind {
+                MAY_HAVE_GONE_BLIND
+            } else {
+                MAY_HAVE_GONE
+            }
+            .to_string(),
+            false,
+        );
         let subject: String = m.subject.chars().filter(|c| !c.is_control()).take(60).collect();
         let subject = if subject.trim().is_empty() { lang.t("(no subject)").to_string() } else { subject };
         let line = if jmap {
@@ -601,13 +738,22 @@ pub fn hold_lost(mb: &mut Mailbox, account: Id, ids: &[Id], server: &str, lang: 
         if !m.held.is_empty() {
             continue;
         }
-        m.held = if blind {
-            format!(
-                "It may have been sent: the answer from {server} was lost. Copies for Bcc recipients aren't kept in Sent Items; check with them before you send it again."
-            )
-        } else {
-            format!("It may have been sent: the answer from {server} was lost. Look in Sent Items before you send it again.")
-        };
+        if m.has_open_tracking() {
+            m.open_tracking_uncertain = true;
+            m.set_held(MAY_HAVE_GONE_TRACKED.to_string(), false);
+            said.push(m.held.clone());
+            continue;
+        }
+        m.set_held(
+            if blind {
+                format!(
+                    "It may have been sent: the answer from {server} was lost. Copies for Bcc recipients aren't kept in Sent Items; check with them before you send it again."
+                )
+            } else {
+                format!("It may have been sent: the answer from {server} was lost. Look in Sent Items before you send it again.")
+            },
+            false,
+        );
         let subject: String = m.subject.chars().filter(|c| !c.is_control()).take(60).collect();
         let subject = if subject.trim().is_empty() { lang.t("(no subject)").to_string() } else { subject };
         let line = if blind {
@@ -620,14 +766,19 @@ pub fn hold_lost(mb: &mut Mailbox, account: Id, ids: &[Id], server: &str, lang: 
     changed
 }
 
-/// Hold each of `refused`, a message of `account`'s Outbox its outgoing server refused for good
-/// and why (#2347): as one a Microsoft account's server refused is, it stays in the Outbox and
-/// isn't sent again until the owner says so (Send Again), so that the refusal is said once. The
-/// run told the owner already. Whether anything changed.
-pub fn hold_refused(mb: &mut Mailbox, account: Id, refused: &[(Id, String)]) -> bool {
+/// Hold each of `held`, a message of `account`'s Outbox its outgoing server refused for good,
+/// or one that can't go as it is (#1686), and why (#2347): as one a Microsoft account's server
+/// refused is, it stays in the Outbox and isn't sent again until the owner says so (Send Again),
+/// so that the refusal is said once. The run told the owner already. Whether anything changed.
+/// `unsent` holds for the second case only: it records that nothing went
+/// ([`mailcraft_model::Message::held_unsent`]) so Open Draft and Cancel Send can take the message
+/// back to be corrected, but only when no Bcc copy has gone (an Encrypted message part-sent by an
+/// older version keeps its held reason yet is never made takeable, the safe side). A 5xx refusal
+/// passes `unsent` false and so is never takeable.
+pub fn hold_in_outbox(mb: &mut Mailbox, account: Id, held: &[(Id, String)], unsent: bool) -> bool {
     let outbox = mb.folder_of_kind(account, FolderKind::Outbox);
     let mut changed = false;
-    for (id, why) in refused {
+    for (id, why) in held {
         let Ok(m) = mb.message_mut(*id) else { continue };
         if m.account != account || Some(m.folder) != outbox {
             continue;
@@ -635,8 +786,9 @@ pub fn hold_refused(mb: &mut Mailbox, account: Id, refused: &[(Id, String)]) -> 
         m.sending = false;
         changed = true;
         if m.held.is_empty() {
+            let went = !m.blind_sent.is_empty();
             let why: String = why.chars().filter(|c| !c.is_control()).take(300).collect();
-            m.held = refused_held(&why, !m.blind_sent.is_empty());
+            m.set_held(refused_held(&why, went), unsent && !went);
         }
     }
     changed
@@ -675,7 +827,7 @@ fn hold_sends(s: &mut Session, v: &Value) -> CmdResult {
     let account = p::id(v, "account").ok_or_else(|| bad("`account` is required"))?;
     let a = s.mailbox.account(account).ok_or_else(|| failed!("no account with id {id}", id = account))?;
     if !a.is_shared() {
-        return Err(failed!("{name} isn't a shared mailbox", name = a.name));
+        return Err(failed!("{name} isn't a shared mailbox", name = a.shown_name(120)));
     }
     let why = p::str(v, "why").and_then(hold_reason).ok_or_else(|| bad("`why` is declined, approval or organisation"))?;
     let Some(outbox) = s.mailbox.folder_of_kind(account, FolderKind::Outbox) else { return Ok(json!({"held": []})) };
@@ -690,6 +842,7 @@ fn hold_sends(s: &mut Session, v: &Value) -> CmdResult {
             draft: None,
             draft_left: String::new(),
             blind_sent: Vec::new(),
+            filed_as: String::new(),
         };
         send_done(&mut s.mailbox, account, &done, s.interface_language, &mut said);
     }
@@ -706,10 +859,17 @@ fn send_again(s: &mut Session, v: &Value) -> CmdResult {
     if m.held.is_empty() {
         return Err(fail("that message isn't held"));
     }
+    if m.open_tracking_uncertain || m.held == MAY_HAVE_GONE_TRACKED || (m.has_open_tracking() && !m.blind_sent.is_empty()) {
+        return Err(fail(MAY_HAVE_GONE_TRACKED));
+    }
     // A draft goes with Send, which asks what it asks of the recipients first (#509); Send Again
     // would let it go unasked (#1747).
     if m.draft {
         return Err(fail("that message is a draft: open it and send it"));
+    }
+    // Nothing brings the rest of it (one whose text was lost, in a copy of the mailbox, #3277).
+    if m.incomplete || (crate::says_unavailable(m) && !m.kept.as_deref().is_some_and(|k| k.failed)) {
+        return Err(failed!("only a part of “{subject}” is on this computer, so it can't be sent", subject = super::compose::subject_of(m)));
     }
     // Sent as it is here: a preview of an IMAP account's mail would go out as the message (#653).
     if m.only_a_part_here() {
@@ -735,8 +895,12 @@ fn send_again(s: &mut Session, v: &Value) -> CmdResult {
             .and_then(mailcraft_model::signing::SigningKey::checked)
             .unwrap_or_else(super::signing::no_usable_key)
     });
+    // (Read just now: Sent Items keeps it as it went, not as what it said meanwhile.)
+    s.text_is_back(id);
     let m = s.mailbox.message_mut(id)?;
-    m.held.clear();
+    // The hold is gone, and the fact that nothing had gone goes with it (#1686): tried again, it
+    // may be handed over, after which it must not be takeable.
+    m.clear_held();
     m.sending = false;
     if key.is_some() {
         m.sign_with = key;

@@ -164,6 +164,7 @@ Navigation|Modules|Mail|view.mail
 Navigation|Modules|Calendar|view.calendar
 Navigation|Modules|People|view.people
 Navigation|Modules|Tasks|view.tasks
+Navigation|Modules|Folders|view.folders
 Navigation|Modules|Notes|view.notes
 Message|Clipboard|Paste|edit.paste
 Message|Clipboard|Cut|edit.cut
@@ -229,7 +230,7 @@ Options|Encrypt|Encrypt|compose.encrypt
 Options|Encrypt|Sign|compose.sign
 Options|Tracking|Use Voting Buttons|compose.voting
 Options|Tracking|Request a Delivery Receipt|compose.deliveryReceipt
-Options|Tracking|Request a Read Receipt|compose.readReceipt
+Options|Tracking|Track opens|compose.trackOpens
 Options|More Options|Save Sent Item To|compose.saveSentTo
 Options|More Options|Delay Delivery|compose.delay
 Options|More Options|Direct Replies To|compose.replyTo
