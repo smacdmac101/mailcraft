@@ -10,10 +10,12 @@ fn entry() -> Entry {
         sender: "sender@example.invalid".into(),
         subject: "Synthetic tracking probe".into(),
         created: 86_400,
+        shared: true,
         recipients: ["one@example.invalid", "two@example.invalid"]
             .into_iter()
             .map(|address| Recipient { address: address.into(), ..Default::default() })
             .collect(),
+        ..Default::default()
     }
 }
 
@@ -22,13 +24,13 @@ fn fixture(keys: &Keys) -> Message {
     Message {
         subject: entry().subject,
         open_tracking_box: report,
-        open_tracking: entry().recipients.into_iter().map(|r| r.address).zip(urls).collect(),
+        open_tracking: entry().recipients.into_iter().map(|r| (r.address, urls[0].clone())).collect(),
         ..Default::default()
     }
 }
 
 #[test]
-fn encrypted_tracking_report_is_bound_to_the_account_and_each_unique_image() {
+fn shared_report_is_bound_to_the_account_and_the_complete_audience() {
     let code = hex(&random::<32>().unwrap());
     let keys = Keys::derive(&code).unwrap();
     let other = Keys::derive(&code.to_uppercase()).unwrap();
@@ -40,13 +42,15 @@ fn encrypted_tracking_report_is_bound_to_the_account_and_each_unique_image() {
     }
     assert!(keys.registration(&m, "stranger@example.invalid").is_err());
     let mut row: Value = serde_json::from_slice(&body).unwrap();
-    let (a, b) = (row["ids"][0].clone(), row["ids"][1].clone());
-    assert_ne!(a, b);
-    row["hits"] = json!([{"id":b,"loads":2,"first":25,"last":35},{"id":a,"loads":0,"first":0,"last":0}]);
+    assert_eq!(row["ids"].as_array().unwrap().len(), 1);
+    assert_eq!(m.open_tracking[0].1, m.open_tracking[1].1);
+    let a = row["ids"][0].clone();
+    row["hits"] = json!([{"id":a,"loads":2,"first":25,"last":35}]);
     let history = serde_json::to_vec(&[row]).unwrap();
     let reports = other.read_history(&history).unwrap();
-    assert_eq!(reports.entries[0].recipients[1].loads, 2);
-    assert_eq!(reports.entries[0].recipients[0].loads, 0);
+    assert!(reports.entries[0].shared);
+    assert_eq!(reports.entries[0].recipients[0].loads, 2);
+    assert_eq!(reports.entries[0].recipients[1].loads, 0);
     assert!(Keys::derive(&hex(&random::<32>().unwrap())).unwrap().read_history(&history).is_err());
     m.open_tracking.swap(0, 1);
     assert!(keys.registration(&m, &entry().sender).is_err());
@@ -141,7 +145,36 @@ fn live_tracking_test_service() {
     Keys::load(other.0.as_ref()).unwrap().register(&probe, &sender).unwrap();
     let snapshot = other.refresh().recv().unwrap().unwrap();
     let found = snapshot.entries.iter().find(|e| e.sender == sender && e.subject == entry().subject).unwrap();
-    assert_eq!(found.recipients[0].loads, 0);
-    assert_eq!(found.recipients[1].loads, 2);
-    assert!(found.recipients[1].first > 0 && found.recipients[1].last >= found.recipients[1].first);
+    assert!(found.shared);
+    assert_eq!(found.recipients[0].loads, 2);
+    assert!(found.recipients[0].first > 0 && found.recipients[0].last >= found.recipients[0].first);
+}
+
+#[test]
+fn master_is_resumable_and_never_replaces_an_active_pairing() {
+    #[derive(Default)]
+    struct Memory(std::sync::Mutex<std::collections::HashMap<String, Secret>>);
+    impl SecretStore for Memory {
+        fn get(&self, key: &str) -> Option<String> {
+            self.0.lock().unwrap().get(key).map(|s| s.to_string())
+        }
+        fn set(&self, key: &str, value: &str) -> Result<(), mailcraft_host::SecretError> {
+            self.0.lock().unwrap().insert(key.to_string(), Secret::new(value.into()));
+            Ok(())
+        }
+        fn delete(&self, key: &str) {
+            self.0.lock().unwrap().remove(key);
+        }
+    }
+    let pc = Desktop(Arc::new(Memory::default()));
+    let public = pc.master().unwrap();
+    assert_eq!(public.len(), 64);
+    assert_eq!(pc.master().unwrap(), public);
+    assert!(!pc.paired());
+    let private = pc.0.get(PENDING).unwrap();
+    assert_ne!(public, private);
+    assert_eq!(hex(Keys::derive(&private).unwrap().auth.public_key().as_ref()), public);
+    assert!(pc.0.set(NAME, &private).is_ok());
+    assert!(pc.master().is_err());
+    assert!(pc.paired());
 }

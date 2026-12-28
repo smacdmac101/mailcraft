@@ -713,10 +713,19 @@ fn header(app: &mut MailApp, ui: &mut Ui, m: &Arc<Message>, place: Place, pictur
                 // The date at the right; the name and address get what is left, cut short when
                 // the pane is narrow rather than run under the date (#630). A pane too narrow
                 // for both puts the date on a line of its own.
-                let date_w = ui.painter().layout_no_wrap(when.clone(), regular(11.5), t.text_dim).size().x + 8.0;
+                let tracking = crate::open_tracking::has_report(app, m);
+                let extra = if tracking { 36.0 } else { 0.0 };
+                let date_w = ui.painter().layout_no_wrap(when.clone(), regular(11.5), t.text_dim).size().x + 8.0 + extra;
                 let on_own_line = header_date_on_own_line(ui.available_width(), date_w);
                 let date_label = |fields: &mut select::Fields, ui: &mut Ui| {
                     fields.add(ui, select::Field::Date, egui::Label::new(egui::RichText::new(when.clone()).font(regular(11.5)).color(t.text_dim)));
+                };
+                let indicator = |app: &mut MailApp, ui: &mut Ui| {
+                    if tracking {
+                        let (at, _) = ui.allocate_exact_size(vec2(30.0, 18.0), Sense::hover());
+                        crate::open_tracking::mark(app, ui, m, None, at, "header");
+                        ui.add_space(6.0);
+                    }
                 };
                 let sender = |app: &mut MailApp, fields: &mut select::Fields, ui: &mut Ui| {
                     const ADDRESS_GAP: f32 = 4.0;
@@ -777,12 +786,16 @@ fn header(app: &mut MailApp, ui: &mut Ui, m: &Arc<Message>, place: Place, pictur
                 };
                 if on_own_line {
                     sender(app, &mut fields, ui);
-                    date_label(&mut fields, ui);
+                    ui.horizontal(|ui| {
+                        indicator(app, ui);
+                        date_label(&mut fields, ui);
+                    });
                 } else {
                     ui.horizontal(|ui| {
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Min), |ui| {
                             ui.add_space(8.0);
                             date_label(&mut fields, ui);
+                            indicator(app, ui);
                             ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| sender(app, &mut fields, ui));
                         });
                     });

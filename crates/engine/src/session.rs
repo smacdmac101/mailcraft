@@ -915,9 +915,12 @@ pub(crate) struct SubjectEdits {
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Compose {
-    /// A per-send decision. Reopened drafts and replies always start untracked.
+    /// The choice for this send. Neither a saved draft nor a template carries consent.
     #[serde(skip)]
     pub track_opens: bool,
+    /// Preserve a per-message opt-out across changes of the From account.
+    #[serde(skip)]
+    pub tracking_override: Option<bool>,
     /// A local signature file could not be read; the normal signature was used instead.
     #[serde(skip)]
     pub signature_file_warning: String,
@@ -1191,6 +1194,11 @@ pub struct Doc<'a> {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Prefs {
+    /// Personal desktop only. Changed by the owner's File > Options controls.
+    #[serde(skip_serializing_if = "is_false")]
+    pub open_tracking: bool,
+    #[serde(skip_serializing_if = "is_false")]
+    pub track_by_default: bool,
     /// The optional column view, shared across mail folders.
     pub columns: crate::columns::Columns,
     /// `3:05 PM` rather than `15:05`.
@@ -1339,6 +1347,8 @@ pub const READ_DELAY_MAX: u32 = 999;
 impl Default for Prefs {
     fn default() -> Self {
         Prefs {
+            open_tracking: false,
+            track_by_default: false,
             columns: Default::default(),
             twelve_hour: true,
             week_start: Weekday::Sun,

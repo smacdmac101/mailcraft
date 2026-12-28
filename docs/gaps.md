@@ -44,8 +44,9 @@ For composing (gap 7), automatic sentence capitals follow the writing language a
 - **Personal Windows open tracking** is optional for the owner's own Microsoft 365
   work or school mailbox. Shared, personal Microsoft, SMTP, EWS and JMAP accounts
   cannot use it. It requires a To address, up to 20 distinct recipients, and an
-  unsigned, unencrypted message without receipt requests. Each recipient receives
-  a separate message. MailCraft asks Graph to file only the first To copy. A report
+  unsigned, unencrypted message without receipt requests. One shared image preserves
+  Reply All but cannot identify individual readers. A Sent preview can lack the
+  tracking header until its full message arrives. A report
   does not establish delivery, and a remote image load does not establish a read.
   See [Personal open tracking](personal-open-tracking.md) and the
   [security baseline](casa-requirements.md#personal-windows-tracking-and-signatures).

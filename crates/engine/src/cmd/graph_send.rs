@@ -81,7 +81,10 @@ pub fn sends(s: &Session, account: Id) -> Vec<SendUp> {
         // A queued opt-in must never fall back to a shared, SMTP, EWS or JMAP submission.
         .filter(|m| {
             !m.has_open_tracking()
-                || (!by_smtp && mb.account(account).is_some_and(|a| a.kind == mailcraft_model::AccountKind::Microsoft && !a.is_shared()))
+                || (s.prefs.open_tracking
+                    && m.blind_sent.is_empty()
+                    && !by_smtp
+                    && mb.account(account).is_some_and(|a| a.kind == mailcraft_model::AccountKind::Microsoft && !a.is_shared()))
         })
         .take(MAX_SENDS)
         .filter_map(|m| {
@@ -101,7 +104,7 @@ pub fn sends(s: &Session, account: Id) -> Vec<SendUp> {
             // one's is. Nothing of the draft goes to Graph to be sent.
             // (One whose id never came back from the server is found there by its marker.)
             // Tracked submissions also need the whole original. The server draft never gets
-            // a tracking image, and goes away only once the last recipient's copy was accepted.
+            // a tracking image, and goes away only once the message was accepted.
             Some(draft) if by_smtp || m.has_open_tracking() => {
                 let discard_marker = if draft.id.is_empty() { draft.marker } else { String::new() };
                 SendUp { message: m.id, draft: None, mime: Some(Box::new(m.clone())), discard: draft.id, discard_marker }
@@ -493,13 +496,8 @@ pub fn send_done_at(
         // Exchange won't let the owner send as the shared mailbox nor on its behalf (#70): said
         // with its address where the message is read, and never sent from another.
         SendOutcome::Held { lost, why } if m.has_open_tracking() => {
-            let accepted = m.blind_sent.len();
-            let total = m.open_tracking.len();
-            let held = if *lost {
-                MAY_HAVE_GONE_TRACKED.to_string()
-            } else {
-                format!("Microsoft accepted {accepted} of {total} tracked deliveries. {why}. Send Again only submits the remaining copies.")
-            };
+            let held =
+                if *lost { MAY_HAVE_GONE_TRACKED.to_string() } else { format!("Tracked message held. {why}. Check the Outbox before trying again.") };
             said.push(held.clone());
             if let Ok(m) = mb.message_mut(done.message) {
                 m.open_tracking_uncertain |= *lost;
@@ -861,7 +859,7 @@ fn send_again(s: &mut Session, v: &Value) -> CmdResult {
     if m.held.is_empty() {
         return Err(fail("that message isn't held"));
     }
-    if m.open_tracking_uncertain || m.held == MAY_HAVE_GONE_TRACKED {
+    if m.open_tracking_uncertain || m.held == MAY_HAVE_GONE_TRACKED || (m.has_open_tracking() && !m.blind_sent.is_empty()) {
         return Err(fail(MAY_HAVE_GONE_TRACKED));
     }
     // A draft goes with Send, which asks what it asks of the recipients first (#509); Send Again

@@ -108,13 +108,15 @@ describes what each party can observe.
 
 - **Authority and credentials.** The engine denies `compose.trackOpens` to agents.
   `crates/engine/src/tracking.rs` checks the account, sender, pairing and recipient
-  limits at send time. The choice does not persist in a draft. The report window
+  limits at send time. The owner may enable automatic tracking and refresh with mail checks.
+  The choice does not persist in a draft. The report window
   refuses agent and driven opens. Pairing uses a masked field with undo cleared
   and a separate Windows Credential Manager entry. The host asks for confirmation
   before revealing a key for another PC. See `tracking_tests.rs` and
   `crates/ui-egui/src/open_tracking/tests.rs`.
 - **Authentication.** One test installation has one owner. A random 32-byte pairing
-  key, entered as 64 hex characters, stays on paired devices. HMAC-SHA256 with
+  key is staged in Windows Credential Manager on the master. Only its public
+  verifier is copied to the service. Additional PCs import the private key locally. HMAC-SHA256 with
   separate labels derives the Ed25519 signing seed and AES-256-GCM key. Each API
   request carries a fresh signature over a version, method, path, Unix time, random
   16-byte nonce and SHA-256 of the exact body. The Worker checks its configured
@@ -146,8 +148,8 @@ describes what each party can observe.
   groups stop counting and appearing in history after 90 days. Authenticated
   requests and scheduled cleanup remove expired rows, with cascading deletes for
   image counters. This describes application retention only.
-- **Recipient isolation.** `crates/net/src/graph/mail/tracked_tests.rs` checks
-  individual requests, one filed primary copy and partial or uncertain outcomes.
+- **Group delivery.** `crates/net/src/graph/mail/tracked_tests.rs` checks
+  one request preserving To, Cc and Bcc, one Sent item and holds on uncertain outcomes.
   `crates/engine/src/cmd/read_receipt_tests.rs` and
   `crates/mime-model/src/send_tests.rs` cover old requests, raw headers and
   signed bodies. Graph and EWS draft tests cover legacy saves. The reading pane

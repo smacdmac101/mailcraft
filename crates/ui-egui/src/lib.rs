@@ -2045,6 +2045,12 @@ pub const UI_COMMANDS: &[(&str, &str, &str, &str)] = &[
         "File › Options",
         r#"{"value"?: bool (default: toggle), "forgetNames"?: bool (by the owner alone, while it is off: no longer keep track of the entries that couldn't be removed)}"#,
     ),
+    (
+        "ui.openTracking",
+        "Open tracking",
+        "File › Options › Mail",
+        r#"{"enabled": bool, "automatic": bool} or {} to open the report. Only the owner's controls in this window."#,
+    ),
     ("ui.closeToTray", "Close to system tray", "File › Options › General", r#"{"value"?: bool (default: toggle)}"#),
     (
         "ui.dockBadge",
@@ -2400,6 +2406,7 @@ pub struct MailApp {
     /// signature.
     signatures_shown: bool,
     tracking_window: Option<open_tracking::Window>,
+    tracking_history: Option<open_tracking::History>,
     /// What File › Signatures last said of a picture (a refusal, or that it was made smaller).
     signature_note: Option<signatures::Note>,
     /// One replacement being previewed. It never goes into preferences or autosave.
@@ -2987,6 +2994,7 @@ impl MailApp {
             signature_focus_wanted: false,
             signatures_shown: false,
             tracking_window: None,
+            tracking_history: None,
             signature_note: None,
             signature_import: None,
             signature_file_preview: None,
@@ -3357,6 +3365,8 @@ impl MailApp {
         match self.session.registry.get(id) {
             // Cancel All, while the window has a Send/Receive under way.
             Some(_) if id == "sync.cancel" => self.stoppable(),
+            Some(_) if id == "compose.trackOpens" && (!self.session.prefs.open_tracking || self.session.open_tracker.is_none()) => false,
+            None if id == "ui.openTracking" => self.session.open_tracker.is_some(),
             // Run Rules Now over the folder in view: greyed where the rules leave the mail alone (a
             // shared mailbox's), as in the folder's menu and the Rules dialog.
             // Empty Folder over every account's Deleted Items (#625): which account's, the window
@@ -3619,6 +3629,7 @@ impl MailApp {
         // Check for Updates pressed by the owner checks whether the daily check is on or not.
         // So are Restart to update and Go back, which are the owner's clicks alone.
         let r = match id {
+            "ui.openTracking" => open_tracking::owner(self, &params),
             updates::CHECK => self.check_for_updates(true),
             updates::RESTART => self.restart_to_update(),
             updates::GO_BACK => self.go_back_a_version(),
@@ -4426,6 +4437,7 @@ impl MailApp {
                 self.ui.google_client_id = id.to_string();
                 Ok(json!({"configured": !id.is_empty()}))
             }
+            "ui.openTracking" => Err("Only the owner can change tracking or view reports in the window.".into()),
             "ui.closeToTray" => {
                 let value = match p.get("value") {
                     None => !self.ui.close_to_tray,
@@ -6024,6 +6036,7 @@ impl MailApp {
         if opening != self.secrets_opening {
             self.secrets_opening = opening;
             self.tracking_window = None;
+            self.tracking_history = None;
             self.signature_import = None;
             // A question about the mailbox that was open goes with it: it names messages and
             // accounts by ids, which the other mailbox may have too (#503). So does a calendar
@@ -6377,6 +6390,11 @@ impl MailApp {
         if !self.job_sign_in_held(crate::jobs::JobKind::Graph, account) {
             result.tokens = None;
             result.token_refused = false;
+        }
+        // Follow actual mail checks, including the quiet Inbox pass. Calendar-only jobs
+        // and pieces of one streamed response must not trigger additional requests.
+        if answered && !directory && (self.graph_pieces_taken > 0 || result.mail.is_some() || self.inbox_run == Some(account)) {
+            open_tracking::checked_mail(self, account);
         }
         // The Inbox pass is over: the round goes on (#276).
         if self.inbox_run.take() == Some(account) {
@@ -8141,6 +8159,7 @@ impl MailApp {
         agent_gate::keys(self, &ctx);
         // What Command Search handed over for the Calendar, once the Calendar is in front again.
         calendar_view::after_search(self, &ctx);
+        open_tracking::poll_history(self, &ctx);
         // Windows of their own (a message, an appointment), before the shortcuts: their keys are
         // not also the main window's where they are inside it.
         windows::show(self, &ctx);

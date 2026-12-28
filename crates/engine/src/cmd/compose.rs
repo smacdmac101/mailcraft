@@ -94,7 +94,7 @@ pub fn specs() -> Vec<CommandSpec> {
             .when_writing(needs_compose),
         CommandSpec::new("compose.trackOpens", "Track opens", "Options › Tracking", track_opens)
             .pure()
-            .params(r#"{"value"?: boolean} — send individually with one Microsoft 365 Sent item, and sync encrypted labels and addresses for this message"#)
+            .params(r#"{"value"?: boolean} track a single Microsoft 365 message with its original To, Cc and Bcc lists"#)
             .when_writing(needs_compose),
         CommandSpec::new("compose.readReceipt", "Read Receipts Disabled", "Options › Tracking", read_receipt)
             .pure()
@@ -1415,7 +1415,7 @@ fn reply_to(s: &mut Session, v: &Value) -> CmdResult {
 }
 
 fn track_opens(s: &mut Session, v: &Value) -> CmdResult {
-    if s.agent.is_some() {
+    if s.agent.is_some() || s.scripted {
         return Err(fail("Only the owner can change open tracking."));
     }
     p::only(v, &["value"])?;
@@ -1426,6 +1426,9 @@ fn track_opens(s: &mut Session, v: &Value) -> CmdResult {
         _ => return Err(bad("`value` is true or false")),
     };
     if on {
+        if !s.prefs.open_tracking {
+            return Err(fail("Enable open tracking in File > Options first."));
+        }
         if !s.mailbox.account(c.account).is_some_and(crate::tracking::supported) {
             return Err(fail("Tracking requires your own Microsoft 365 work or school account."));
         }
@@ -1433,7 +1436,9 @@ fn track_opens(s: &mut Session, v: &Value) -> CmdResult {
             return Err(fail("Pair this computer in Open tracking first."));
         }
     }
-    compose_mut(s)?.track_opens = on;
+    let c = compose_mut(s)?;
+    c.track_opens = on;
+    c.tracking_override = Some(on);
     Ok(json!({"trackOpens": on}))
 }
 
@@ -1783,6 +1788,7 @@ fn set(s: &mut Session, v: &Value) -> CmdResult {
     // Another account is from its own address unless `from` names another of its (#797).
     let (was_account, was_from) = s.compose.as_ref().map(|c| (c.account, c.from.clone())).unwrap_or_default();
     let new_account = account.unwrap_or(was_account);
+    let tracking = (new_account != was_account).then(|| s.compose.as_ref().is_some_and(|c| crate::tracking::automatic(s, new_account, c)));
     let from = match p::str(v, "from") {
         Some(from) => Some(sender_of(s, new_account, Some(from))?),
         None if new_account != was_account => Some(String::new()),
@@ -1846,6 +1852,9 @@ fn set(s: &mut Session, v: &Value) -> CmdResult {
     }
     if let Some(i) = importance {
         c.importance = i;
+    }
+    if let Some(on) = tracking {
+        c.track_opens = on;
     }
     if let Some(a) = account {
         c.account = a;
@@ -2764,6 +2773,9 @@ pub(super) fn send_now(s: &mut Session) -> CmdResult {
     // the server has taken it, at once for a local account, which files it as sent.
     m.answers = answers_of(s, &c).or_else(|| c.draft.and_then(|d| s.mailbox.message(d)).and_then(|d| d.answers.clone()));
     if c.track_opens {
+        if !s.prefs.open_tracking || s.scripted || s.agent.is_some() {
+            return Err(fail("Review open tracking before sending this message."));
+        }
         crate::tracking::prepare(s, &account, &mut m)?;
     }
     let id = s.mailbox.add_message(m.clone())?;

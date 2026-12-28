@@ -18,6 +18,8 @@ use std::time::Duration;
 use zeroize::Zeroizing;
 
 const NAME: &str = "personal-open-test-v1";
+const PENDING: &str = "personal-open-master-pending-v1";
+static PAIRING: std::sync::Mutex<()> = std::sync::Mutex::new(());
 const ERR: &str = "Unable to verify the tracking service or pairing key.";
 const MAX_BOX: usize = 32768;
 type Checked<T> = Result<T, &'static str>;
@@ -82,7 +84,7 @@ impl Keys {
         }
         let mut ids = Vec::new();
         let mut urls = Vec::new();
-        for _ in &entry.recipients {
+        for _ in 0..if entry.shared { 1 } else { entry.recipients.len() } {
             let capability = random::<32>()?;
             let id = pixel_id(&capability)?;
             urls.push(format!("{TRACKING_IMAGE_BASE}{id}/{}.gif", hex(&capability)));
@@ -105,7 +107,8 @@ impl Keys {
         let nonce = aead::Nonce::try_assume_unique_for_key(nonce).map_err(|_| ERR)?;
         let data = self.data.open_in_place(nonce, aead::Aad::from(id.as_bytes()), ciphertext).map_err(|_| ERR)?;
         let (ids, entry): (Vec<String>, Entry) = serde_json::from_slice(data).map_err(|_| ERR)?;
-        if ids.first().is_none_or(|first| first != id) || ids.len() > MAX_RECIPIENTS || ids.len() != entry.recipients.len() {
+        let count = if entry.shared { 1 } else { entry.recipients.len() };
+        if ids.first().is_none_or(|first| first != id) || !(1..=MAX_RECIPIENTS).contains(&entry.recipients.len()) || ids.len() != count {
             return Err(ERR);
         }
         Ok((ids, entry))
@@ -140,13 +143,15 @@ impl Keys {
         let id = image_id(&m.open_tracking.first().ok_or(ERR)?.1)?;
         let (ids, entry) = self.open(id, &m.open_tracking_box)?;
         if !entry.sender.eq_ignore_ascii_case(sender)
-            || ids.len() != m.open_tracking.len()
+            || !m.blind_sent.is_empty()
+            || (!entry.shared && ids.len() != 1)
+            || entry.recipients.len() != m.open_tracking.len()
             || entry.subject != m.subject.chars().take(250).collect::<String>()
         {
             return Err(ERR);
         }
-        for ((address, url), (expected, recipient)) in m.open_tracking.iter().zip(ids.iter().zip(entry.recipients)) {
-            if image_id(url)? != expected || *address != recipient.address {
+        for ((address, url), recipient) in m.open_tracking.iter().zip(entry.recipients) {
+            if image_id(url)? != id || *address != recipient.address {
                 return Err(ERR);
             }
         }
@@ -173,6 +178,7 @@ impl Keys {
         let mut entries = Vec::new();
         for r in reports {
             let (ids, mut entry) = self.open(r["id"].as_str().ok_or(ERR)?, r["box"].as_str().ok_or(ERR)?)?;
+            entry.image_id = ids.first().cloned().ok_or(ERR)?;
             let hits = r["hits"].as_array().filter(|a| a.len() == ids.len()).ok_or(ERR)?;
             for (id, recipient) in ids.iter().zip(&mut entry.recipients) {
                 let h = hits.iter().find(|h| h["id"].as_str() == Some(id)).ok_or(ERR)?;
@@ -232,6 +238,37 @@ fn background(work: impl FnOnce() -> Checked<Snapshot> + Send + 'static) -> Answ
     rx
 }
 
+// Do not activate an unverified master. Keep it in Credential Manager so an
+// interrupted setup can resume with the same public key on the next launch.
+fn stage(store: &dyn SecretStore) -> Checked<String> {
+    use ring::signature::KeyPair;
+    let _guard = PAIRING.lock().map_err(|_| ERR)?;
+    if store.read(NAME).map_err(|_| ERR)?.is_some() {
+        return Err(ERR);
+    }
+    if store.read(PENDING).map_err(|_| ERR)?.is_none() {
+        let bytes = Zeroizing::new(random::<32>()?);
+        let secret = Secret::new(hex(bytes.as_ref()));
+        store.set(PENDING, &secret).map_err(|_| ERR)?;
+    }
+    let code = Secret::new(store.get(PENDING).ok_or(ERR)?);
+    Ok(hex(Keys::derive(&code)?.auth.public_key().as_ref()))
+}
+
+fn connect(store: &dyn SecretStore, code: Secret) -> Checked<Snapshot> {
+    let snapshot = Keys::derive(&code)?.history()?;
+    let _guard = PAIRING.lock().map_err(|_| ERR)?;
+    if store.read(NAME).map_err(|_| ERR)?.is_some() {
+        return Err(ERR);
+    }
+    store.set(NAME, &code).map_err(|_| ERR)?;
+    if store.get(NAME).map(Secret::new).as_ref() != Some(&code) {
+        return Err(ERR);
+    }
+    store.delete(PENDING);
+    Ok(snapshot)
+}
+
 impl Tracker for Desktop {
     fn paired(&self) -> bool {
         Keys::load(self.0.as_ref()).is_ok()
@@ -240,15 +277,16 @@ impl Tracker for Desktop {
     fn pair(&self, code: String) -> Answer {
         let code = Secret::new(code);
         let store = self.0.clone();
-        background(move || {
-            let keys = Keys::derive(&code)?;
-            let snapshot = keys.history()?;
-            if store.read(NAME).map_err(|_| ERR)?.is_some() {
-                return Err(ERR);
-            }
-            store.set(NAME, &code).map_err(|_| ERR)?;
-            Ok(snapshot)
-        })
+        background(move || connect(store.as_ref(), code))
+    }
+
+    fn master(&self) -> Result<String, String> {
+        stage(self.0.as_ref()).map_err(String::from)
+    }
+
+    fn activate(&self) -> Answer {
+        let store = self.0.clone();
+        background(move || connect(store.as_ref(), Secret::new(store.get(PENDING).ok_or(ERR)?)))
     }
 
     fn refresh(&self) -> Answer {

@@ -32,26 +32,25 @@ The detailed rules behind `AGENTS.md` › Mail is private and mail is hostile. R
   flags, filter raw receipt headers at the outgoing MIME boundary, and clear any
   request on a reused Graph draft. Keep delivery receipts independent for ordinary
   mail. Never use an incoming receipt to identify an open.
-- **Tracking needs an explicit choice for this send.** `compose.trackOpens` is
-  denied to agents. A new message and a reopened draft start untracked. Limit sends
-  to a paired Windows desktop and the owner's own Microsoft 365 work or school
-  account using Graph. Refuse shared and SMTP accounts, protected messages, receipt
-  requests, missing To and more than 20 distinct recipients. A failure must never
-  silently change the delivery method. Keep accepted recipients on retry and hold
-  uncertain sends for review.
-- **Keep recipient lists private.** Put one recipient and that person's image link
-  in each Graph copy. Request one Sent copy for the first To address. A forwarded link,
+- **Tracking requires owner consent.** Only the owner can enable tracking and its
+  optional default for new mail, replies and forwards. Reopened drafts start off.
+  Never apply the default to agent or scripted mail. Limit sends to a paired
+  Windows desktop and the owner's Microsoft 365 work or school account via Graph.
+  Refuse shared and SMTP accounts, protected mail, receipt requests, missing To and
+  more than 20 distinct recipients. Hold uncertain sends and old split plans.
+- **Preserve recipient roles.** One Graph message retains To, Cc and Bcc. Never
+  split a tracked send. A shared image cannot identify a reader. A forwarded link,
   proxy, scanner or blocked image can distort counts. Describe loads as observations,
   never proof of reading. Exclude the tracking host from MailCraft's picture fetches,
   including redirects. These restrictions apply even when pictures are otherwise
   allowed.
-- **Protect the tracking record.** Only pairing, opening or refreshing Open tracking
-  and submitting opted-in Outbox mail may contact the fixed HTTPS service. Do not
+- **Protect the tracking record.** Only activation, pairing, enabled mail checks,
+  opening or refreshing Open tracking and submitting opted-in Outbox mail may contact the fixed HTTPS service. Do not
   follow redirects or start a history fetch at startup. Keep the pairing key in
   Windows Credential Manager. Mask the input, clear its undo history and require
   local confirmation to show the key. Never put the key in an image link, report,
   settings file, log or agent response. Encrypt the account, recipient list, subject
-  label and queue time before registration. Keep message bodies and attachments off
+  label, queue time and source message ID and sender before registration. Keep message bodies and attachments off
   this service. The service can observe group membership by opaque ID and record
   load times and counts. A paired device can decrypt the shared history. See the
   [privacy statement](../PRIVACY.md#open-tracking-in-mailcraft-personal).

@@ -1132,6 +1132,7 @@ fn options(app: &mut MailApp, ui: &mut Ui, t: &Tokens) {
         let _ = app.run("file.options", params);
     };
     section(ui, tl!("Mail"), t);
+    crate::open_tracking::options(app, ui, t);
     ui.label(tl!("Swipe horizontally over a message to run its chosen action. On Windows, a horizontal mouse wheel can also trigger it."));
     for (direction, label, current) in
         [("left", tl!("Swipe to the left"), app.ui.swipe_left), ("right", tl!("Swipe to the right"), app.ui.swipe_right)]

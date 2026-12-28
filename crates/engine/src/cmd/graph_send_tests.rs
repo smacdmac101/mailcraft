@@ -113,6 +113,7 @@ fn a_draft_saved_here_and_queued_is_still_sent() {
 }
 
 fn tracked_message(s: &mut Session, account: Id, outbox: Id) -> Id {
+    s.prefs.open_tracking = true;
     let id = queued(s, account, outbox, "Rota", delivered());
     let m = s.mailbox.message_mut(id).unwrap();
     m.server_draft = Some(ServerDraft { marker: "mailcraft-draft-7".into(), ..Default::default() });
@@ -147,13 +148,8 @@ fn tracked_draft_uses_direct_send_and_remembers_accepted_copies_after_restart() 
     let saved = crate::io::write_mailbox(&s.mailbox).unwrap();
     s.mailbox = crate::io::read_mailbox(&saved).unwrap();
     assert!(sends(&s, account).is_empty());
-    assert!(s.mailbox.message(id).unwrap().held.contains("1 of 2"));
-    s.run("mail.sendAgain", &json!({"id":id})).unwrap();
-    let retry = sends(&s, account).pop().unwrap();
-    assert_eq!(retry.mime.unwrap().blind_sent, ["other@example.net"]);
-    let accepted = SendDone { message: id, outcome: SendOutcome::Sent, blind_sent: vec!["kit@example.net".into()], ..Default::default() };
-    assert!(send_done(&mut s.mailbox, account, &accepted, Default::default(), &mut said));
-    assert!(s.mailbox.message(id).is_none(), "only the server files the Sent copy");
+    assert!(s.mailbox.message(id).unwrap().held.contains("Refused"));
+    assert!(s.run("mail.sendAgain", &json!({"id":id})).is_err());
     assert!(sends(&s, account).is_empty());
 }
 

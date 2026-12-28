@@ -415,7 +415,7 @@ fn list_header(app: &mut MailApp, ui: &mut Ui) {
     let rows_end = r.max.x - lane_width(app);
 
     // The space above the sort menu stays free even when all three filter tabs are in use.
-    if app.session.open_tracker.is_some() {
+    if app.session.prefs.open_tracking && app.session.open_tracker.is_some() {
         let label = tl!("Open tracking");
         let font = semibold(12.0);
         let width = ui.ctx().fonts_mut(|f| f.layout_no_wrap(label.to_string(), font.clone(), t.accent_text).size().x) + 16.0;
@@ -427,7 +427,7 @@ fn list_header(app: &mut MailApp, ui: &mut Ui) {
         ui.painter().rect_filled(button, 4.0, if resp.hovered() || resp.has_focus() { t.hover } else { t.panel });
         paint_clipped(ui.painter(), pos2(left + 8.0, button.center().y), (button.width() - 16.0).max(0.0), label, font, t.accent_text);
         if resp.on_hover_text(tl!("Review image loads by recipient or pair this computer")).clicked() {
-            crate::open_tracking::open(app);
+            let _ = app.run("ui.openTracking", serde_json::json!({}));
         }
     }
 
@@ -1748,6 +1748,12 @@ fn row_lines(app: &mut MailApp, ui: &mut Ui, m: Arc<Message>, row: &Row, rect: R
         marker("reply", t.text_dim);
     } else if m.forwarded {
         marker("forward", t.text_dim);
+    }
+    if x - left >= 58.0 {
+        let at = Rect::from_center_size(pos2(x - 15.0, line1), vec2(30.0, 18.0));
+        if crate::open_tracking::mark(app, ui, &m, Some(row), at, "list") {
+            x -= 34.0;
+        }
     }
     // Arranged by size, the message's size (#273); in a single line it comes before the marks, so
     // the sender's name stops short of it there, and a line with no room for both keeps the name.

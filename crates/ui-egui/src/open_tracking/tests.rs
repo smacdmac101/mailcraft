@@ -49,6 +49,7 @@ fn report(paired: bool) -> (Report, Sender<Result<Snapshot, String>>) {
     account.kind = AccountKind::Microsoft;
     account.email = SENDER.into();
     let mut session = Session::at(mailbox, NOW, 0);
+    session.prefs.open_tracking = true;
     session.open_tracker = Some(Arc::new(Fake { paired, next: Mutex::new(Some(rx)) }));
     let app = MailApp::new(session, crate::Services::default());
     let mut h = Harness::builder()
@@ -73,6 +74,7 @@ fn tracked_reports_keep_only_this_sender_and_show_loads_separately() {
             Recipient { address: "ada@example.org".into(), loads: 2, first: NOW + 60, last: NOW + 240 },
             Recipient { address: "bea@example.org".into(), ..Default::default() },
         ],
+        ..Default::default()
     };
     let other = Entry { sender: format!("{SENDER}.example"), subject: "Other account".into(), ..Default::default() };
     let earlier = Entry { sender: SENDER.into(), created: NOW - 3600, subject: "Earlier".into(), ..Default::default() };
@@ -117,6 +119,8 @@ fn an_in_flight_report_is_dropped_on_mailbox_replacement() {
 fn pairing_is_masked_empty_on_open_and_cleared_on_submit_even_when_it_fails() {
     let (mut h, tx) = report(false);
     assert!(h.state().tracking_window.as_ref().unwrap().key.is_empty());
+    h.get_by_label("Pair with another PC").click();
+    h.run_steps(3);
     assert_eq!(h.query_all_by_role(egui::accesskit::Role::PasswordInput).count(), 1);
     assert!(!valid_key(&"a".repeat(63)) && !valid_key(&"z".repeat(64)) && !valid_key(&"f".repeat(65)));
     h.state_mut().tracking_window.as_mut().unwrap().key.push_str(&"aB09".repeat(16));
@@ -128,4 +132,51 @@ fn pairing_is_masked_empty_on_open_and_cleared_on_submit_even_when_it_fails() {
     h.run_steps(3);
     assert!(h.query_by_label_contains("sensitive service detail").is_none());
     assert!(h.state().tracking_window.as_ref().unwrap().failed);
+}
+
+#[test]
+fn checks_share_one_request_and_match_only_the_correct_sent_and_inbox_items() {
+    use mailcraft_model::{Address, FolderKind, Message};
+    let (mut h, _) = report(false);
+    let app = h.state_mut();
+    app.tracking_window = None;
+    let account = app.session.mailbox.accounts[0].id;
+    let (tx, rx) = channel();
+    app.session.open_tracker = Some(Arc::new(Fake { paired: true, next: Mutex::new(Some(rx)) }));
+    app.session.prefs.offline = true;
+    checked_mail(app, account);
+    assert!(app.tracking_history.is_none());
+    app.session.prefs.offline = false;
+    checked_mail(app, account);
+    checked_mail(app, account);
+    let entry = Entry {
+        source_id: "source@example.org".into(),
+        source_from: "ada@example.org".into(),
+        image_id: "a".repeat(32),
+        sender: SENDER.into(),
+        subject: "Site visit".into(),
+        shared: true,
+        ..Default::default()
+    };
+    tx.send(Ok(Snapshot { entries: vec![entry], synced: true, pending: 0 })).unwrap();
+    poll_history(app, &egui::Context::default());
+    let mut m = Message {
+        account,
+        folder: app.session.mailbox.folder_of_kind(account, FolderKind::Sent).unwrap(),
+        from: Address::new("", SENDER),
+        subject: "Site visit".into(),
+        ..Default::default()
+    };
+    assert!(!has_report(app, &m));
+    m.headers.push(("X-MailCraft-Tracking".into(), "a".repeat(32)));
+    assert!(has_report(app, &m));
+    m.folder = app.session.mailbox.folder_of_kind(account, FolderKind::Inbox).unwrap();
+    m.from = Address::new("", "ada@example.org");
+    assert!(!has_report(app, &m));
+    m.message_id = "source@example.org".into();
+    assert!(has_report(app, &m));
+    m.from.email = "bea@example.org".into();
+    assert!(!has_report(app, &m));
+    owner(app, &serde_json::json!({"enabled":false,"automatic":true})).unwrap();
+    assert!(!app.session.prefs.track_by_default && app.tracking_history.is_none());
 }

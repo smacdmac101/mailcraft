@@ -1,0 +1,1 @@
+- [MailCraft Personal #4](https://github.com/smacdmac101/mailcraft/pull/4) adds master setup and optional automatic tracking in File → Options → Mail. Inbox and Sent show image activity. Tracking preserves Reply All and reports a shared count for group mail.

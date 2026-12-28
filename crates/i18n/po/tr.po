@@ -1281,6 +1281,11 @@ msgstr "Hesaplar"
 msgid "Actions"
 msgstr "Eylemler"
 
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Activation failed. Check the public key and connection, then retry. Your saved key has not changed."
+msgstr ""
+
 #. name
 #: crates/engine/src/session.rs
 #, fuzzy
@@ -4188,6 +4193,11 @@ msgid "Check the recipients before this message goes:"
 msgstr "Bu ileti gitmeden önce alıcıları kontrol edin:"
 
 #. interface
+#: crates/ui-egui/src/open_tracking/indicators.rs
+msgid "Check your tracking options."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/security.rs
 #, fuzzy
 msgid "Checked with its certification authority"
@@ -4338,6 +4348,11 @@ msgstr ""
 #, fuzzy
 msgid "Choose default signatures"
 msgstr "Varsayılan imzaları seç"
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Choose master for your first PC. On other PCs, enter the private pairing key from Pair another PC on the master."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/account_setup.rs
@@ -5022,6 +5037,11 @@ msgid "Copy problems"
 msgstr "Sorunları kopyala"
 
 #. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Copy public verification key"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/calendar_view.rs
 #, fuzzy
 msgid "Copy takes no parameters: it copies what is selected"
@@ -5050,6 +5070,11 @@ msgstr "Klasöre Kopyala"
 #, fuzzy
 msgid "Copy to folder"
 msgstr "Klasöre kopyala"
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Could not create the master key. Check Windows Credential Manager."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/gnome_accounts.rs
@@ -6597,16 +6622,6 @@ msgid "Each condition and exception needs something to look for."
 msgstr "Her koşulun ve istisnanın arayacağı bir değer olmalıdır."
 
 #. interface
-#: crates/ui-egui/src/open_tracking.rs
-msgid "Each recipient gets an individual message. Sent keeps one copy for the first To address. Queue times can differ from delivery times."
-msgstr ""
-
-#. interface
-#: crates/ui-egui/src/compose.rs
-msgid "Each recipient sees only their own address. Sent keeps one copy for the first To address. An image load does not prove the message was read."
-msgstr ""
-
-#. interface
 #: crates/ui-egui/src/auto_replies.rs
 #, fuzzy
 msgid "Each sender gets one automatic reply, with the message below:"
@@ -6848,6 +6863,16 @@ msgstr "Posta Kutusunu Boşalt"
 #, fuzzy
 msgid "Enable Rule"
 msgstr "Kuralı Etkinleştir"
+
+#. interface
+#: crates/ui-egui/src/open_tracking/indicators.rs
+msgid "Enable open tracking"
+msgstr ""
+
+#. what a command says
+#: crates/engine/src/cmd/compose.rs
+msgid "Enable open tracking in File > Options first."
+msgstr ""
 
 #. command label, interface, ribbon, ribbon location
 #: crates/engine/src/cmd/encrypting.rs crates/engine/src/cmd/signing.rs crates/ui-egui/src/compose.rs crates/ui-egui/src/mailbox_encryption.rs crates/ui-egui/src/ribbon.rs
@@ -8455,6 +8480,11 @@ msgstr "{version} sürümüne geri dön"
 msgid "Go on the way I was going"
 msgstr "Aynı yönde devam et"
 
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Go online to pair or refresh tracking."
+msgstr ""
+
 #. command label, interface, ribbon
 #: crates/engine/src/cmd/view.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/ribbon.rs
 #, fuzzy
@@ -9490,6 +9520,11 @@ msgstr "Gereksiz E-posta klasöründe bir eki kendi menüsünden önizleyin."
 #, fuzzy
 msgid "In Progress"
 msgstr "Devam Ediyor"
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "In Workers & Pages, open mailcraft-open-test, then Settings, Variables and Secrets. Set VERIFY_KEY to this public value and deploy."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/import_pst.rs
@@ -14603,6 +14638,11 @@ msgstr "Sunucu kabul ettikten sonra MailCraft onu, Dosya › Seçenekler'in izin
 msgid "One day of a series on a calendar server can't be deleted from here yet: delete the whole series, or that day on the server."
 msgstr "Takvim sunucusundaki bir serinin tek bir günü henüz buradan silinemez: tüm seriyi silin veya o günü sunucuda silin."
 
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "One message keeps Reply All available. Group counts measure image loads across all recipients. Queue times can differ from delivery times."
+msgstr ""
+
 #. what a command says
 #: crates/engine/src/cmd/calendar/meeting.rs
 #, fuzzy
@@ -15176,7 +15216,7 @@ msgid "Open tracking is on"
 msgstr ""
 
 #. interface
-#: crates/ui-egui/src/open_tracking.rs
+#: crates/ui-egui/src/open_tracking.rs crates/ui-egui/src/open_tracking/indicators.rs
 msgid "Open tracking is unavailable on this computer."
 msgstr ""
 
@@ -15635,6 +15675,11 @@ msgstr ""
 #. interface
 #: crates/ui-egui/src/open_tracking.rs
 msgid "Pair this computer with the same private key on each device to share tracking history."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Pair with another PC"
 msgstr ""
 
 #. interface
@@ -17299,6 +17344,11 @@ msgid "Replace “{name}” and its unsaved edits with this signature?"
 msgstr ""
 
 #. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Replacing an existing verification key disconnects previously paired PCs. Use this only for first setup."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/account_setup.rs crates/ui-egui/src/signatures.rs
 #, fuzzy
 msgid "Replies and forwards"
@@ -17325,6 +17375,11 @@ msgstr ""
 #, fuzzy
 msgid "Reply All"
 msgstr "Tümünü Yanıtla"
+
+#. interface
+#: crates/ui-egui/src/compose.rs
+msgid "Reply All is preserved. One image measures loads for the whole message. It cannot identify who read it."
+msgstr ""
 
 #. android, interface
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/Reply.kt crates/ui-egui/src/compose.rs
@@ -17407,6 +17462,11 @@ msgstr "İstek Giden Kutunuzda."
 #, fuzzy
 msgid "Required"
 msgstr "Gerekli"
+
+#. interface
+#: crates/ui-egui/src/open_tracking/indicators.rs
+msgid "Requires a paired Microsoft 365 work or school account. Change Track opens on any message before sending."
+msgstr ""
 
 #. command label, interface, ribbon
 #: crates/engine/src/cmd/compose.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/ribbon.rs
@@ -17574,6 +17634,11 @@ msgstr "Sertifikayı incele…"
 #. interface
 #: crates/ui-egui/src/mail_view.rs
 msgid "Review image loads by recipient or pair this computer"
+msgstr ""
+
+#. what a command says
+#: crates/engine/src/cmd/compose.rs
+msgid "Review open tracking before sending this message."
 msgstr ""
 
 #. interface
@@ -18628,11 +18693,6 @@ msgstr "Otomatik yanıtlar gönder"
 msgid "Send from shared mailboxes?"
 msgstr "Paylaşılan posta kutularından gönderilsin mi?"
 
-#. ribbon
-#: crates/ui-egui/src/ribbon.rs
-msgid "Send individually through Microsoft 365 and sync encrypted recipient details. Only the first To copy is saved."
-msgstr ""
-
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt
 #, fuzzy
@@ -19176,6 +19236,11 @@ msgid "Set up separately"
 msgstr "Ayrı olarak kur"
 
 #. interface
+#: crates/ui-egui/src/open_tracking/indicators.rs
+msgid "Set up tracking or view history"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/account_setup/exchange.rs
 #, fuzzy
 msgid "Setting up the account stopped unexpectedly"
@@ -19256,6 +19321,11 @@ msgstr "Paylaşılan Takvimler"
 #, fuzzy
 msgid "Shared Mailboxes and Calendars"
 msgstr "Paylaşılan Posta Kutuları ve Takvimler"
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Shared image. Individual opens are unknown."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -25901,6 +25971,16 @@ msgstr "Toplam ileti"
 msgid "Total size"
 msgstr "Toplam boyut"
 
+#. interface
+#: crates/ui-egui/src/open_tracking/indicators.rs
+msgid "Track all new messages, replies and forwards by default"
+msgstr ""
+
+#. ribbon
+#: crates/ui-egui/src/ribbon.rs
+msgid "Track image loads for one Microsoft 365 message. Keep To, Cc and Bcc as addressed."
+msgstr ""
+
 #. command label, ribbon
 #: crates/engine/src/cmd/compose.rs crates/ui-egui/src/ribbon.rs
 msgid "Track opens"
@@ -25915,6 +25995,11 @@ msgstr "İzleme"
 #. interface
 #: crates/ui-egui/src/open_tracking.rs
 msgid "Tracking history is up to date."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/open_tracking/indicators.rs
+msgid "Tracking history refreshes when MailCraft checks mail. Turning tracking off pauses tracked messages in the Outbox."
 msgstr ""
 
 #. what a command says
@@ -26521,6 +26606,11 @@ msgid "Use system setting follows Animation effects in Windows' settings. Where 
 msgstr "Sistem ayarını kullan seçeneği Windows ayarlarındaki Animasyon efektleri'ni izler. MailCraft sistem ayarını henüz okuyamadığında, Hiç oynatma seçeneğini belirleyene kadar animasyonlar oynatılır."
 
 #. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Use this PC as master"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/account_setup.rs
 #, fuzzy
 msgid "Use this if your server already saves messages sent through SMTP."
@@ -26609,6 +26699,11 @@ msgstr "Doğrulandı"
 #, fuzzy
 msgid "Verify a Public Key"
 msgstr "Ortak Anahtarı Doğrula"
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Verify and activate"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/reading/signature.rs
@@ -27845,6 +27940,11 @@ msgstr "Kendi anahtarınız yalnızca sizin tarafınızdan, pencerede kaldırıl
 #, fuzzy
 msgid "Your own name."
 msgstr "Kendi adınız."
+
+#. interface
+#: crates/ui-egui/src/open_tracking.rs
+msgid "Your private key is saved in Windows Credential Manager. Copy only the public verification key below to Cloudflare."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/reading/encrypted.rs

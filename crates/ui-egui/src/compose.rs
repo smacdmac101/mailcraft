@@ -326,7 +326,7 @@ pub(crate) fn show_in(app: &mut MailApp, ui: &mut Ui, window: Option<u64>, keybo
     if app.session.compose.as_ref().is_some_and(|c| c.track_opens) {
         egui::Frame::NONE.fill(t.panel).inner_margin(egui::Margin::symmetric(12, 6)).show(ui, |ui| {
             ui.colored_label(t.accent_text, tl!("Open tracking is on"));
-            ui.label(tl!("Each recipient sees only their own address. Sent keeps one copy for the first To address. An image load does not prove the message was read."));
+            ui.label(tl!("Reply All is preserved. One image measures loads for the whole message. It cannot identify who read it."));
         });
     }
     if app.session.compose.as_ref().is_some_and(|c| c.names_left_out) {

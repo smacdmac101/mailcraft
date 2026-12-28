@@ -41,7 +41,7 @@ impl Tracker for Mock {
     }
 
     fn prepare(&self, entry: Entry) -> Result<(Vec<String>, String), String> {
-        let count = entry.recipients.len().saturating_sub(usize::from(self.incomplete));
+        let count = usize::from(!self.incomplete);
         self.entries.lock().unwrap().push(entry);
         Ok(((1..=count).map(image).collect(), "encrypted".into()))
     }
@@ -55,6 +55,7 @@ fn writing() -> (Session, Arc<Mock>) {
     let mut s = Session::at(mb, NOW, 0);
     let mock = Arc::new(Mock::default());
     s.open_tracker = Some(mock.clone());
+    s.prefs.open_tracking = true;
     s.run("mail.new", &json!({"to": "Ada@example.org", "subject": "Meeting", "body": "Private text"})).unwrap();
     (s, mock)
 }
@@ -79,8 +80,9 @@ fn one_tracked_outbox_message_has_distinct_recipients_and_no_receipt_requests() 
     let entry = &entries[0];
     assert_eq!((entry.sender.as_str(), entry.subject.as_str(), entry.created), (OWNER, "Meeting", NOW));
     assert_eq!(entry.recipients.iter().map(|r| r.address.as_str()).collect::<Vec<_>>(), emails);
+    assert!(entry.shared);
     drop(entries);
-    assert_eq!(m.open_tracking, emails.iter().enumerate().map(|(i, address)| (address.to_string(), image(i + 1))).collect::<Vec<_>>());
+    assert_eq!(m.open_tracking, emails.iter().map(|address| (address.to_string(), image(1))).collect::<Vec<_>>());
     assert!(!m.read_receipt && !m.delivery_receipt);
     let bytes = mailcraft_mime_model::write_to_send(m, &Default::default());
     let text = String::from_utf8_lossy(&bytes).to_ascii_lowercase();
@@ -183,4 +185,48 @@ fn unsafe_or_excess_recipient_lists_and_protected_mail_never_reach_the_tracker()
         assert!(m.open_tracking.is_empty());
     }
     assert!(mock.entries.lock().unwrap().is_empty());
+}
+
+#[test]
+fn automatic_tracking_covers_new_reply_reply_all_and_forward_and_respects_opt_out() {
+    let (mut s, tracker) = writing();
+    let account = s.mailbox.accounts[0].id;
+    let inbox = s.mailbox.folder_of_kind(account, FolderKind::Inbox).unwrap();
+    let id = s
+        .mailbox
+        .add_message(Message {
+            account,
+            folder: inbox,
+            from: Address::new("Ada", "ada@example.org"),
+            to: vec![Address::new("", OWNER), Address::new("", "bea@example.org")],
+            subject: "Testing".into(),
+            message_id: "origin@example.org".into(),
+            ..Default::default()
+        })
+        .unwrap();
+    assert!(!s.compose.as_ref().unwrap().track_opens);
+    s.prefs.track_by_default = true;
+    for command in ["mail.new", "mail.reply", "mail.replyAll", "mail.forward"] {
+        s.run(command, &json!({"id":id, "account":account})).unwrap();
+        assert!(s.compose.as_ref().unwrap().track_opens, "{command}");
+        s.run(TRACK, &json!({"value":false})).unwrap();
+        assert!(!s.compose.as_ref().unwrap().track_opens);
+    }
+    s.run("mail.replyAll", &json!({"id":id})).unwrap();
+    s.run("compose.set", &json!({"body":"Thanks"})).unwrap();
+    s.run("compose.send", &json!({"confirmed":true})).unwrap();
+    let reports = tracker.entries.lock().unwrap();
+    assert_eq!(reports[0].source_id, "origin@example.org");
+    assert_eq!(reports[0].source_from, "ada@example.org");
+    assert_eq!(reports[0].recipients.len(), 2);
+    assert!(reports[0].shared);
+    s.prefs.open_tracking = false;
+    s.run("mail.new", &json!({"account":account})).unwrap();
+    assert!(!s.compose.as_ref().unwrap().track_opens);
+    assert!(s.run(TRACK, &json!({"value":true})).is_err());
+    assert!(graph_send::sends(&s, account).is_empty());
+    s.prefs.open_tracking = true;
+    s.scripted = true;
+    s.run("mail.new", &json!({"account":account})).unwrap();
+    assert!(!s.compose.as_ref().unwrap().track_opens);
 }

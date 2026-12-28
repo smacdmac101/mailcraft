@@ -376,7 +376,7 @@ pub struct Message {
     /// own message; a request in mail that comes in is never read into it, and never answered.
     #[serde(skip_serializing_if = "is_false")]
     pub read_receipt: bool,
-    /// Personal edition. Per-recipient URLs for a tracked Graph submission. These
+    /// Personal edition. Recipient bindings to one shared image for a tracked Graph send. These
     /// remain in the owner's outbox only and are never serialized into ordinary MIME.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub open_tracking: Vec<(String, String)>,

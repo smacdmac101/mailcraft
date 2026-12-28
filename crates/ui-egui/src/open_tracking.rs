@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: MailCraft contributors
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! Personal desktop's open tracking report. Only an explicit action contacts the tracker.
+//! Personal desktop's opt-in tracking report and mail-check refresh.
 //! The report contains text and image-load times. Nothing in it is opened or fetched.
 
 use std::path::PathBuf;
@@ -16,8 +16,12 @@ use mailcraft_names::shown;
 use zeroize::Zeroizing;
 
 use crate::MailApp;
+
 use crate::i18n::fmt;
 use crate::theme::{Tokens, paint_clipped, regular, semibold};
+
+mod indicators;
+pub(crate) use indicators::{History, checked_mail, has_report, mark, options, owner, poll_history};
 
 pub(crate) struct Window {
     opening: u64,
@@ -29,6 +33,8 @@ pub(crate) struct Window {
     waiting: Option<Answer>,
     paired: bool,
     key: Zeroizing<String>,
+    public_key: Option<String>,
+    joining: bool,
     failed: bool,
     synced: bool,
     queued: bool,
@@ -48,7 +54,7 @@ impl Window {
             .or_else(|| mailbox.accounts.iter().find(|a| eligible(a)))
             .map(|a| (a.id, a.email.clone()));
         let paired = tracker.paired();
-        let waiting = (paired && account.is_some()).then(|| tracker.refresh());
+        let waiting = (paired && !session.prefs.offline && account.is_some()).then(|| tracker.refresh());
         Self {
             opening: session.openings(),
             mailbox: session.path.clone(),
@@ -59,6 +65,8 @@ impl Window {
             waiting,
             paired,
             key: Zeroizing::default(),
+            public_key: None,
+            joining: false,
             failed: false,
             synced: false,
             queued: false,
@@ -96,19 +104,24 @@ impl Window {
             .unwrap_or(0);
         self.entries = entries;
         self.paired = true;
+        self.public_key = None;
+        self.joining = false;
         self.synced = snapshot.synced;
         self.queued = snapshot.pending > 0;
         self.failed = false;
     }
 
-    fn poll(&mut self, ctx: &egui::Context) {
+    fn poll(&mut self, ctx: &egui::Context, app: &mut MailApp) {
         let Some(answer) = &self.waiting else { return };
         match answer.try_recv() {
             Err(TryRecvError::Empty) => {
                 ctx.request_repaint_after(Duration::from_millis(150));
                 return;
             }
-            Ok(Ok(snapshot)) => self.accept(snapshot),
+            Ok(Ok(snapshot)) => {
+                indicators::remember(app, &snapshot);
+                self.accept(snapshot);
+            }
             // Service errors can contain private data. Show only a fixed explanation.
             Ok(Err(_)) | Err(TryRecvError::Disconnected) => self.failed = true,
         }
@@ -116,9 +129,55 @@ impl Window {
     }
 
     fn pair(&mut self, ui: &mut Ui, t: &Tokens, interactive: bool) {
+        let enabled = interactive && self.waiting.is_none();
+        ui.horizontal_wrapped(|ui| {
+            if ui.add_enabled(enabled, egui::Button::new(tl!("Use this PC as master"))).clicked() {
+                forget_key(ui.ctx());
+                self.key = Zeroizing::default();
+                self.joining = false;
+                self.public_key = self.tracker.master().ok();
+                self.failed = self.public_key.is_none();
+            }
+            if ui.add_enabled(enabled, egui::Button::new(tl!("Pair with another PC"))).clicked() {
+                self.joining = true;
+                self.failed = false;
+                self.public_key = None;
+            }
+        });
+        if let Some(public) = &self.public_key {
+            ui.label(tl!("Your private key is saved in Windows Credential Manager. Copy only the public verification key below to Cloudflare."));
+            ui.label(tl!(
+                "In Workers & Pages, open mailcraft-open-test, then Settings, Variables and Secrets. Set VERIFY_KEY to this public value and deploy."
+            ));
+            ui.colored_label(
+                t.orange,
+                tl!("Replacing an existing verification key disconnects previously paired PCs. Use this only for first setup."),
+            );
+            ui.monospace(public);
+            ui.horizontal_wrapped(|ui| {
+                if ui.add_enabled(enabled, egui::Button::new(tl!("Copy public verification key"))).clicked() {
+                    ui.ctx().copy_text(public.clone());
+                }
+                if ui.add_enabled(enabled, egui::Button::new(tl!("Verify and activate"))).clicked() {
+                    self.failed = false;
+                    self.waiting = Some(self.tracker.activate());
+                    ui.ctx().request_repaint();
+                }
+            });
+            if self.failed {
+                ui.colored_label(t.red, tl!("Activation failed. Check the public key and connection, then retry. Your saved key has not changed."));
+            }
+            return;
+        }
+        if !self.joining {
+            ui.label(tl!("Choose master for your first PC. On other PCs, enter the private pairing key from Pair another PC on the master."));
+            if self.failed {
+                ui.colored_label(t.red, tl!("Could not create the master key. Check Windows Credential Manager."));
+            }
+            return;
+        }
         ui.label(tl!("Pair this computer with the same private key on each device to share tracking history."));
         let label = ui.label(tl!("Pairing key"));
-        let enabled = interactive && self.waiting.is_none();
         let field = egui::TextEdit::singleline(&mut *self.key)
             .id(key_id())
             .password(true)
@@ -148,15 +207,17 @@ impl Window {
     fn contents(&mut self, session: &Session, ui: &mut Ui, interactive: bool) {
         let t = Tokens::get(ui.ctx());
         ui.spacing_mut().item_spacing = egui::vec2(8.0, 7.0);
-        ui.label(tl!(
-            "Each recipient gets an individual message. Sent keeps one copy for the first To address. Queue times can differ from delivery times."
-        ));
+        ui.label(tl!("One message keeps Reply All available. Group counts measure image loads across all recipients. Queue times can differ from delivery times."));
         ui.label(RichText::new(tl!("Privacy proxies and scanners can load an image automatically. Image blocking can hide an open. A load does not confirm someone read the message.")).color(t.text_dim));
         ui.separator();
         let Some((account, email)) = &self.account else {
             ui.label(tl!("Open tracking requires a Microsoft 365 work or school account."));
             return;
         };
+        if session.prefs.offline {
+            ui.label(tl!("Go online to pair or refresh tracking."));
+        }
+        let interactive = interactive && !session.prefs.offline;
         let mut chosen = *account;
         ui.horizontal_wrapped(|ui| {
             ui.label(tl!("From"));
@@ -236,21 +297,40 @@ impl Window {
                 },
             );
             let Some(entry) = self.entries.get(self.selected) else { return };
-            details.label(RichText::new(tln!(entry.recipients.len(), "{n} recipient", "{n} recipients")).font(semibold(14.0)));
             egui::ScrollArea::vertical().id_salt(("tracking_recipients", chosen, self.selected)).max_height(360.0).show(details, |ui| {
-                for r in entry.recipients.iter().take(tracking::MAX_RECIPIENTS) {
-                    ui.label(RichText::new(shown(&r.address, 254)).strong());
-                    if r.loads == 0 {
-                        ui.colored_label(t.text_dim, tl!("No image loaded"));
-                    } else {
-                        ui.colored_label(t.accent_text, tln!(r.loads, "{n} image load", "{n} image loads"));
-                        ui.label(fmt(tl!("First load  {time}"), &[("time", &date(r.first))]));
-                        ui.label(fmt(tl!("Latest load  {time}"), &[("time", &date(r.last))]));
-                    }
-                    ui.separator();
-                }
+                report_details(ui, &t, entry, date);
             });
         });
+    }
+}
+
+fn load_count(n: u64) -> String {
+    tln!(n, "{n} image load", "{n} image loads")
+}
+
+fn report_details(ui: &mut Ui, t: &Tokens, entry: &Entry, date: impl Fn(i64) -> String) {
+    ui.label(RichText::new(tln!(entry.recipients.len(), "{n} recipient", "{n} recipients")).font(semibold(14.0)));
+    let group = entry.shared && entry.recipients.len() > 1;
+    if group {
+        ui.colored_label(t.text_dim, tl!("Shared image. Individual opens are unknown."));
+    }
+    for (i, r) in entry.recipients.iter().take(tracking::MAX_RECIPIENTS).enumerate() {
+        if !group {
+            ui.label(RichText::new(shown(&r.address, 254)).strong());
+        }
+        if !group || i == 0 {
+            if r.loads == 0 {
+                ui.colored_label(t.text_dim, tl!("No image loaded"));
+            } else {
+                ui.colored_label(t.accent_text, load_count(r.loads));
+                ui.label(fmt(tl!("First load  {time}"), &[("time", &date(r.first))]));
+                ui.label(fmt(tl!("Latest load  {time}"), &[("time", &date(r.last))]));
+            }
+            ui.separator();
+        }
+        if group {
+            ui.label(shown(&r.address, 254));
+        }
     }
 }
 
@@ -291,7 +371,7 @@ fn date(session: &Session, account: Id, at: i64) -> String {
 }
 
 pub(crate) fn open(app: &mut MailApp) {
-    if app.driven || app.session.agent.is_some() {
+    if app.driven || app.session.agent.is_some() || !app.session.prefs.open_tracking {
         return;
     }
     let Some(tracker) = app.session.open_tracker.clone() else {
@@ -303,11 +383,11 @@ pub(crate) fn open(app: &mut MailApp) {
 
 pub(crate) fn show(app: &mut MailApp, ctx: &egui::Context) {
     let Some(mut window) = app.tracking_window.take() else { return };
-    if !window.still_here(&app.session) {
+    if !app.session.prefs.open_tracking || !window.still_here(&app.session) {
         forget_key(ctx);
         return;
     }
-    window.poll(ctx);
+    window.poll(ctx, app);
     let watch = app.secret_watch();
     let interactive = !watch.driven && !watch.captured && app.session.agent.is_none();
     let mut visible = true;

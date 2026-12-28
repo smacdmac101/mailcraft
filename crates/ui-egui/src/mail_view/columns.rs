@@ -258,6 +258,12 @@ pub(super) fn paint(
             left += 16.0;
         }
         if column == Column::Subject {
+            if !server && cell.max.x - left >= 64.0 {
+                let at = Rect::from_center_size(pos2(left + 15.0, cell.center().y), vec2(30.0, 18.0));
+                if crate::open_tracking::mark(app, ui, m, None, at, "column") {
+                    left += 34.0;
+                }
+            }
             let response = if m.answered {
                 Some("reply")
             } else if m.forwarded {

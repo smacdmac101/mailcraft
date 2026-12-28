@@ -1047,7 +1047,7 @@ fn message(app: &MailApp) -> Tab {
                 Item::small(
                     "read",
                     "Track opens",
-                    "Send individually through Microsoft 365 and sync encrypted recipient details. Only the first To copy is saved.",
+                    "Track image loads for one Microsoft 365 message. Keep To, Cc and Bcc as addressed.",
                     "compose.trackOpens",
                     no(),
                 )
@@ -1146,7 +1146,7 @@ fn options(app: &MailApp) -> Tab {
                 Item::small(
                     "read",
                     "Track opens",
-                    "Send individually through Microsoft 365 and sync encrypted recipient details. Only the first To copy is saved.",
+                    "Track image loads for one Microsoft 365 message. Keep To, Cc and Bcc as addressed.",
                     "compose.trackOpens",
                     no(),
                 )
